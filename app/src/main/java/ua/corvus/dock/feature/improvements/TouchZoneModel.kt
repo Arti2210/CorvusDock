@@ -1,15 +1,15 @@
-package ua.corvus.dock.feature.extras
+package ua.corvus.dock.feature.improvements
 
 object TouchZoneModel {
     const val MIN_EXTRA_DP = 0f
     const val MAX_EXTRA_DP = 16f
 
     fun clampExtraDp(raw: Float): Float {
-        if (!raw.isFinite()) return 0f
+        if (raw.isNaN()) return 0f
         return raw.coerceIn(MIN_EXTRA_DP, MAX_EXTRA_DP)
     }
 
-    fun isEnabled(settings: ExtrasSettings): Boolean {
+    fun isEnabled(settings: ImprovementsSettings): Boolean {
         return settings.touchZoneEnabled && clampExtraDp(settings.touchZoneExtraDp) > 0f
     }
 

@@ -1,4 +1,4 @@
-package ua.corvus.dock.feature.extras
+package ua.corvus.dock.feature.improvements
 
 import ua.corvus.dock.core.LocalLogEntry
 
@@ -33,7 +33,7 @@ object CrashGuardPolicy {
 
     fun reset(): CrashGuardState = CrashGuardState()
 
-    fun isDockBlocked(settings: ExtrasSettings, state: CrashGuardState): Boolean {
+    fun isDockBlocked(settings: ImprovementsSettings, state: CrashGuardState): Boolean {
         return settings.crashGuardEnabled && state.disabled
     }
 }

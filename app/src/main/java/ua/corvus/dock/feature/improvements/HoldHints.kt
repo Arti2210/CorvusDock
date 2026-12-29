@@ -1,5 +1,6 @@
-package ua.corvus.dock.feature.extras
+package ua.corvus.dock.feature.improvements
 
+import kotlin.math.min
 import ua.corvus.dock.actions.ActionId
 import ua.corvus.dock.gesture.GestureId
 
@@ -49,6 +50,7 @@ object HoldHints {
 
 object HoldHintGeometry {
     const val DISTANCE_FACTOR = 1.22f
+    const val SAFETY_PX = 2f
 
     fun point(
         centerX: Float,
@@ -59,12 +61,29 @@ object HoldHintGeometry {
     ): HintPoint {
         val safeRadius = radius.coerceAtLeast(0f)
         val distance = safeRadius * distanceFactor.coerceAtLeast(0f)
+        return pointAt(centerX, centerY, distance, direction)
+    }
+
+    fun pointAt(
+        centerX: Float,
+        centerY: Float,
+        distance: Float,
+        direction: HintDirection,
+    ): HintPoint {
+        val safeDistance = distance.coerceAtLeast(0f)
         return when (direction) {
-            HintDirection.UP -> HintPoint(centerX, centerY - distance)
-            HintDirection.DOWN -> HintPoint(centerX, centerY + distance)
-            HintDirection.LEFT -> HintPoint(centerX - distance, centerY)
-            HintDirection.RIGHT -> HintPoint(centerX + distance, centerY)
+            HintDirection.UP -> HintPoint(centerX, centerY - safeDistance)
+            HintDirection.DOWN -> HintPoint(centerX, centerY + safeDistance)
+            HintDirection.LEFT -> HintPoint(centerX - safeDistance, centerY)
+            HintDirection.RIGHT -> HintPoint(centerX + safeDistance, centerY)
             HintDirection.CENTER -> HintPoint(centerX, centerY)
         }
+    }
+
+    fun hintDistance(radius: Float, markerRadius: Float, windowHalf: Float): Float? {
+        val ideal = radius.coerceAtLeast(0f) * DISTANCE_FACTOR
+        val room = windowHalf.coerceAtLeast(0f) - markerRadius.coerceAtLeast(0f) - SAFETY_PX
+        if (room <= 0f) return null
+        return min(ideal, room)
     }
 }

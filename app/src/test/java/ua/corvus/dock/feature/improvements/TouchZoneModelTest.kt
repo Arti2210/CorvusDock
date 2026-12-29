@@ -1,4 +1,4 @@
-package ua.corvus.dock.feature.extras
+package ua.corvus.dock.feature.improvements
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -18,20 +18,20 @@ class TouchZoneModelTest {
 
     @Test
     fun isEnabled_requiresSwitchAndPositiveExtra() {
-        assertFalse(TouchZoneModel.isEnabled(ExtrasSettings()))
+        assertFalse(TouchZoneModel.isEnabled(ImprovementsSettings()))
         assertFalse(
             TouchZoneModel.isEnabled(
-                ExtrasSettings(touchZoneEnabled = false, touchZoneExtraDp = 10f),
+                ImprovementsSettings(touchZoneEnabled = false, touchZoneExtraDp = 10f),
             ),
         )
         assertFalse(
             TouchZoneModel.isEnabled(
-                ExtrasSettings(touchZoneEnabled = true, touchZoneExtraDp = 0f),
+                ImprovementsSettings(touchZoneEnabled = true, touchZoneExtraDp = 0f),
             ),
         )
         assertTrue(
             TouchZoneModel.isEnabled(
-                ExtrasSettings(touchZoneEnabled = true, touchZoneExtraDp = 6f),
+                ImprovementsSettings(touchZoneEnabled = true, touchZoneExtraDp = 6f),
             ),
         )
     }

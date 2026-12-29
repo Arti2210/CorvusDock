@@ -1,4 +1,4 @@
-package ua.corvus.dock.feature.extras
+package ua.corvus.dock.feature.improvements
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -69,15 +69,15 @@ class CrashGuardPolicyTest {
     @Test
     fun isDockBlocked_respectsSwitch() {
         val blocked = CrashGuardState(disabled = true)
-        assertTrue(CrashGuardPolicy.isDockBlocked(ExtrasSettings(), blocked))
+        assertTrue(CrashGuardPolicy.isDockBlocked(ImprovementsSettings(), blocked))
         assertFalse(
             CrashGuardPolicy.isDockBlocked(
-                ExtrasSettings(crashGuardEnabled = false),
+                ImprovementsSettings(crashGuardEnabled = false),
                 blocked,
             ),
         )
         assertFalse(
-            CrashGuardPolicy.isDockBlocked(ExtrasSettings(), CrashGuardState()),
+            CrashGuardPolicy.isDockBlocked(ImprovementsSettings(), CrashGuardState()),
         )
     }
 

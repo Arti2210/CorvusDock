@@ -1,4 +1,4 @@
-package ua.corvus.dock.feature.extras
+package ua.corvus.dock.feature.improvements
 
 import android.content.Context
 import androidx.datastore.core.DataStore
@@ -12,24 +12,24 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 
-private val Context.extrasTimersDataStore: DataStore<Preferences> by preferencesDataStore(
-    name = "corvus_extras_timers",
+private val Context.improvementsTimersDataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "corvus_improvements_timers",
     corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
 )
 
 class TimerRepository private constructor(context: Context) {
-    private val dataStore = context.applicationContext.extrasTimersDataStore
+    private val dataStore = context.applicationContext.improvementsTimersDataStore
 
     val timers: Flow<List<DockTimer>> = dataStore.data
         .catch { emit(emptyPreferences()) }
         .map { preferences ->
             TimerCodec.decode(preferences[TIMERS_KEY]).also { decoded ->
-                ExtrasRuntime.timers = decoded
+                ImprovementsRuntime.timers = decoded
             }
         }
 
     suspend fun save(timers: List<DockTimer>) {
-        ExtrasRuntime.timers = timers
+        ImprovementsRuntime.timers = timers
         dataStore.edit { preferences ->
             preferences[TIMERS_KEY] = TimerCodec.encode(timers)
         }
@@ -44,7 +44,7 @@ class TimerRepository private constructor(context: Context) {
         dataStore.edit { preferences ->
             val current = TimerCodec.decode(preferences[TIMERS_KEY])
             next = TimerLogic.start(current, nowWallMs, intervalSec, label)
-            ExtrasRuntime.timers = next
+            ImprovementsRuntime.timers = next
             preferences[TIMERS_KEY] = TimerCodec.encode(next)
         }
         return next
@@ -55,7 +55,7 @@ class TimerRepository private constructor(context: Context) {
         dataStore.edit { preferences ->
             val current = TimerCodec.decode(preferences[TIMERS_KEY])
             next = TimerLogic.stop(current, id, confirmed, nowWallMs)
-            ExtrasRuntime.timers = next
+            ImprovementsRuntime.timers = next
             preferences[TIMERS_KEY] = TimerCodec.encode(next)
         }
         return next

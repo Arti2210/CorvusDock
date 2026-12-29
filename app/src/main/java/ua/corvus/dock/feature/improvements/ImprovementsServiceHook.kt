@@ -1,4 +1,4 @@
-package ua.corvus.dock.feature.extras
+package ua.corvus.dock.feature.improvements
 
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -19,7 +19,7 @@ import ua.corvus.dock.core.VisibilityState
 import ua.corvus.dock.gesture.GestureEvent
 import ua.corvus.dock.settings.DockSettings
 
-class ExtrasServiceHook : ServiceHook {
+class ImprovementsServiceHook : ServiceHook {
     private var host: DockServiceHost? = null
     private var scope: CoroutineScope? = null
     private var crashStore: CrashGuardStore? = null
@@ -47,16 +47,16 @@ class ExtrasServiceHook : ServiceHook {
         val newScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         scope = newScope
         newScope.launch {
-            ExtrasRepository.get(context).settings.collect { settings ->
-                ExtrasRuntime.settings = settings
-                if (ExtrasRuntime.crashGuardResetRequested) {
-                    ExtrasRuntime.crashGuardResetRequested = false
+            ImprovementsRepository.get(context).settings.collect { settings ->
+                ImprovementsRuntime.settings = settings
+                if (ImprovementsRuntime.crashGuardResetRequested) {
+                    ImprovementsRuntime.crashGuardResetRequested = false
                     crashState = crashStore?.onServiceStart(System.currentTimeMillis())
                         ?: CrashGuardPolicy.reset()
                 }
                 applyCrashGuard(host)
                 TimerAlarmScheduler(context).schedule(
-                    ExtrasRuntime.timers,
+                    ImprovementsRuntime.timers,
                     System.currentTimeMillis(),
                 )
                 refreshUiTicker(host)
@@ -65,7 +65,7 @@ class ExtrasServiceHook : ServiceHook {
         newScope.launch {
             TimerRepository.get(context).timers.collect { timers ->
                 val restored = TimerLogic.restoreAfterReboot(timers, System.currentTimeMillis())
-                ExtrasRuntime.timers = restored
+                ImprovementsRuntime.timers = restored
                 TimerAlarmScheduler(context).schedule(restored, System.currentTimeMillis())
             }
         }
@@ -84,14 +84,14 @@ class ExtrasServiceHook : ServiceHook {
     }
 
     override fun onGesture(host: DockServiceHost, event: GestureEvent): Boolean {
-        val settings = ExtrasRuntime.settings
+        val settings = ImprovementsRuntime.settings
         if (
             event == GestureEvent.HoldStarted &&
             settings.nightEnabled &&
             settings.nightTrigger == NightTrigger.GESTURE
         ) {
-            ExtrasRuntime.nightGestureActive =
-                NightModePolicy.gestureToggled(ExtrasRuntime.nightGestureActive)
+            ImprovementsRuntime.nightGestureActive =
+                NightModePolicy.gestureToggled(ImprovementsRuntime.nightGestureActive)
         }
         return false
     }
@@ -111,7 +111,7 @@ class ExtrasServiceHook : ServiceHook {
     }
 
     private fun applyCrashGuard(host: DockServiceHost) {
-        val blocked = CrashGuardPolicy.isDockBlocked(ExtrasRuntime.settings, crashState)
+        val blocked = CrashGuardPolicy.isDockBlocked(ImprovementsRuntime.settings, crashState)
         host.setVisibilityReason(VisibilityReason.USER_DISABLED, blocked)
     }
 
@@ -119,8 +119,8 @@ class ExtrasServiceHook : ServiceHook {
         host.cancelScheduled(TAG_UI_TICK)
         val screenOn = VisibilityReason.SCREEN_OFF !in lastReasons &&
             VisibilityReason.ALWAYS_ON_DISPLAY !in lastReasons
-        val allowed = ExtrasUiPolicy.shouldShowTimers(
-            settings = ExtrasRuntime.settings,
+        val allowed = ImprovementsUiPolicy.shouldShowTimers(
+            settings = ImprovementsRuntime.settings,
             visibility = lastVisibility,
             screenOn = screenOn,
             reasons = lastReasons,
@@ -166,7 +166,7 @@ class ExtrasServiceHook : ServiceHook {
 
     private fun handleReminder(context: Context) {
         val nowWallMs = System.currentTimeMillis()
-        val timers = ExtrasRuntime.timers
+        val timers = ImprovementsRuntime.timers
         val due = TimerLogic.dueReminders(timers, nowWallMs)
         if (due.isEmpty()) {
             TimerAlarmScheduler(context).schedule(timers, nowWallMs)
@@ -174,7 +174,7 @@ class ExtrasServiceHook : ServiceHook {
         }
         vibrate(context)
         val updated = TimerLogic.advanceDueReminders(timers, nowWallMs)
-        ExtrasRuntime.timers = updated
+        ImprovementsRuntime.timers = updated
         TimerAlarmScheduler(context).schedule(updated, nowWallMs)
         val currentScope = scope ?: return
         currentScope.launch {
@@ -201,7 +201,7 @@ class ExtrasServiceHook : ServiceHook {
     }
 
     private companion object {
-        const val FEATURE_ID = "extras"
+        const val FEATURE_ID = "m13-improvements"
         const val TAG_UI_TICK = "extras.ui_tick"
         const val UI_TICK_MS = 60_000L
         const val REMINDER_VIBRATION_MS = 450L

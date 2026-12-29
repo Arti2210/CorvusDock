@@ -1,4 +1,4 @@
-package ua.corvus.dock.feature.extras
+package ua.corvus.dock.feature.improvements
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -30,7 +30,7 @@ class NightModePolicyTest {
         assertFalse(NightModePolicy.isScheduled(18 * 60, start, end))
         assertTrue(
             NightModePolicy.isScheduled(
-                ExtrasSettings.MINUTES_PER_DAY + 9 * 60,
+                ImprovementsSettings.MINUTES_PER_DAY + 9 * 60,
                 start,
                 end,
             ),
@@ -45,7 +45,7 @@ class NightModePolicyTest {
 
     @Test
     fun isActive_obeysSwitchAndTrigger() {
-        val schedule = ExtrasSettings(
+        val schedule = ImprovementsSettings(
             nightEnabled = false,
             nightTrigger = NightTrigger.SCHEDULE,
             nightStartMinute = 22 * 60,

@@ -1,4 +1,4 @@
-package ua.corvus.dock.feature.extras
+package ua.corvus.dock.feature.improvements
 
 import android.app.AlarmManager
 import android.app.PendingIntent
@@ -36,8 +36,8 @@ class TimerAlarmScheduler(private val context: Context) {
     }
 
     companion object {
-        const val ACTION_REMINDER = "ua.corvus.dock.action.EXTRAS_TIMER_REMINDER"
+        const val ACTION_REMINDER = "ua.corvus.dock.action.IMPROVEMENTS_TIMER_REMINDER"
         private const val REQUEST_CODE = 1301
-        private const val FEATURE_ID = "extras"
+        private const val FEATURE_ID = "m13-improvements"
     }
 }

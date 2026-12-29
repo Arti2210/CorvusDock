@@ -7,6 +7,7 @@ import ua.corvus.dock.feature.clearbg.ClearBackgroundFeature
 import ua.corvus.dock.feature.enable.M08Feature
 import ua.corvus.dock.feature.feedback.FeedbackSystemFeature
 import ua.corvus.dock.feature.gestures.GesturesFeature
+import ua.corvus.dock.feature.improvements.ImprovementsFeature
 import ua.corvus.dock.feature.menu.DockMenuFeature
 import ua.corvus.dock.feature.permissions.PermissionWizardFeature
 import ua.corvus.dock.feature.position.PositionFeature
@@ -19,6 +20,7 @@ object Features {
         AppearanceFeature(),
         GestureActionsFeature(),
         GesturesFeature(),
+        ImprovementsFeature(),
         AppThemeFeature(),
         PermissionWizardFeature(),
         M08Feature(),

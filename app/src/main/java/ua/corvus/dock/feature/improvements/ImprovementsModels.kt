@@ -1,4 +1,4 @@
-package ua.corvus.dock.feature.extras
+package ua.corvus.dock.feature.improvements
 
 enum class NightTrigger(val id: String) {
     SCHEDULE("schedule"),
@@ -10,7 +10,7 @@ enum class NightTrigger(val id: String) {
     }
 }
 
-data class ExtrasSettings(
+data class ImprovementsSettings(
     val holdHintsEnabled: Boolean = true,
     val touchZoneEnabled: Boolean = false,
     val touchZoneExtraDp: Float = DEFAULT_TOUCH_EXTRA_DP,
@@ -22,7 +22,7 @@ data class ExtrasSettings(
     val nightStartMinute: Int = DEFAULT_NIGHT_START_MINUTE,
     val nightEndMinute: Int = DEFAULT_NIGHT_END_MINUTE,
 ) {
-    fun normalized(): ExtrasSettings {
+    fun normalized(): ImprovementsSettings {
         return copy(
             touchZoneExtraDp = TouchZoneModel.clampExtraDp(touchZoneExtraDp),
             timerIntervalSec = TimerLogic.normalizeInterval(timerIntervalSec),

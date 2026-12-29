@@ -1,4 +1,4 @@
-package ua.corvus.dock.feature.extras
+package ua.corvus.dock.feature.improvements
 
 import android.content.Context
 import androidx.datastore.core.DataStore
@@ -17,28 +17,28 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 
-private val Context.extrasSettingsDataStore: DataStore<Preferences> by preferencesDataStore(
-    name = "corvus_extras_settings",
+private val Context.improvementsSettingsDataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "corvus_improvements_settings",
     corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
 )
 
-class ExtrasRepository private constructor(context: Context) {
-    private val dataStore = context.applicationContext.extrasSettingsDataStore
+class ImprovementsRepository private constructor(context: Context) {
+    private val dataStore = context.applicationContext.improvementsSettingsDataStore
 
-    val settings: Flow<ExtrasSettings> = dataStore.data
+    val settings: Flow<ImprovementsSettings> = dataStore.data
         .catch { emit(emptyPreferences()) }
         .map { preferences ->
-            ExtrasCodec.decode(preferences.asRawMap()).also { decoded ->
-                ExtrasRuntime.settings = decoded
+            ImprovementsCodec.decode(preferences.asRawMap()).also { decoded ->
+                ImprovementsRuntime.settings = decoded
             }
         }
 
-    suspend fun save(settings: ExtrasSettings) {
+    suspend fun save(settings: ImprovementsSettings) {
         val normalized = settings.normalized()
-        ExtrasRuntime.settings = normalized
+        ImprovementsRuntime.settings = normalized
         dataStore.edit { preferences ->
             preferences.clear()
-            for ((name, value) in ExtrasCodec.encode(normalized)) {
+            for ((name, value) in ImprovementsCodec.encode(normalized)) {
                 preferences.putRaw(name, value)
             }
         }
@@ -64,11 +64,11 @@ class ExtrasRepository private constructor(context: Context) {
 
     companion object {
         @Volatile
-        private var instance: ExtrasRepository? = null
+        private var instance: ImprovementsRepository? = null
 
-        fun get(context: Context): ExtrasRepository {
+        fun get(context: Context): ImprovementsRepository {
             return instance ?: synchronized(this) {
-                instance ?: ExtrasRepository(context).also { instance = it }
+                instance ?: ImprovementsRepository(context).also { instance = it }
             }
         }
     }

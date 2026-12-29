@@ -1,10 +1,11 @@
-package ua.corvus.dock.feature.extras
+package ua.corvus.dock.feature.improvements
 
 import java.util.Calendar
+import java.util.concurrent.atomic.AtomicInteger
 
-object ExtrasRuntime {
+object ImprovementsRuntime {
     @Volatile
-    var settings: ExtrasSettings = ExtrasSettings()
+    var settings: ImprovementsSettings = ImprovementsSettings()
 
     @Volatile
     var timers: List<DockTimer> = emptyList()
@@ -13,7 +14,24 @@ object ExtrasRuntime {
     var nightGestureActive: Boolean = false
 
     @Volatile
+    var holdHintsActive: Boolean = false
+
+    @Volatile
     var crashGuardResetRequested: Boolean = false
+
+    private val delegationDepth = AtomicInteger(0)
+
+    val delegating: Boolean
+        get() = delegationDepth.get() > 0
+
+    fun <T> whileDelegating(block: () -> T): T {
+        delegationDepth.incrementAndGet()
+        try {
+            return block()
+        } finally {
+            delegationDepth.decrementAndGet()
+        }
+    }
 
     fun minuteOfDay(nowWallMs: Long): Int {
         val calendar = Calendar.getInstance()

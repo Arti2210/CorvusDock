@@ -1,19 +1,19 @@
-package ua.corvus.dock.feature.extras
+package ua.corvus.dock.feature.improvements
 
-object ExtrasCodec {
-    const val KEY_HINTS_ENABLED = "corvus.extras.hints_enabled"
-    const val KEY_TOUCH_ENABLED = "corvus.extras.touch_enabled"
-    const val KEY_TOUCH_EXTRA_DP = "corvus.extras.touch_extra_dp"
-    const val KEY_CRASH_GUARD_ENABLED = "corvus.extras.crash_guard_enabled"
-    const val KEY_TIMERS_ENABLED = "corvus.extras.timers_enabled"
-    const val KEY_TIMER_INTERVAL_SEC = "corvus.extras.timer_interval_sec"
-    const val KEY_NIGHT_ENABLED = "corvus.extras.night_enabled"
-    const val KEY_NIGHT_TRIGGER = "corvus.extras.night_trigger"
-    const val KEY_NIGHT_START_MINUTE = "corvus.extras.night_start_minute"
-    const val KEY_NIGHT_END_MINUTE = "corvus.extras.night_end_minute"
+object ImprovementsCodec {
+    const val KEY_HINTS_ENABLED = "corvus.improvements.hints_enabled"
+    const val KEY_TOUCH_ENABLED = "corvus.improvements.touch_enabled"
+    const val KEY_TOUCH_EXTRA_DP = "corvus.improvements.touch_extra_dp"
+    const val KEY_CRASH_GUARD_ENABLED = "corvus.improvements.crash_guard_enabled"
+    const val KEY_TIMERS_ENABLED = "corvus.improvements.timers_enabled"
+    const val KEY_TIMER_INTERVAL_SEC = "corvus.improvements.timer_interval_sec"
+    const val KEY_NIGHT_ENABLED = "corvus.improvements.night_enabled"
+    const val KEY_NIGHT_TRIGGER = "corvus.improvements.night_trigger"
+    const val KEY_NIGHT_START_MINUTE = "corvus.improvements.night_start_minute"
+    const val KEY_NIGHT_END_MINUTE = "corvus.improvements.night_end_minute"
 
-    fun decode(raw: Map<String, Any?>): ExtrasSettings {
-        val defaults = ExtrasSettings()
+    fun decode(raw: Map<String, Any?>): ImprovementsSettings {
+        val defaults = ImprovementsSettings()
         val touchExtra = (raw[KEY_TOUCH_EXTRA_DP] as? Number)?.toFloat()
             ?.takeIf { it.isFinite() }
             ?: defaults.touchZoneExtraDp
@@ -23,7 +23,7 @@ object ExtrasCodec {
             ?: defaults.nightStartMinute
         val endMinute = (raw[KEY_NIGHT_END_MINUTE] as? Number)?.toInt()
             ?: defaults.nightEndMinute
-        return ExtrasSettings(
+        return ImprovementsSettings(
             holdHintsEnabled = raw[KEY_HINTS_ENABLED] as? Boolean ?: defaults.holdHintsEnabled,
             touchZoneEnabled = raw[KEY_TOUCH_ENABLED] as? Boolean ?: defaults.touchZoneEnabled,
             touchZoneExtraDp = touchExtra,
@@ -39,7 +39,7 @@ object ExtrasCodec {
         ).normalized()
     }
 
-    fun encode(settings: ExtrasSettings): Map<String, Any?> {
+    fun encode(settings: ImprovementsSettings): Map<String, Any?> {
         val normalized = settings.normalized()
         val result = LinkedHashMap<String, Any?>()
         result[KEY_HINTS_ENABLED] = normalized.holdHintsEnabled

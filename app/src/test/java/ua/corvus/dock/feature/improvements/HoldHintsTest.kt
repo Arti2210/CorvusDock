@@ -1,4 +1,4 @@
-package ua.corvus.dock.feature.extras
+package ua.corvus.dock.feature.improvements
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull

@@ -1,4 +1,4 @@
-package ua.corvus.dock.feature.extras
+package ua.corvus.dock.feature.improvements
 
 data class NightPalette(
     val bodyColor: Int = 0xFF2A0606.toInt(),
@@ -13,9 +13,9 @@ object NightModePolicy {
     val palette: NightPalette = NightPalette()
 
     fun isScheduled(minuteOfDay: Int, startMinute: Int, endMinute: Int): Boolean {
-        val minute = ExtrasSettings.normalizeMinute(minuteOfDay)
-        val start = ExtrasSettings.normalizeMinute(startMinute)
-        val end = ExtrasSettings.normalizeMinute(endMinute)
+        val minute = ImprovementsSettings.normalizeMinute(minuteOfDay)
+        val start = ImprovementsSettings.normalizeMinute(startMinute)
+        val end = ImprovementsSettings.normalizeMinute(endMinute)
         if (start == end) return false
         return if (start < end) {
             minute in start until end
@@ -25,7 +25,7 @@ object NightModePolicy {
     }
 
     fun isActive(
-        settings: ExtrasSettings,
+        settings: ImprovementsSettings,
         minuteOfDay: Int,
         gestureActive: Boolean = false,
     ): Boolean {

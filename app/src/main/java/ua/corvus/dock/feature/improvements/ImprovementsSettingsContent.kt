@@ -1,4 +1,4 @@
-package ua.corvus.dock.feature.extras
+package ua.corvus.dock.feature.improvements
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -36,13 +36,13 @@ import kotlinx.coroutines.launch
 import ua.corvus.dock.R
 import ua.corvus.dock.core.LocalLog
 
-private const val FEATURE_ID = "extras"
+private const val FEATURE_ID = "m13-improvements"
 
 @Composable
-fun ExtrasSettingsContent() {
+fun ImprovementsSettingsContent() {
     val context = LocalContext.current
     val repository = remember(context) {
-        ExtrasRepository.get(context.applicationContext)
+        ImprovementsRepository.get(context.applicationContext)
     }
     val timerRepository = remember(context) {
         TimerRepository.get(context.applicationContext)
@@ -50,8 +50,8 @@ fun ExtrasSettingsContent() {
     val crashGuardStore = remember(context) {
         CrashGuardStore(context.applicationContext)
     }
-    val settings by repository.settings.collectAsState(initial = ExtrasRuntime.settings)
-    val timers by timerRepository.timers.collectAsState(initial = ExtrasRuntime.timers)
+    val settings by repository.settings.collectAsState(initial = ImprovementsRuntime.settings)
+    val timers by timerRepository.timers.collectAsState(initial = ImprovementsRuntime.timers)
     val scope = rememberCoroutineScope()
     var guardState by remember { mutableStateOf(crashGuardStore.load()) }
     var stopCandidate by remember { mutableStateOf<DockTimer?>(null) }
@@ -69,7 +69,7 @@ fun ExtrasSettingsContent() {
         }
     }
 
-    fun persist(next: ExtrasSettings) {
+    fun persist(next: ImprovementsSettings) {
         val normalized = next.normalized()
         scope.launch {
             try {
@@ -85,23 +85,23 @@ fun ExtrasSettingsContent() {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         SwitchRow(
-            label = stringResource(R.string.extras_hints_switch),
-            hint = stringResource(R.string.extras_hints_hint),
+            label = stringResource(R.string.improvements_hints_switch),
+            hint = stringResource(R.string.improvements_hints_hint),
             checked = settings.holdHintsEnabled,
             onCheckedChange = { persist(settings.copy(holdHintsEnabled = it)) },
         )
 
         SwitchRow(
-            label = stringResource(R.string.extras_touch_switch),
-            hint = stringResource(R.string.extras_touch_hint),
+            label = stringResource(R.string.improvements_touch_switch),
+            hint = stringResource(R.string.improvements_touch_hint),
             checked = settings.touchZoneEnabled,
             onCheckedChange = { persist(settings.copy(touchZoneEnabled = it)) },
         )
         if (settings.touchZoneEnabled) {
             LabeledSlider(
-                label = stringResource(R.string.extras_touch_slider_label),
+                label = stringResource(R.string.improvements_touch_slider_label),
                 valueText = stringResource(
-                    R.string.extras_touch_slider_value,
+                    R.string.improvements_touch_slider_value,
                     settings.touchZoneExtraDp,
                 ),
                 value = settings.touchZoneExtraDp,
@@ -113,14 +113,14 @@ fun ExtrasSettingsContent() {
         }
 
         SwitchRow(
-            label = stringResource(R.string.extras_guard_switch),
-            hint = stringResource(R.string.extras_guard_hint),
+            label = stringResource(R.string.improvements_guard_switch),
+            hint = stringResource(R.string.improvements_guard_hint),
             checked = settings.crashGuardEnabled,
             onCheckedChange = { persist(settings.copy(crashGuardEnabled = it)) },
         )
         if (CrashGuardPolicy.isDockBlocked(settings, guardState)) {
             Text(
-                text = stringResource(R.string.extras_guard_blocked),
+                text = stringResource(R.string.improvements_guard_blocked),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.secondary,
             )
@@ -129,7 +129,7 @@ fun ExtrasSettingsContent() {
             }
             if (reasonLines.isEmpty()) {
                 Text(
-                    text = stringResource(R.string.extras_guard_no_log),
+                    text = stringResource(R.string.improvements_guard_no_log),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -145,34 +145,34 @@ fun ExtrasSettingsContent() {
             OutlinedButton(
                 onClick = {
                     guardState = crashGuardStore.reset()
-                    ExtrasRuntime.crashGuardResetRequested = true
+                    ImprovementsRuntime.crashGuardResetRequested = true
                     persist(settings)
                 },
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp),
             ) {
-                Text(stringResource(R.string.extras_guard_reset))
+                Text(stringResource(R.string.improvements_guard_reset))
             }
         } else {
             Text(
-                text = stringResource(R.string.extras_guard_ok),
+                text = stringResource(R.string.improvements_guard_ok),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurface,
             )
         }
 
         SwitchRow(
-            label = stringResource(R.string.extras_timers_switch),
-            hint = stringResource(R.string.extras_timers_hint),
+            label = stringResource(R.string.improvements_timers_switch),
+            hint = stringResource(R.string.improvements_timers_hint),
             checked = settings.timersEnabled,
             onCheckedChange = { persist(settings.copy(timersEnabled = it)) },
         )
         if (settings.timersEnabled) {
             LabeledSlider(
-                label = stringResource(R.string.extras_timers_interval_label),
+                label = stringResource(R.string.improvements_timers_interval_label),
                 valueText = stringResource(
-                    R.string.extras_timers_interval_value,
+                    R.string.improvements_timers_interval_value,
                     settings.timerIntervalSec,
                 ),
                 value = settings.timerIntervalSec.toFloat(),
@@ -184,7 +184,7 @@ fun ExtrasSettingsContent() {
             )
             if (timers.isEmpty()) {
                 Text(
-                    text = stringResource(R.string.extras_timers_empty),
+                    text = stringResource(R.string.improvements_timers_empty),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -204,13 +204,13 @@ fun ExtrasSettingsContent() {
                         )
                         Text(
                             text = stringResource(
-                                R.string.extras_timers_item_state,
+                                R.string.improvements_timers_item_state,
                                 TimerLogic.formatElapsed(elapsed),
                                 stringResource(
                                     if (timer.running) {
-                                        R.string.extras_timers_running
+                                        R.string.improvements_timers_running
                                     } else {
-                                        R.string.extras_timers_stopped
+                                        R.string.improvements_timers_stopped
                                     },
                                 ),
                             ),
@@ -219,7 +219,7 @@ fun ExtrasSettingsContent() {
                         )
                         Text(
                             text = stringResource(
-                                R.string.extras_timers_started_at,
+                                R.string.improvements_timers_started_at,
                                 formatStartTime(timer.startedAtWallMs),
                             ),
                             style = MaterialTheme.typography.bodySmall,
@@ -234,7 +234,7 @@ fun ExtrasSettingsContent() {
                                 contentColor = MaterialTheme.colorScheme.primary,
                             ),
                         ) {
-                            Text(stringResource(R.string.extras_timers_stop))
+                            Text(stringResource(R.string.improvements_timers_stop))
                         }
                     }
                 }
@@ -256,13 +256,13 @@ fun ExtrasSettingsContent() {
                     .fillMaxWidth()
                     .heightIn(min = 48.dp),
             ) {
-                Text(stringResource(R.string.extras_timers_start))
+                Text(stringResource(R.string.improvements_timers_start))
             }
         }
 
         SwitchRow(
-            label = stringResource(R.string.extras_night_switch),
-            hint = stringResource(R.string.extras_night_hint),
+            label = stringResource(R.string.improvements_night_switch),
+            hint = stringResource(R.string.improvements_night_hint),
             checked = settings.nightEnabled,
             onCheckedChange = { persist(settings.copy(nightEnabled = it)) },
         )
@@ -272,13 +272,13 @@ fun ExtrasSettingsContent() {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 ChoiceButton(
-                    label = stringResource(R.string.extras_night_trigger_schedule),
+                    label = stringResource(R.string.improvements_night_trigger_schedule),
                     selected = settings.nightTrigger == NightTrigger.SCHEDULE,
                     onClick = { persist(settings.copy(nightTrigger = NightTrigger.SCHEDULE)) },
                     modifier = Modifier.weight(1f),
                 )
                 ChoiceButton(
-                    label = stringResource(R.string.extras_night_trigger_gesture),
+                    label = stringResource(R.string.improvements_night_trigger_gesture),
                     selected = settings.nightTrigger == NightTrigger.GESTURE,
                     onClick = { persist(settings.copy(nightTrigger = NightTrigger.GESTURE)) },
                     modifier = Modifier.weight(1f),
@@ -286,19 +286,19 @@ fun ExtrasSettingsContent() {
             }
             if (settings.nightTrigger == NightTrigger.SCHEDULE) {
                 LabeledSlider(
-                    label = stringResource(R.string.extras_night_start_label),
+                    label = stringResource(R.string.improvements_night_start_label),
                     valueText = formatMinute(settings.nightStartMinute),
                     value = settings.nightStartMinute.toFloat(),
-                    valueRange = 0f..(ExtrasSettings.MINUTES_PER_DAY - 1).toFloat(),
+                    valueRange = 0f..(ImprovementsSettings.MINUTES_PER_DAY - 1).toFloat(),
                     onValueChange = {
                         persist(settings.copy(nightStartMinute = it.roundToInt()))
                     },
                 )
                 LabeledSlider(
-                    label = stringResource(R.string.extras_night_end_label),
+                    label = stringResource(R.string.improvements_night_end_label),
                     valueText = formatMinute(settings.nightEndMinute),
                     value = settings.nightEndMinute.toFloat(),
-                    valueRange = 0f..(ExtrasSettings.MINUTES_PER_DAY - 1).toFloat(),
+                    valueRange = 0f..(ImprovementsSettings.MINUTES_PER_DAY - 1).toFloat(),
                     onValueChange = {
                         persist(settings.copy(nightEndMinute = it.roundToInt()))
                     },
@@ -310,11 +310,11 @@ fun ExtrasSettingsContent() {
     stopCandidate?.let { timer ->
         AlertDialog(
             onDismissRequest = { stopCandidate = null },
-            title = { Text(stringResource(R.string.extras_timers_stop_title)) },
+            title = { Text(stringResource(R.string.improvements_timers_stop_title)) },
             text = {
                 Text(
                     stringResource(
-                        R.string.extras_timers_stop_message,
+                        R.string.improvements_timers_stop_message,
                         timer.label,
                         TimerLogic.formatElapsed(TimerLogic.elapsedMs(timer, now)),
                     ),
@@ -337,12 +337,12 @@ fun ExtrasSettingsContent() {
                         }
                     },
                 ) {
-                    Text(stringResource(R.string.extras_timers_stop_confirm))
+                    Text(stringResource(R.string.improvements_timers_stop_confirm))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { stopCandidate = null }) {
-                    Text(stringResource(R.string.extras_timers_stop_cancel))
+                    Text(stringResource(R.string.improvements_timers_stop_cancel))
                 }
             },
         )
@@ -441,9 +441,9 @@ private fun ChoiceButton(
 
 @Composable
 private fun formatMinute(minuteOfDay: Int): String {
-    val normalized = ExtrasSettings.normalizeMinute(minuteOfDay)
+    val normalized = ImprovementsSettings.normalizeMinute(minuteOfDay)
     return stringResource(
-        R.string.extras_night_time_value,
+        R.string.improvements_night_time_value,
         normalized / 60,
         normalized % 60,
     )
