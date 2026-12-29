@@ -23,6 +23,10 @@ class AdvancedFeature : DockFeature {
 
     private val serviceHook = AdvancedServiceHook()
 
+    private var gestureRecognizerCache: DockGestureRecognizer? = null
+    private var gestureRecognizerCacheKey: List<Any?>? = null
+    private var gestureRecognizerCacheAdvanced: AdvancedSettings? = null
+
     override val metrics: MetricsHook = MetricsHook { base, _ ->
         if (!AdvancedRuntimeState.settings.toggles.gloveMode) {
             base
@@ -58,6 +62,15 @@ class AdvancedFeature : DockFeature {
     override val gesture: GestureRecognitionHook = object : GestureRecognitionHook {
         override fun recognizer(settings: DockSettings, density: Float): DockGestureRecognizer? {
             val advanced = AdvancedRuntimeState.settings
+            val key = listOf(settings.gestures, settings.actions, advanced, density)
+            val cached = gestureRecognizerCache
+            if (
+                cached != null &&
+                gestureRecognizerCacheKey == key &&
+                gestureRecognizerCacheAdvanced == advanced
+            ) {
+                return cached
+            }
             val glove = advanced.toggles.gloveMode
             val macros = advanced.toggles.macros
             if (!glove && !macros) return null
@@ -81,9 +94,13 @@ class AdvancedFeature : DockFeature {
                 flickMaxDurationMs = GloveModePolicy.flickMaxDurationMs(glove),
                 actionFor = actionFor,
             )
-            return AdvancedGestureAdapter(recognizer) { gesture ->
+            val adapter = AdvancedGestureAdapter(recognizer) { gesture ->
                 macros && serviceHook.handleRecognizedGesture(gesture)
             }
+            gestureRecognizerCache = adapter
+            gestureRecognizerCacheKey = key
+            gestureRecognizerCacheAdvanced = advanced
+            return adapter
         }
     }
 

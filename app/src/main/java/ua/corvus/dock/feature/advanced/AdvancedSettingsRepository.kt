@@ -29,6 +29,16 @@ class AdvancedSettingsRepository private constructor(context: Context) {
         .catch { emit(emptyPreferences()) }
         .map { preferences -> AdvancedCodec.decode(preferences.asRawMap()) }
 
+    suspend fun reset() {
+        val defaults = AdvancedSettings().normalized()
+        dataStore.edit { preferences ->
+            preferences.clear()
+            for ((name, value) in AdvancedCodec.encode(defaults)) {
+                preferences.putRaw(name, value)
+            }
+        }
+    }
+
     suspend fun update(transform: (AdvancedSettings) -> AdvancedSettings) {
         dataStore.edit { preferences ->
             val current = AdvancedCodec.decode(preferences.asRawMap())

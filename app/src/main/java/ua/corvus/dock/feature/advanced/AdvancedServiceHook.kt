@@ -170,7 +170,7 @@ class AdvancedServiceHook : ServiceHook {
 
     private fun refreshDockView(host: DockServiceHost) {
         try {
-            host.setDockPosition(host.layoutState().position)
+            host.invalidateDock()
         } catch (throwable: Throwable) {
             LocalLog.error(ID, "refreshDockView", throwable)
         }
@@ -286,6 +286,10 @@ class AdvancedServiceHook : ServiceHook {
                 enabled = settings.toggles.chargeRing,
             )
             AdvancedRuntimeState.updateChargeRing(state)
+            val currentHost = currentHost
+            if (connected && currentHost != null) {
+                currentHost.invalidateDock()
+            }
         } catch (throwable: Throwable) {
             LocalLog.error(ID, "handleBattery", throwable)
         }
