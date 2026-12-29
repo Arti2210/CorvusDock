@@ -29,6 +29,10 @@ class PositionBehaviorRepository private constructor(context: Context) {
         .catch { emit(emptyPreferences()) }
         .map { preferences -> PositionBehaviorCodec.decode(preferences.asRawMap()) }
 
+    suspend fun reset() {
+        save(PositionBehaviorSettings())
+    }
+
     suspend fun save(settings: PositionBehaviorSettings) {
         val normalized = settings.normalized()
         dataStore.edit { preferences ->

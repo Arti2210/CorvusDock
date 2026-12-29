@@ -25,6 +25,11 @@ import ua.corvus.dock.feature.position.PositionFeature
 import ua.corvus.dock.feature.position.SnapMode
 import ua.corvus.dock.feature.size.SizeFeature
 import ua.corvus.dock.feature.theme.AppThemeFeature
+import ua.corvus.dock.feature.advanced.AdvancedSettingsRepository
+import ua.corvus.dock.feature.improvements.CrashGuardStore
+import ua.corvus.dock.feature.improvements.ImprovementsRepository
+import ua.corvus.dock.feature.improvements.TimerRepository
+import ua.corvus.dock.settings.DockSettingsRepository
 import ua.corvus.dock.settings.SettingsMenuStatus
 
 object Features {
@@ -98,6 +103,18 @@ object Features {
     }
 
     fun isDockEnabled(context: Context): Boolean = M08Controller.isEnabled(context)
+
+    suspend fun resetAll(context: Context) {
+        DockSettingsRepository.get(context).resetToDefaults()
+        AdvancedSettingsRepository.get(context).reset()
+        AutoHideSettingsRepository.get(context).reset()
+        MenuSettingsRepository.get(context).reset()
+        PositionBehaviorRepository.get(context).reset()
+        ImprovementsRepository.get(context).reset()
+        TimerRepository.get(context).reset()
+        CrashGuardStore(context).reset()
+        ClearCalibrationStore(context).clear()
+    }
 
     const val M08_PREFS_NAME = M08Controller.PREFS_NAME
     const val M08_KEY_ENABLED = M08Controller.KEY_ENABLED

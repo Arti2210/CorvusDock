@@ -178,7 +178,7 @@ fun SystemSettingsContent() {
                     onClick = {
                         confirmReset = false
                         scope.launch {
-                            val success = runCatching { repository.resetToDefaults() }.isSuccess
+                            val success = runCatching { ua.corvus.dock.Features.resetAll(context) }.isSuccess
                             if (!success) LocalLog.record("M12", "Помилка скидання")
                             showToast(
                                 context,
