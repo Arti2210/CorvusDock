@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="m08_section_title">Увімкнення</string>
+    <string name="m08_switch_label">Кружечок увімкнено</string>
+    <string name="m08_switch_hint">Вимкнення ховає кружечок, але служба доступності лишається запущеною.</string>
+    <string name="m08_add_tile_button">Додати в шторку</string>
+    <string name="m08_full_disable_button">Повністю вимкнути службу</string>
+    <string name="m08_full_disable_hint">Для банків і застосунків, які не люблять служби доступності. Увімкнути назад можна в налаштуваннях доступності.</string>
+    <string name="m08_open_accessibility">Відкрити налаштування доступності</string>
+    <string name="m08_tile_label">CorvusDock</string>
+    <string name="m08_tile_subtitle_on">Увімкнено</string>
+    <string name="m08_tile_subtitle_off">Вимкнено</string>
+    <string name="m08_tile_subtitle_setup">Потрібне налаштування</string>
+    <string name="m08_tile_content_description">CorvusDock — увімкнення кружечка</string>
+    <string name="m08_preferences_title">CorvusDock</string>
+    <string name="m08_service_on">Служба доступності: увімкнена</string>
+    <string name="m08_service_off">Служба доступності: вимкнена</string>
+    <string name="m08_close">Закрити</string>
+    <string name="m08_toast_service_disabled">Службу CorvusDock вимкнено</string>
+    <string name="m08_toast_open_accessibility">Відкрито налаштування доступності</string>
+    <string name="m08_toast_disable_failed">Не вдалося вимкнути службу</string>
+    <string name="m08_toast_tile_added">Плитку додано в шторку</string>
+    <string name="m08_toast_tile_already">Плитка вже є в шторці</string>
+    <string name="m08_toast_tile_unsupported">Система не підтримує додавання плитки — додайте вручну</string>
+    <string name="m08_toast_tile_failed">Не вдалося додати плитку</string>
+    <string name="m08_screen_accessibility_settings">налаштування доступності</string>
+</resources>

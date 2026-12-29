@@ -2,6 +2,7 @@ package ua.corvus.dock
 
 import ua.corvus.dock.core.DockFeature
 import ua.corvus.dock.feature.actions.GestureActionsFeature
+import ua.corvus.dock.feature.enable.M08Feature
 import ua.corvus.dock.feature.permissions.PermissionWizardFeature
 import ua.corvus.dock.feature.size.SizeFeature
 import ua.corvus.dock.feature.theme.AppThemeFeature
@@ -12,5 +13,6 @@ object Features {
         GestureActionsFeature(),
         AppThemeFeature(),
         PermissionWizardFeature(),
+        M08Feature(),
     )
 }
