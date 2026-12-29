@@ -25,6 +25,10 @@ class MenuSettingsRepository private constructor(context: Context) {
         .catch { emit(emptyPreferences()) }
         .map { stored -> MenuConfigCodec.decode(stored.asRawMap()) }
 
+    suspend fun reset() {
+        save(MenuConfig())
+    }
+
     suspend fun save(config: MenuConfig) {
         val normalized = config.normalized()
         dataStore.edit { stored ->
