@@ -2,6 +2,7 @@ package ua.corvus.dock.feature.gestures
 
 import ua.corvus.dock.R
 import ua.corvus.dock.core.DockFeature
+import ua.corvus.dock.core.DockGestureRecognizer
 import ua.corvus.dock.core.DockServiceHost
 import ua.corvus.dock.core.GestureRecognitionHook
 import ua.corvus.dock.core.LocalLog
@@ -13,6 +14,9 @@ import ua.corvus.dock.gesture.GestureEvent
 
 class GesturesFeature : DockFeature {
     override val id: String = "gestures"
+
+    private var gestureRecognizerCache: DockGestureRecognizer? = null
+    private var gestureRecognizerCacheKey: List<Any?>? = null
 
     override val settings: SettingsHook = object : SettingsHook {
         override fun sections(): List<SettingsSection> = listOf(
@@ -28,16 +32,26 @@ class GesturesFeature : DockFeature {
         override fun recognizer(
             settings: ua.corvus.dock.settings.DockSettings,
             density: Float,
-        ) = ServiceGestureRecognizer(
-            GestureRecognizer(
-                timings = settings.gestures.timings,
-                mode = settings.gestures.mode,
-                density = density,
-                actionFor = { gesture ->
-                    GestureActionRouter.actionFor(gesture, settings.actions)
-                },
-            ),
-        )
+        ): DockGestureRecognizer? {
+            val key = listOf(settings.gestures, settings.actions, density)
+            val cached = gestureRecognizerCache
+            if (cached != null && gestureRecognizerCacheKey == key) {
+                return cached
+            }
+            val recognizer = ServiceGestureRecognizer(
+                GestureRecognizer(
+                    timings = settings.gestures.timings,
+                    mode = settings.gestures.mode,
+                    density = density,
+                    actionFor = { gesture ->
+                        GestureActionRouter.actionFor(gesture, settings.actions)
+                    },
+                ),
+            )
+            gestureRecognizerCache = recognizer
+            gestureRecognizerCacheKey = key
+            return recognizer
+        }
     }
 
     override val service: ServiceHook = object : ServiceHook {

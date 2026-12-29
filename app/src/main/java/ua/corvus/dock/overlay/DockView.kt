@@ -646,7 +646,10 @@ class DockView(
         scaleAnimator = null
         fadeAnimator?.cancel()
         fadeAnimator = null
-        recognizer.cancel()
+        val canceledEvents = recognizer.cancel()
+        if (canceledEvents.isNotEmpty()) {
+            processEvents(canceledEvents, hapticOnHold = false)
+        }
         activePointerId = INVALID_POINTER_ID
         isPressed = false
         isDragging = false

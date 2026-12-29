@@ -56,10 +56,13 @@ fun GesturesSettingsContent() {
 
     val savedPreferences = settings.gestures
     var draft by remember { mutableStateOf(savedPreferences) }
+    var dragging by remember { mutableStateOf(false) }
     var lastSignal by remember { mutableStateOf<GestureSignal?>(null) }
 
     LaunchedEffect(savedPreferences) {
-        draft = savedPreferences
+        if (!dragging) {
+            draft = savedPreferences
+        }
     }
 
     fun persistPreferences(next: GesturePreferences) {
@@ -191,6 +194,7 @@ fun GesturesSettingsContent() {
             value = timings.slopDp,
             range = GestureTimings.SLOP_MIN_DP..GestureTimings.SLOP_MAX_DP,
             onValueChange = { value ->
+                dragging = true
                 draft = draft.copy(
                     timings = draft.timings.copy(
                         slopDp = value.coerceIn(
@@ -200,7 +204,10 @@ fun GesturesSettingsContent() {
                     ),
                 )
             },
-            onValueChangeFinished = { persistPreferences(draft) },
+            onValueChangeFinished = {
+                dragging = false
+                persistPreferences(draft)
+            },
         )
 
         TimingSlider(
@@ -209,6 +216,7 @@ fun GesturesSettingsContent() {
             value = timings.holdMs.toFloat(),
             range = GestureTimings.HOLD_MIN_MS.toFloat()..GestureTimings.HOLD_MAX_MS.toFloat(),
             onValueChange = { value ->
+                dragging = true
                 draft = draft.copy(
                     timings = draft.timings.copy(
                         holdMs = value.roundToInt().coerceIn(
@@ -218,7 +226,10 @@ fun GesturesSettingsContent() {
                     ),
                 )
             },
-            onValueChangeFinished = { persistPreferences(draft) },
+            onValueChangeFinished = {
+                dragging = false
+                persistPreferences(draft)
+            },
         )
 
         TimingSlider(
@@ -227,6 +238,7 @@ fun GesturesSettingsContent() {
             value = timings.doubleTapMs.toFloat(),
             range = GestureTimings.DOUBLE_TAP_MIN_MS.toFloat()..GestureTimings.DOUBLE_TAP_MAX_MS.toFloat(),
             onValueChange = { value ->
+                dragging = true
                 draft = draft.copy(
                     timings = draft.timings.copy(
                         doubleTapMs = value.roundToInt().coerceIn(
@@ -236,7 +248,10 @@ fun GesturesSettingsContent() {
                     ),
                 )
             },
-            onValueChangeFinished = { persistPreferences(draft) },
+            onValueChangeFinished = {
+                dragging = false
+                persistPreferences(draft)
+            },
         )
 
         TimingSlider(
@@ -245,6 +260,7 @@ fun GesturesSettingsContent() {
             value = timings.flickSensitivity,
             range = GestureTimings.FLICK_SENSITIVITY_MIN..GestureTimings.FLICK_SENSITIVITY_MAX,
             onValueChange = { value ->
+                dragging = true
                 draft = draft.copy(
                     timings = draft.timings.copy(
                         flickSensitivity = value.coerceIn(
@@ -254,7 +270,10 @@ fun GesturesSettingsContent() {
                     ),
                 )
             },
-            onValueChangeFinished = { persistPreferences(draft) },
+            onValueChangeFinished = {
+                dragging = false
+                persistPreferences(draft)
+            },
         )
 
         TimingSlider(
@@ -263,6 +282,7 @@ fun GesturesSettingsContent() {
             value = timings.longSwipeFactor,
             range = GestureTimings.LONG_SWIPE_FACTOR_MIN..GestureTimings.LONG_SWIPE_FACTOR_MAX,
             onValueChange = { value ->
+                dragging = true
                 draft = draft.copy(
                     timings = draft.timings.copy(
                         longSwipeFactor = value.coerceIn(
@@ -272,7 +292,10 @@ fun GesturesSettingsContent() {
                     ),
                 )
             },
-            onValueChangeFinished = { persistPreferences(draft) },
+            onValueChangeFinished = {
+                dragging = false
+                persistPreferences(draft)
+            },
         )
 
         Text(
