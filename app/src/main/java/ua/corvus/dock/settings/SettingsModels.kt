@@ -40,5 +40,10 @@ data class DockSettings(
     val appearance: AppearanceSettings = AppearanceSettings(),
     val position: PositionSettings = PositionSettings(),
     val actions: Map<GestureId, ActionId> = DefaultGestureActions.map(),
+    val themeId: String = DEFAULT_THEME_ID,
     val schemaVersion: Int = SettingsSchema.CURRENT_VERSION,
-)
+) {
+    companion object {
+        const val DEFAULT_THEME_ID = "crow_dark"
+    }
+}

@@ -10,11 +10,13 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import ua.corvus.dock.Features
 import ua.corvus.dock.R
 import ua.corvus.dock.core.FeatureHooks
@@ -37,12 +39,28 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
         )
         setContent {
-            CorvusDockTheme {
+            val settings by repository.settings.collectAsState(initial = DockSettings())
+            val context = LocalContext.current
+            val palette = FeatureHooks.uiPalette(context, Features.all, settings)
+            LaunchedEffect(palette.dark) {
+                val barStyle = if (palette.dark) {
+                    SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+                } else {
+                    SystemBarStyle.light(
+                        android.graphics.Color.TRANSPARENT,
+                        android.graphics.Color.TRANSPARENT,
+                    )
+                }
+                enableEdgeToEdge(
+                    statusBarStyle = barStyle,
+                    navigationBarStyle = barStyle,
+                )
+            }
+            CorvusDockTheme(palette) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background,
                 ) {
-                    val settings by repository.settings.collectAsState(initial = DockSettings())
                     val sections = remember { FeatureHooks.settingsSections(Features.all) }
                     SettingsScreen(
                         serviceEnabled = serviceEnabled.value,

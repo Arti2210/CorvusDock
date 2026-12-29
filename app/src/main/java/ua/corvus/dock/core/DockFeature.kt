@@ -16,6 +16,7 @@ interface DockFeature {
     val appearance: AppearanceHook? get() = null
     val actions: ActionHook? get() = null
     val settings: SettingsHook? get() = null
+    val theme: ThemeHook? get() = null
     val service: ServiceHook? get() = null
 }
 

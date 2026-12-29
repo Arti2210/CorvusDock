@@ -12,6 +12,7 @@ object SettingsKeys {
     const val POSITION_LANDSCAPE_EDGE = PREFIX + "position.landscape.edge"
     const val POSITION_LANDSCAPE_FRACTION = PREFIX + "position.landscape.fraction"
     const val GESTURE_PREFIX = PREFIX + "gesture."
+    const val UI_THEME_ID = PREFIX + "ui.theme_id"
 
     fun gesture(gesture: GestureId): String = GESTURE_PREFIX + gesture.id
 }

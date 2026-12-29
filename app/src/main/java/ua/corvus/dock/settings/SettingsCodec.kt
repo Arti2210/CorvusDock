@@ -40,6 +40,10 @@ object SettingsCodec {
             actions[gesture] = action
         }
 
+        val themeId = (raw[SettingsKeys.UI_THEME_ID] as? String)
+            ?.takeIf { isValidThemeId(it) }
+            ?: defaults.themeId
+
         val version = (raw[SettingsKeys.SCHEMA_VERSION] as? Number)?.toInt()
             ?.takeIf { it >= 0 }
             ?: SettingsSchema.CURRENT_VERSION
@@ -48,6 +52,7 @@ object SettingsCodec {
             appearance = AppearanceSettings(diameterDp = diameterDp, skinId = skinId),
             position = PositionSettings(portrait = portrait, landscape = landscape),
             actions = actions,
+            themeId = themeId,
             schemaVersion = version,
         )
     }
@@ -61,10 +66,16 @@ object SettingsCodec {
         result[SettingsKeys.POSITION_PORTRAIT_FRACTION] = settings.position.portrait.fraction
         result[SettingsKeys.POSITION_LANDSCAPE_EDGE] = settings.position.landscape.edge.id
         result[SettingsKeys.POSITION_LANDSCAPE_FRACTION] = settings.position.landscape.fraction
+        result[SettingsKeys.UI_THEME_ID] = settings.themeId
         for ((gesture, action) in settings.actions) {
             result[SettingsKeys.gesture(gesture)] = action.id
         }
         return result
+    }
+
+    private fun isValidThemeId(id: String): Boolean {
+        return id.isNotBlank() && id.length <= 40 &&
+            id.all { it in 'a'..'z' || it in '0'..'9' || it == '_' }
     }
 
     private fun decodeAnchor(
