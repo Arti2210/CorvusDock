@@ -11,6 +11,8 @@ enum class VisibilityReason(val state: VisibilityState) {
     KEYGUARD_LOCKED(VisibilityState.HIDDEN),
     ALWAYS_ON_DISPLAY(VisibilityState.HIDDEN),
     USER_DISABLED(VisibilityState.HIDDEN),
+    CORRUPTION(VisibilityState.HIDDEN),
+    M08_DISABLED(VisibilityState.HIDDEN),
     TEMPORARY_HIDE(VisibilityState.HIDDEN),
     SCREENSHOT(VisibilityState.HIDDEN),
     IDLE_HALF_HIDE(VisibilityState.HALF_HIDDEN),
