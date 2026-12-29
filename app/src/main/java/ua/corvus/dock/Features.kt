@@ -6,6 +6,7 @@ import ua.corvus.dock.feature.appearance.AppearanceFeature
 import ua.corvus.dock.feature.autohide.AutoHideFeature
 import ua.corvus.dock.feature.clearbg.ClearBackgroundFeature
 import ua.corvus.dock.feature.enable.M08Feature
+import ua.corvus.dock.feature.advanced.AdvancedFeature
 import ua.corvus.dock.feature.feedback.FeedbackSystemFeature
 import ua.corvus.dock.feature.gestures.GesturesFeature
 import ua.corvus.dock.feature.improvements.ImprovementsFeature
@@ -19,6 +20,7 @@ object Features {
     val all: List<DockFeature> = listOf(
         ImprovementsFeature(),
         SizeFeature(),
+        AdvancedFeature(),
         AppearanceFeature(),
         AutoHideFeature(),
         GestureActionsFeature(),

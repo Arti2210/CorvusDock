@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="advanced_section_title">Додатково</string>
+    <string name="advanced_hint">Кожен пункт вмикається окремо й за замовчуванням вимкнений.</string>
+
+    <string name="advanced_glove_title">Режим «рукавички/дощ»</string>
+    <string name="advanced_glove_desc">Більший кружечок, довші таймінги, без подвійного тапу.</string>
+
+    <string name="advanced_ring_title">Кільце заряду</string>
+    <string name="advanced_ring_desc">Кільце навколо кнопки; оновлюється лише за системною подією батареї.</string>
+    <string name="advanced_ring_level">Заряд: %1$d%%</string>
+    <string name="advanced_ring_charging">Заряджається</string>
+    <string name="advanced_ring_discharging">Від батареї</string>
+    <string name="advanced_ring_preview_desc">Попередній перегляд кільця заряду</string>
+
+    <string name="advanced_macros_title">Макроси</string>
+    <string name="advanced_macros_desc">Ланцюжок із 2–5 дій на один жест із паузами.</string>
+    <string name="advanced_macro_none">Немає</string>
+    <string name="advanced_macro_row">%1$s — %2$d дій</string>
+    <string name="advanced_macro_create">Створити</string>
+    <string name="advanced_macro_edit">Змінити</string>
+    <string name="advanced_macro_delete">Видалити</string>
+    <string name="advanced_macro_title">Макрос для жесту: %1$s</string>
+    <string name="advanced_macro_step">Крок %1$d: %2$s</string>
+    <string name="advanced_macro_pause">Пауза після кроку: %1$d мс</string>
+    <string name="advanced_macro_change_action">Змінити дію</string>
+    <string name="advanced_macro_remove_step">Прибрати крок</string>
+    <string name="advanced_macro_add_step">Додати крок</string>
+    <string name="advanced_macro_invalid">Потрібно від 2 до 5 дій (без «Нічого»).</string>
+    <string name="advanced_macro_pick_action">Дія для кроку %1$d</string>
+    <string name="advanced_macro_save">Зберегти</string>
+
+    <string name="advanced_skins_title">Свої скіни</string>
+    <string name="advanced_skins_desc">Редактор шарів із прев’ю, збереження та експорт.</string>
+    <string name="advanced_skins_empty">Ще немає власних скінів.</string>
+    <string name="advanced_skins_create">Створити скін</string>
+    <string name="advanced_skins_edit">Редагувати</string>
+    <string name="advanced_skins_select">Вибрати</string>
+    <string name="advanced_skins_selected">Вибрано</string>
+    <string name="advanced_skins_delete">Видалити</string>
+    <string name="advanced_skins_export">Експортувати скіни</string>
+    <string name="advanced_skins_export_done">Скіни експортовано</string>
+    <string name="advanced_skins_export_failed">Не вдалося експортувати скіни</string>
+    <string name="advanced_skins_default_name">Мій скін</string>
+    <string name="advanced_skins_name">Назва скіну</string>
+    <string name="advanced_skins_shape">Форма: %1$s</string>
+    <string name="advanced_skins_emblem">Емблема: %1$s</string>
+    <string name="advanced_skins_preview_desc">Прев’ю скіну</string>
+    <string name="advanced_skins_layer">Шар %1$d: %2$s</string>
+    <string name="advanced_skins_layer_role">Роль: %1$s</string>
+    <string name="advanced_skins_layer_color">Колір %1$s</string>
+    <string name="advanced_skins_layer_alpha">Прозорість: %1$d%%</string>
+    <string name="advanced_skins_layer_scale">Розмір: %1$d%%</string>
+    <string name="advanced_skins_layer_enabled">Увімкнено</string>
+    <string name="advanced_skins_layer_up">Вгору</string>
+    <string name="advanced_skins_layer_down">Вниз</string>
+    <string name="advanced_skins_layer_remove">Прибрати шар</string>
+    <string name="advanced_skins_add_layer">Додати шар</string>
+    <string name="advanced_skins_save">Зберегти скін</string>
+
+    <string name="advanced_shape_circle">Коло</string>
+    <string name="advanced_shape_squircle">Сквіркл</string>
+    <string name="advanced_shape_hexagon">Шестикутник</string>
+    <string name="advanced_shape_capsule">Капсула</string>
+
+    <string name="advanced_emblem_dot">Крапка</string>
+    <string name="advanced_emblem_ring">Кільце</string>
+    <string name="advanced_emblem_crow">Ворон</string>
+    <string name="advanced_emblem_none">Без емблеми</string>
+    <string name="advanced_emblem_custom">Своя картинка</string>
+
+    <string name="advanced_layer_shadow">Тінь</string>
+    <string name="advanced_layer_body">Тіло</string>
+    <string name="advanced_layer_bevel">Фаска</string>
+    <string name="advanced_layer_inner">Внутрішнє коло</string>
+    <string name="advanced_layer_highlight">Відблиск</string>
+    <string name="advanced_layer_emblem">Емблема</string>
+
+    <string name="advanced_smart_title">Розумне положення</string>
+    <string name="advanced_smart_desc">Окрема запам’ятована позиція для кожної вибраної програми.</string>
+    <string name="advanced_smart_empty">Програми ще не вибрані.</string>
+    <string name="advanced_smart_add_app">Додати програму</string>
+    <string name="advanced_smart_search">Пошук програми</string>
+    <string name="advanced_smart_no_apps">Нічого не знайдено</string>
+    <string name="advanced_smart_remove_app">Прибрати</string>
+    <string name="advanced_smart_portrait">Портрет</string>
+    <string name="advanced_smart_landscape">Ландшафт</string>
+    <string name="advanced_smart_edge">Край: %1$s</string>
+    <string name="advanced_smart_fraction">Частка: %1$d%%</string>
+
+    <string name="advanced_edge_left">Ліво</string>
+    <string name="advanced_edge_right">Право</string>
+    <string name="advanced_edge_top">Верх</string>
+    <string name="advanced_edge_bottom">Низ</string>
+    <string name="advanced_edge_free">Вільно</string>
+
+    <string name="advanced_gesture_tap">Тап</string>
+    <string name="advanced_gesture_double_tap">Подвійний тап</string>
+    <string name="advanced_gesture_triple_tap">Потрійний тап</string>
+    <string name="advanced_gesture_hold_release">Утримати й відпустити</string>
+    <string name="advanced_gesture_hold_left">Утримати + вліво</string>
+    <string name="advanced_gesture_hold_right">Утримати + вправо</string>
+    <string name="advanced_gesture_hold_up">Утримати + вгору</string>
+    <string name="advanced_gesture_hold_down">Утримати + вниз</string>
+    <string name="advanced_gesture_swipe_up">Свайп вгору</string>
+    <string name="advanced_gesture_swipe_down">Свайп вниз</string>
+    <string name="advanced_gesture_swipe_left">Свайп вліво</string>
+    <string name="advanced_gesture_swipe_right">Свайп вправо</string>
+    <string name="advanced_gesture_long_swipe_up">Довгий свайп вгору</string>
+    <string name="advanced_gesture_long_swipe_down">Довгий свайп вниз</string>
+    <string name="advanced_gesture_long_swipe_left">Довгий свайп вліво</string>
+    <string name="advanced_gesture_long_swipe_right">Довгий свайп вправо</string>
+
+    <string name="advanced_dialog_cancel">Скасувати</string>
+    <string name="advanced_dialog_close">Закрити</string>
+</resources>
