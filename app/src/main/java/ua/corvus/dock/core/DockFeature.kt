@@ -29,10 +29,16 @@ data class DockLayoutState(
 )
 
 data class DockOpacityConfig(
-    val idleOpacity: Float = 0.55f,
-    val activeOpacity: Float = 1f,
-    val fadeDelayMs: Long = 2000L,
-)
+    val idleOpacity: Float = DEFAULT_IDLE_OPACITY,
+    val activeOpacity: Float = DEFAULT_ACTIVE_OPACITY,
+    val fadeDelayMs: Long = DEFAULT_FADE_DELAY_MS,
+) {
+    companion object {
+        const val DEFAULT_IDLE_OPACITY = 0.2f
+        const val DEFAULT_ACTIVE_OPACITY = 1f
+        const val DEFAULT_FADE_DELAY_MS = 15_000L
+    }
+}
 
 enum class FeedbackCue {
     TAP,

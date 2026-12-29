@@ -14,7 +14,7 @@ class PositionPolicyTest {
             active = false, dragging = false, pressed = false, settings = settings,
         )
         assertEquals(0.4f, idle.opacity, 0f)
-        assertEquals(2_000L, idle.fadeDelayMs)
+        assertEquals(15_000L, idle.fadeDelayMs)
 
         assertEquals(
             0.95f,
@@ -179,5 +179,21 @@ class PositionPolicyTest {
             assertTrue(kotlin.math.abs(offset.dxDp) <= PositionPolicy.MAX_BURN_IN_AMPLITUDE_DP)
             assertTrue(kotlin.math.abs(offset.dyDp) <= PositionPolicy.MAX_BURN_IN_AMPLITUDE_DP)
         }
+    }
+
+    @Test
+    fun defaults_darkenToTwentyPercentAfterFifteenSeconds() {
+        val defaults = PositionBehaviorSettings()
+        val idle = PositionPolicy.opacity(
+            active = false, dragging = false, pressed = false, settings = defaults,
+        )
+        assertEquals(0.2f, idle.opacity, 0f)
+        assertEquals(15_000L, idle.fadeDelayMs)
+
+        val active = PositionPolicy.opacity(
+            active = true, dragging = false, pressed = false, settings = defaults,
+        )
+        assertEquals(1f, active.opacity, 0f)
+        assertEquals(15_000L, active.fadeDelayMs)
     }
 }
