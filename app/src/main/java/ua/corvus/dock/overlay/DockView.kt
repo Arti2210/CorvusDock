@@ -47,7 +47,7 @@ class DockView(
     private val renderState = DockRenderState()
 
     private val classifier = GestureClassifier(ViewConfiguration.get(context).scaledTouchSlop.toFloat())
-    private val shadowMarginPx = shadowMarginDp * resources.displayMetrics.density
+    private var shadowMarginPx = shadowMarginDp * resources.displayMetrics.density
     private var activePointerId = INVALID_POINTER_ID
 
     private var centerX = 0f
@@ -116,6 +116,20 @@ class DockView(
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
+        updateGeometry(w, h)
+    }
+
+    fun setShadowMarginDp(marginDp: Float) {
+        if (!marginDp.isFinite() || marginDp < 0f) return
+        val newMarginPx = marginDp * resources.displayMetrics.density
+        if (newMarginPx == shadowMarginPx) return
+        shadowMarginPx = newMarginPx
+        if (width > 0 && height > 0) {
+            updateGeometry(width, height)
+        }
+    }
+
+    private fun updateGeometry(w: Int, h: Int) {
         if (w <= 0 || h <= 0) return
 
         centerX = w / 2f

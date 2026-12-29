@@ -281,7 +281,6 @@ class DockService : AccessibilityService(), DockServiceHost {
             settings = newSettings
             return
         }
-        val oldMargin = metrics.marginDp
         val oldWindow = windowSizePx
         settings = newSettings
 
@@ -304,16 +303,9 @@ class DockService : AccessibilityService(), DockServiceHost {
             )
         }
 
-        val marginChanged = metrics.marginDp != oldMargin
-        if (marginChanged) {
-            val wasAttached = windowAdded
-            detachDock()
-            dockView = null
-            if (wasAttached) syncWindowVisibility() else applyLayout()
-        } else {
-            applyLayout()
-            dockView?.updatePresentation(FeatureHooks.renderer(this, features, settings))
-        }
+        dockView?.setShadowMarginDp(metrics.marginDp)
+        applyLayout()
+        dockView?.updatePresentation(FeatureHooks.renderer(this, features, settings))
     }
 
     private fun handleGesture(event: GestureEvent) {

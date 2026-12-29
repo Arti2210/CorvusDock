@@ -9,7 +9,7 @@ data class AppearanceSettings(
     val skinId: String = SkinId.CROW_WING.id,
 ) {
     companion object {
-        const val DEFAULT_DIAMETER_DP = 56f
+        const val DEFAULT_DIAMETER_DP = 34f
     }
 }
 

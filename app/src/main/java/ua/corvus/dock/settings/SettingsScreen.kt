@@ -20,7 +20,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -175,25 +174,24 @@ private fun DockPreview(settings: DockSettings) {
                 .heightIn(min = plateMinHeight.dp),
             contentAlignment = Alignment.Center,
         ) {
-            key(metrics.marginDp.dp) {
-                AndroidView(
-                    modifier = Modifier.size(windowDp.dp),
-                    factory = { viewContext ->
-                        DockView(
-                            context = viewContext,
-                            applyTouchableRegion = false,
-                            shadowMarginDp = metrics.marginDp,
-                        ).apply {
-                            onGestureEvent = null
-                        }
-                    },
-                    update = { view ->
-                        view.updatePresentation(
-                            FeatureHooks.renderer(context, Features.all, settings),
-                        )
-                    },
-                )
-            }
+            AndroidView(
+                modifier = Modifier.size(windowDp.dp),
+                factory = { viewContext ->
+                    DockView(
+                        context = viewContext,
+                        applyTouchableRegion = false,
+                        shadowMarginDp = metrics.marginDp,
+                    ).apply {
+                        onGestureEvent = null
+                    }
+                },
+                update = { view ->
+                    view.setShadowMarginDp(metrics.marginDp)
+                    view.updatePresentation(
+                        FeatureHooks.renderer(context, Features.all, settings),
+                    )
+                },
+            )
         }
     }
 }
