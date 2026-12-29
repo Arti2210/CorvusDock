@@ -41,4 +41,7 @@
     <string name="toast_intent_failed">Не вдалося відкрити: %1$s</string>
     <string name="screen_accessibility_settings">налаштування доступності</string>
     <string name="screen_app_details">сторінка застосунку</string>
+    <string name="settings_search_label">Пошук налаштувань</string>
+    <string name="settings_search_hint">Назва або слово</string>
+    <string name="settings_search_no_results">Нічого не знайдено</string>
 </resources>

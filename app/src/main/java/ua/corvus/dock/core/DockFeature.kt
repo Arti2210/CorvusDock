@@ -9,6 +9,18 @@ import androidx.compose.runtime.Composable
 import ua.corvus.dock.actions.ActionId
 import ua.corvus.dock.gesture.GestureEvent
 import ua.corvus.dock.settings.DockSettings
+import ua.corvus.dock.settings.FeedbackSettings
+
+enum class FeedbackCue {
+    TAP,
+    HOLD,
+}
+
+interface FeedbackHook {
+    fun config(settings: DockSettings): FeedbackSettings? = settings.feedback
+
+    fun cue(context: Context, feedback: FeedbackSettings, cue: FeedbackCue) = Unit
+}
 
 interface DockFeature {
     val id: String
@@ -17,6 +29,7 @@ interface DockFeature {
     val actions: ActionHook? get() = null
     val settings: SettingsHook? get() = null
     val service: ServiceHook? get() = null
+    val feedback: FeedbackHook? get() = null
 }
 
 data class DockMetrics(
@@ -76,6 +89,7 @@ interface ActionHook {
 data class SettingsSection(
     val id: String,
     @StringRes val titleRes: Int,
+    val keywordsRes: List<Int> = emptyList(),
     val content: @Composable () -> Unit,
 )
 

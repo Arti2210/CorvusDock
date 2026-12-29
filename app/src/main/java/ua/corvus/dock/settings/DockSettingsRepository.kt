@@ -15,6 +15,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import ua.corvus.dock.actions.ActionId
@@ -75,6 +76,62 @@ class DockSettingsRepository private constructor(context: Context) {
                 position.landscape.edge.id
             preferences[floatPreferencesKey(SettingsKeys.POSITION_LANDSCAPE_FRACTION)] =
                 position.landscape.fraction.coerceIn(0f, 1f)
+        }
+    }
+
+    suspend fun updateFeedback(transform: (FeedbackSettings) -> FeedbackSettings) {
+        dataStore.edit { preferences ->
+            preferences.ensureSchemaVersion()
+            val current = SettingsCodec.decode(preferences.asRawMap()).feedback
+            val updated = transform(current)
+            preferences[booleanPreferencesKey(SettingsKeys.FEEDBACK_HAPTICS_ENABLED)] =
+                updated.hapticsEnabled
+            preferences[intPreferencesKey(SettingsKeys.FEEDBACK_TAP_STRENGTH)] =
+                updated.tapStrength.coerceIn(
+                    FeedbackSettings.MIN_STRENGTH,
+                    FeedbackSettings.MAX_STRENGTH,
+                )
+            preferences[intPreferencesKey(SettingsKeys.FEEDBACK_TAP_DURATION_MS)] =
+                updated.tapDurationMs.coerceIn(
+                    FeedbackSettings.MIN_DURATION_MS,
+                    FeedbackSettings.MAX_DURATION_MS,
+                )
+            preferences[intPreferencesKey(SettingsKeys.FEEDBACK_HOLD_STRENGTH)] =
+                updated.holdStrength.coerceIn(
+                    FeedbackSettings.MIN_STRENGTH,
+                    FeedbackSettings.MAX_STRENGTH,
+                )
+            preferences[intPreferencesKey(SettingsKeys.FEEDBACK_HOLD_DURATION_MS)] =
+                updated.holdDurationMs.coerceIn(
+                    FeedbackSettings.MIN_DURATION_MS,
+                    FeedbackSettings.MAX_DURATION_MS,
+                )
+            preferences[booleanPreferencesKey(SettingsKeys.FEEDBACK_SOUND_ENABLED)] =
+                updated.soundEnabled
+            preferences[floatPreferencesKey(SettingsKeys.FEEDBACK_ANIMATION_SPEED)] =
+                updated.animationSpeed.coerceIn(
+                    FeedbackSettings.MIN_ANIMATION_SPEED,
+                    FeedbackSettings.MAX_ANIMATION_SPEED,
+                )
+            preferences[booleanPreferencesKey(SettingsKeys.FEEDBACK_RESPECT_REMOVE_ANIMATIONS)] =
+                updated.respectRemoveAnimations
+        }
+    }
+
+    suspend fun exportRaw(): Map<String, Any?> {
+        return dataStore.data
+            .catch { emit(emptyPreferences()) }
+            .first()
+            .asRawMap()
+    }
+
+    suspend fun importRaw(raw: Map<String, Any?>) {
+        val migrated = SettingsSchema.migrate(raw)
+        dataStore.edit { preferences ->
+            preferences.clear()
+            for ((name, value) in migrated) {
+                preferences.putRaw(name, value)
+            }
         }
     }
 

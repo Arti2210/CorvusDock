@@ -312,6 +312,7 @@ class DockService : AccessibilityService(), DockServiceHost {
             if (wasAttached) syncWindowVisibility() else applyLayout()
         } else {
             applyLayout()
+            applyFeedbackConfig(dockView)
             dockView?.updatePresentation(FeatureHooks.renderer(this, features, settings))
         }
     }
@@ -429,8 +430,19 @@ class DockService : AccessibilityService(), DockServiceHost {
             shadowMarginDp = metrics.marginDp,
         )
         view.onGestureEvent = { event -> handleGesture(event) }
+        applyFeedbackConfig(view)
         view.updatePresentation(FeatureHooks.renderer(this, features, settings))
         return view
+    }
+
+    private fun applyFeedbackConfig(view: DockView?) {
+        if (view == null) return
+        val config = FeatureHooks.feedbackConfig(features, settings)
+        view.externalHaptics = config != null
+        view.setAnimationTuning(
+            speed = config?.animationSpeed ?: 1f,
+            respectSystem = config?.respectRemoveAnimations ?: false,
+        )
     }
 
     private fun buildLayoutParams(): WindowManager.LayoutParams {

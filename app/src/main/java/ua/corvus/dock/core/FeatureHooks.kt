@@ -5,6 +5,7 @@ import android.content.res.Configuration
 import ua.corvus.dock.actions.ActionId
 import ua.corvus.dock.gesture.GestureEvent
 import ua.corvus.dock.settings.DockSettings
+import ua.corvus.dock.settings.FeedbackSettings
 
 object FeatureHooks {
     private fun each(
@@ -67,6 +68,22 @@ object FeatureHooks {
                 if (renderer != null) return renderer
             } catch (throwable: Throwable) {
                 LocalLog.error(feature.id, "appearance.renderer", throwable)
+            }
+        }
+        return null
+    }
+
+    fun feedbackConfig(
+        features: List<DockFeature>,
+        settings: DockSettings,
+    ): FeedbackSettings? {
+        for (feature in features) {
+            val hook = feature.feedback ?: continue
+            try {
+                val value = hook.config(settings)
+                if (value != null) return value
+            } catch (throwable: Throwable) {
+                LocalLog.error(feature.id, "feedback.config", throwable)
             }
         }
         return null
