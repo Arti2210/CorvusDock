@@ -467,6 +467,15 @@ class PositionBehaviorController {
         if (windowPx <= 0) return base
         val viewport = viewport(state)
         val insetPx = dpToPx(state, behavior.edgeInsetDp)
+        val edgeTuck = EdgeTuck.fromWindow(windowPx, state.dockMarginPx)
+        val tuckedBase = PositionGeometry.tuckToEdge(
+            position = base,
+            viewport = viewport,
+            windowW = windowPx,
+            windowH = windowPx,
+            edgeInsetPx = insetPx,
+            edgeTuck = edgeTuck,
+        )
         if (visibility == VisibilityState.HALF_HIDDEN) {
             val anchor = anchorForOrientation(host.settings.position, state.landscape)
             val edge = when {
@@ -475,7 +484,7 @@ class PositionBehaviorController {
                 else -> anchor.edge
             }
             val offset = PositionGeometry.halfHideOffset(edge, windowPx, windowPx)
-            return Pos(base.x + offset.x, base.y + offset.y)
+            return Pos(tuckedBase.x + offset.x, tuckedBase.y + offset.y)
         }
         val adjusted = PositionGeometry.keyboardAdjustment(
             basePosition = base,
@@ -486,15 +495,42 @@ class PositionBehaviorController {
             edgeInsetPx = insetPx,
             avoidKeyboard = behavior.avoidKeyboard && !dragging,
         )
-        val burnX = (burnOffsetDpX * state.density).roundToInt()
-        val burnY = (burnOffsetDpY * state.density).roundToInt()
-        return PositionGeometry.clamp(
-            Pos(adjusted.visualPosition.x + burnX, adjusted.visualPosition.y + burnY),
+        val clamped = PositionGeometry.clamp(
+            adjusted.visualPosition,
             viewport,
             windowPx,
             windowPx,
             insetPx,
         )
+        val tucked = PositionGeometry.tuckToEdge(
+            position = clamped,
+            viewport = viewport,
+            windowW = windowPx,
+            windowH = windowPx,
+            edgeInsetPx = insetPx,
+            edgeTuck = edgeTuck,
+        )
+        val burnX = (burnOffsetDpX * state.density).roundToInt()
+        val burnY = (burnOffsetDpY * state.density).roundToInt()
+        val bounds = PositionGeometry.safeBounds(viewport, windowPx, windowPx, insetPx)
+        val withBurnY = (tucked.y + burnY).coerceIn(bounds.minY, bounds.maxY)
+        return when {
+            clamped.x == bounds.minX && tucked.x < bounds.minX && insetPx == 0 &&
+                viewport.insets.left <= 0 ->
+                Pos(maxOf(tucked.x + burnX, tucked.x), withBurnY)
+
+            clamped.x == bounds.maxX && tucked.x > bounds.maxX && insetPx == 0 &&
+                viewport.insets.right <= 0 ->
+                Pos(minOf(tucked.x + burnX, tucked.x), withBurnY)
+
+            else -> PositionGeometry.clamp(
+                Pos(tucked.x + burnX, withBurnY),
+                viewport,
+                windowPx,
+                windowPx,
+                insetPx,
+            )
+        }
     }
 
     private fun applyVisual(host: DockServiceHost, animate: Boolean) {

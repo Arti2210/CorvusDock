@@ -303,6 +303,7 @@ class DockService : AccessibilityService(), DockServiceHost {
             displayWidth = displayW,
             displayHeight = displayH,
             windowSizePx = windowSizePx,
+            dockMarginPx = (metrics.marginDp * density).roundToInt(),
             density = density,
             insets = insets,
             cornerRadiusPx = cornerRadiusPx,

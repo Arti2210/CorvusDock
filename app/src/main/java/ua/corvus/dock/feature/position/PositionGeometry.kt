@@ -33,8 +33,69 @@ data class KeyboardAdjustment(
     val lifted: Boolean,
 )
 
+data class EdgeTuck(
+    val marginPx: Int,
+    val diameterPx: Int,
+) {
+    companion object {
+        fun fromWindow(windowPx: Int, marginPx: Int): EdgeTuck? {
+            if (windowPx <= 0) return null
+            val safeMargin = marginPx.coerceAtLeast(0)
+            val diameter = windowPx - 2 * safeMargin
+            if (diameter <= 0) return null
+            return EdgeTuck(marginPx = safeMargin, diameterPx = diameter)
+        }
+    }
+}
+
 object PositionGeometry {
     private const val DEFAULT_FRACTION = 0.6f
+    const val EDGE_OVERLAP_FRACTION = 0.08f
+
+    fun edgeTuckShiftPx(
+        marginPx: Int,
+        diameterPx: Int,
+        overlapFraction: Float = EDGE_OVERLAP_FRACTION,
+    ): Int {
+        val margin = marginPx.coerceAtLeast(0)
+        val diameter = diameterPx.coerceAtLeast(0)
+        if (diameter <= 0) return 0
+        val fraction = if (overlapFraction.isFinite()) {
+            overlapFraction.coerceIn(0f, 0.5f)
+        } else {
+            EDGE_OVERLAP_FRACTION
+        }
+        val overlap = (diameter * fraction).roundToInt().coerceAtLeast(0)
+        return margin + overlap
+    }
+
+    fun tuckToEdge(
+        position: Pos,
+        viewport: PositionViewport,
+        windowW: Int,
+        windowH: Int,
+        edgeInsetPx: Int,
+        edgeTuck: EdgeTuck?,
+    ): Pos {
+        val tuck = edgeTuck ?: return position
+        val bounds = safeBounds(viewport, windowW, windowH, edgeInsetPx)
+        if (bounds.maxX <= bounds.minX) return position
+        val inset = edgeInsetPx.coerceAtLeast(0)
+        if (inset != 0) return position
+        val shift = edgeTuckShiftPx(tuck.marginPx, tuck.diameterPx)
+        if (shift <= 0) return position
+        val clamped = clampToBounds(position, bounds)
+        val target = when {
+            viewport.insets.left <= 0 && clamped.x == bounds.minX ->
+                Pos(bounds.minX - shift, clamped.y)
+
+            viewport.insets.right <= 0 && clamped.x == bounds.maxX ->
+                Pos(bounds.maxX + shift, clamped.y)
+
+            else -> return position
+        }
+        return clampRounded(target, bounds, viewport, windowW, windowH)
+    }
 
     fun safeBounds(
         viewport: PositionViewport,

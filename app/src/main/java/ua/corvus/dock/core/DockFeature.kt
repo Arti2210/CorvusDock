@@ -19,6 +19,7 @@ data class DockLayoutState(
     val displayWidth: Int = 0,
     val displayHeight: Int = 0,
     val windowSizePx: Int = 0,
+    val dockMarginPx: Int = 0,
     val density: Float = 1f,
     val insets: Insets4 = Insets4(0, 0, 0, 0),
     val cornerRadiusPx: Int = 0,
