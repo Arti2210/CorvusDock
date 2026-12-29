@@ -222,17 +222,6 @@ class ClearBackgroundFeature : DockFeature, ActionHook, ServiceHook, SettingsHoo
 
     private fun onClearTimeout(host: DockServiceHost) {
         if (!pendingClear) return
-        val pkg = launcherPackage ?: resolveLauncherPackage(host.service)
-        if (pkg == null) {
-            pendingClear = false
-            return
-        }
-        launcherPackage = pkg
-        val roots = launcherRootsIfForeground(host.service, pkg)
-        if (roots.isNullOrEmpty()) {
-            pendingClear = false
-            return
-        }
         attemptClear(host)
     }
 
@@ -240,7 +229,26 @@ class ClearBackgroundFeature : DockFeature, ActionHook, ServiceHook, SettingsHoo
         if (!pendingClear) return
         val pkg = launcherPackage ?: return
         val roots = launcherRootsIfForeground(host.service, pkg)
-        if (roots.isNullOrEmpty()) return
+        if (roots.isNullOrEmpty()) {
+            pendingClear = false
+            host.cancelScheduled(TAG_CLEAR_TIMEOUT)
+            val point = ensureCalibration(host.service).load()
+                .forOrientation(isLandscape(host.service))
+            if (point == null) {
+                host.showToast(R.string.clearbg_button_not_found)
+                return
+            }
+            val (width, height) = displaySize(host.service)
+            val pixels = ClearBackgroundLogic.toPixels(point, width, height)
+            if (pixels == null) {
+                host.showToast(R.string.clearbg_dispatch_failed)
+                return
+            }
+            if (!dispatchTap(host.service, pixels.first, pixels.second)) {
+                host.showToast(R.string.clearbg_dispatch_failed)
+            }
+            return
+        }
         pendingClear = false
         host.cancelScheduled(TAG_CLEAR_TIMEOUT)
         if (clickByViewId(roots, pkg) || clickByContentDescription(roots)) return
