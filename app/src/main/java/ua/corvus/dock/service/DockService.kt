@@ -339,6 +339,29 @@ class DockService : AccessibilityService(), DockServiceHost {
         )
     }
 
+    override fun invalidateDock() {
+        if (!initialized) return
+        val oldWindow = windowSizePx
+        metrics = FeatureHooks.metrics(features, settings)
+        val newWindow = windowPx(metrics)
+        if (newWindow != oldWindow) {
+            val centerX = pos.x + oldWindow / 2
+            val centerY = pos.y + oldWindow / 2
+            windowSizePx = newWindow
+            pos = DockPosition.clamp(
+                Pos(centerX - newWindow / 2, centerY - newWindow / 2),
+                displayW,
+                displayH,
+                newWindow,
+                newWindow,
+                insets,
+            )
+            applyLayout()
+        }
+        dockView?.setShadowMarginDp(metrics.marginDp)
+        dockView?.updatePresentation(FeatureHooks.renderer(this, features, settings))
+    }
+
     private fun onSettingsUpdated(newSettings: DockSettings) {
         if (!initialized) {
             settings = newSettings

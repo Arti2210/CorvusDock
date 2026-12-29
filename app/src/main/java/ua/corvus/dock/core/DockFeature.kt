@@ -161,6 +161,8 @@ interface DockServiceHost {
     fun setDockOpacityConfig(config: DockOpacityConfig) = Unit
 
     fun setDockAlphaMultiplier(alpha: Float) = Unit
+
+    fun invalidateDock() = Unit
 }
 
 interface ServiceHook {
