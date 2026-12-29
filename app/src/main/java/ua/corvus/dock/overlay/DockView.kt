@@ -327,7 +327,7 @@ class DockView(
                     removeCallbacks(holdRunnable)
                     val events = classifier.onUp(event.eventTime)
                     processEvents(events, hapticOnHold = true)
-                    if (events.contains(GestureEvent.Back)) performClick()
+                    if (events.contains(GestureEvent.Tap)) performClick()
                     finishTouch()
                 }
             }
@@ -337,7 +337,7 @@ class DockView(
                     removeCallbacks(holdRunnable)
                     val events = classifier.onUp(event.eventTime)
                     processEvents(events, hapticOnHold = true)
-                    if (events.contains(GestureEvent.Back)) performClick()
+                    if (events.contains(GestureEvent.Tap)) performClick()
                     finishTouch()
                 }
             }
@@ -429,7 +429,7 @@ class DockView(
                     invalidate()
                 }
 
-                GestureEvent.Back, GestureEvent.Home, GestureEvent.Recents, is GestureEvent.DragBy -> Unit
+                GestureEvent.Tap, GestureEvent.HoldRelease, is GestureEvent.HoldSwipe, is GestureEvent.DragBy -> Unit
             }
             onGestureEvent?.invoke(event)
         }

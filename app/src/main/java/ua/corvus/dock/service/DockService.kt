@@ -36,6 +36,7 @@ import ua.corvus.dock.core.VisibilityArbiter
 import ua.corvus.dock.core.VisibilityReason
 import ua.corvus.dock.core.VisibilityState
 import ua.corvus.dock.gesture.GestureEvent
+import ua.corvus.dock.gesture.HoldDirection
 import ua.corvus.dock.overlay.DockPosition
 import ua.corvus.dock.overlay.DockView
 import ua.corvus.dock.overlay.Insets4
@@ -151,6 +152,12 @@ class DockService : AccessibilityService(), DockServiceHost {
     }
 
     override fun onInterrupt() = Unit
+
+    override fun onSystemActionsChanged() {
+        super.onSystemActionsChanged()
+        if (!initialized) return
+        FeatureHooks.notifySystemActionsChanged(features, this)
+    }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
@@ -311,9 +318,13 @@ class DockService : AccessibilityService(), DockServiceHost {
     private fun handleGesture(event: GestureEvent) {
         if (FeatureHooks.dispatchGesture(features, this, event)) return
         when (event) {
-            GestureEvent.Back -> dispatchAction(ActionId.BACK)
-            GestureEvent.Home -> dispatchAction(ActionId.HOME)
-            GestureEvent.Recents -> dispatchAction(ActionId.RECENTS)
+            GestureEvent.Tap -> dispatchAction(ActionId.BACK)
+            GestureEvent.HoldRelease -> dispatchAction(ActionId.HOME)
+            is GestureEvent.HoldSwipe -> when (event.direction) {
+                HoldDirection.LEFT, HoldDirection.RIGHT -> dispatchAction(ActionId.RECENTS)
+                HoldDirection.UP, HoldDirection.DOWN -> Unit
+            }
+
             GestureEvent.HoldStarted, GestureEvent.DragEnd -> Unit
             GestureEvent.DragStart -> {
                 dragStartPos = pos
