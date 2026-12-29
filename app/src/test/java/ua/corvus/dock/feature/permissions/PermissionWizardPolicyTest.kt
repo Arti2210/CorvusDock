@@ -9,10 +9,11 @@ import org.junit.Test
 class PermissionWizardPolicyTest {
 
     @Test
-    fun nextStepStartsWithAccessibility() {
+    fun nextStepSuggestsRestrictedSettingsWhenAccessibilityDisabled() {
         val next = PermissionWizardPolicy.nextStep(PermissionFacts())
-        assertEquals(PermissionKey.ACCESSIBILITY, next)
+        assertEquals(PermissionKey.RESTRICTED_SETTINGS, next)
     }
+
 
     @Test
     fun restrictedSettingsIsDerivedFromAccessibility() {

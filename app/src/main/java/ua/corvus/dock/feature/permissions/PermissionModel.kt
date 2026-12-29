@@ -68,6 +68,9 @@ object PermissionWizardPolicy {
     }
 
     fun nextStep(facts: PermissionFacts): PermissionKey? {
+        if (!facts.accessibilityEnabled) {
+            return PermissionKey.RESTRICTED_SETTINGS.takeIf { !isComplete(it, facts) }
+        }
         val required = wizardOrder.firstOrNull { key ->
             !key.isOptional && !isComplete(key, facts)
         }
