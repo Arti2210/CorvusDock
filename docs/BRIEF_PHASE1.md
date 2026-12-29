@@ -18,6 +18,7 @@ compose-bom `2026.12.00`, activity-compose `1.13.1`, junit `4.13.2`.
 AGP 9 має вбудований Kotlin: `org.jetbrains.kotlin.android` НЕ підключати; версію Kotlin піднімати через
 `buildscript { dependencies { classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.21") } }` у кореневому
 `build.gradle.kts`; у модулі `id("org.jetbrains.kotlin.plugin.compose")` тієї ж версії і `buildFeatures { compose = true }`.
+У кореневому `plugins {}`: `id("org.jetbrains.kotlin.plugin.compose") version "2.4.21" apply false` (і так само AGP).
 Якщо якась із версій не збирається, візьми найближчу робочу й напиши про це у звіті.
 
 `applicationId`/namespace `ua.corvus.dock`, minSdk 33, targetSdk 36, compileSdk 37, versionName `0.1.0`, versionCode 1.
@@ -68,11 +69,11 @@ class GestureClassifier(private val slopPx: Float, val holdMs: Long = 350) {
 
 ### `overlay/DockPosition.kt` (жодних імпортів `android.*`/`androidx.*`)
 `data class Insets4(left, top, right, bottom)`, `data class Pos(x, y)`, усе в пікселях (Int).
-Позиція = верхній лівий кут ВІКНА. Дозволена область: `x ∈ [left, displayW - right - windowW]`,
+Позиція = верхній лівий кут ВІКНА. Інсети рахує служба (див. етап B). Дозволена область: `x ∈ [left, displayW - right - windowW]`,
 `y ∈ [top, displayH - bottom - windowH]` (якщо область вироджена, брати нижню межу).
 Функції: `clamp(pos, displayW, displayH, windowW, windowH, insets)`; `initial(...)`: `x` = максимум,
 `y = minY + 0.6 * (maxY - minY)`; `remap(pos, старі розміри/інсети, нові)`: зберегти частки
-`(x-minX)/(maxX-minX)` і так само по y. Нічого не зберігати на диск (фаза 2).
+`(x-minX)/(maxX-minX)` і так само по y (якщо `maxX == minX`, частка 0). Нічого не зберігати на диск (фаза 2).
 
 ### Тести (JUnit, `app/src/test`)
 Кожен рядок таблиці окремим тестом; крім того: `dx == slop` (не рух), `|dx| == |dy|` у HELD (DONE без дії),
@@ -118,11 +119,12 @@ Exported-компоненти з бібліотек (`androidx.profileinstaller.
   прибирають. `Back/Home/Recents` → `performGlobalAction`; якщо `false`, тост «Система відхилила дію: <назва>».
   На `DragStart` запам'ятати `startPos`; на `DragBy` `pos = clamp(startPos + (dx, dy))` (НЕ додавати до поточної)
   і `windowManager.updateViewLayout`. Метрики й інсети: `windowManager.currentWindowMetrics`
-  (`systemBars() or displayCutout()`). `onConfigurationChanged`: нові розміри в пікселях + `remap`.
+  (`systemBars() or displayCutout() or mandatorySystemGestures()`). `onConfigurationChanged`: нові розміри в пікселях + `remap`.
   `onAccessibilityEvent` і `onInterrupt` порожні: нічого не читати й не логувати (жодного `Log` з подією чи пакетом).
 - Вікно: `TYPE_ACCESSIBILITY_OVERLAY`; `FLAG_NOT_FOCUSABLE or FLAG_LAYOUT_IN_SCREEN or FLAG_LAYOUT_NO_LIMITS`;
   `PixelFormat.TRANSLUCENT`; `TOP or START`; `layoutInDisplayCutoutMode = ALWAYS`; `fitInsetsTypes = 0`.
-  Розмір: кружечок 56 dp + поле тіні 6 dp з кожного боку. Усе вікно є зоною дотику (так і задумано).
+  Розмір: кружечок 56 dp + поле тіні 6 dp з кожного боку, не більше (ТЗ §3: вікно = кружечок + тінь).
+  Усе це вікно отримує дотики: публічного API, щоб вирізати поле тіні, немає; приховані API не використовувати.
 
 ### Малюнок «Перо» (як `feather()` у `docs/design.py`, пропорційно радіусу)
 Тінь RadialGradient (без `setShadowLayer`); тіло RadialGradient `#232838` → `#0E1016`; тонке кільце `#3B4A8C`;
@@ -130,7 +132,7 @@ Exported-компоненти з бібліотек (`androidx.profileinstaller.
 центр `#07080C` і крапка `#E9EAF2`; відблиск `#AEB8E8`. Підпис скіна: перелив повертається за пальцем
 (кут дуги = напрямок від центру до точки дотику).
 Стани: спокій alpha 0.55; дотик alpha 1.0, scale 0.92; перетягування alpha 1.0, scale 1.06. Через 2 с після
-відпускання плавно назад у 0.55; цей таймер і аніматор скасовувати на `ACTION_DOWN` і в `onDetachedFromWindow`;
+відпускання плавно назад у 0.55; цей таймер і аніматор скасовувати на `ACTION_DOWN`, в `onDetachedFromWindow` і коли `onWindowVisibilityChanged` дає не VISIBLE;
 після завершення жодних таймерів і `invalidate()`. Шейдери, `Paint`, `Path`, `Matrix` створювати в
 `onSizeChanged`/конструкторі, в `onDraw` без алокацій. `contentDescription` «Кнопка навігації».
 
@@ -152,12 +154,19 @@ Exported-компоненти з бібліотек (`androidx.profileinstaller.
 ```
 ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
 $ANDROID_HOME/build-tools/36.0.0/aapt2 dump permissions app/build/outputs/apk/debug/app-debug.apk   # без INTERNET
-$ANDROID_HOME/build-tools/36.0.0/aapt2 dump xmltree --file AndroidManifest.xml app/build/outputs/apk/debug/app-debug.apk | grep -E 'DockService|android.accessibilityservice|BIND_ACCESSIBILITY|exported'
+$ANDROID_HOME/build-tools/36.0.0/aapt2 dump xmltree --file AndroidManifest.xml app/build/outputs/apk/debug/app-debug.apk | grep -E 'DockService|android.accessibilityservice|BIND_ACCESSIBILITY'   # має бути всі три
 ```
 Коміт `feat: фаза 1: служба, кружечок, екран увімкнення`.
 
 ## Звіт
 `docs/REPORT_PHASE1.md`: створені файли, точні версії, останні рядки кожної перевірки, відхилення від брифу з причиною,
-розділ «Перевірити на телефоні». Останній рядок відповіді:
+розділ «Перевірити на телефоні», мінімум такі пункти:
+1) служба видна в налаштуваннях доступності й вмикається (за потреби через обмежені налаштування);
+2) кружечок з'являється праворуч, не дублюється після вимкнення/увімкнення служби;
+3) тап = Назад, утримати й відпустити = Домів, утримати й потягнути вбік = Недавні (Telegram, Chrome, налаштування);
+4) перетягування не виводить кружечок за екран; після повороту він на екрані;
+5) дотик поруч із кружечком і біля краю проходить у програму під ним;
+6) на системному запиті дозволу та екрані встановлення APK кружечок не заважає натискати;
+7) через 2 с після дотику кружечок тьмяніє. Останній рядок відповіді:
 `PHASE1-OK` (усі перевірки зелені, відхилень нема), `PHASE1-PARTIAL` (зелені, але є описані відхилення) або
 `PHASE1-FAIL` (щось червоне). Не писати «працює на телефоні»: телефона тут немає.
