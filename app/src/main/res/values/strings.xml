@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">CorvusDock</string>
+    <string name="accessibility_service_label">CorvusDock — кнопка навігації</string>
+    <string name="accessibility_service_description">Плаваюча кнопка навігації: тап — Назад, утримання й відпустити — Домів, утримання й потягнути вбік — Недавні, перетягування — перемістити кнопку.</string>
+    <string name="dock_content_description">Кнопка навігації</string>
+    <string name="action_back">Назад</string>
+    <string name="action_home">Домів</string>
+    <string name="action_recents">Недавні</string>
+    <string name="action_rejected">Система відхилила дію: %1$s</string>
+    <string name="service_status_enabled">Служба доступності: увімкнена</string>
+    <string name="service_status_disabled">Служба доступності: вимкнена</string>
+    <string name="enable_service_button">Увімкнути службу доступності</string>
+    <string name="app_details_button">Відкрити сторінку застосунку</string>
+    <string name="restricted_settings_hint">Якщо службу не дає увімкнути: ⋮ → Дозволити обмежені налаштування</string>
+    <string name="gestures_title">Жести</string>
+    <string name="gesture_tap_label">Тап</string>
+    <string name="gesture_tap_action">Назад</string>
+    <string name="gesture_hold_label">Утримати й відпустити</string>
+    <string name="gesture_hold_action">Домів</string>
+    <string name="gesture_hold_side_label">Утримати й потягнути вбік</string>
+    <string name="gesture_hold_side_action">Недавні</string>
+    <string name="gesture_drag_label">Перетягнути</string>
+    <string name="gesture_drag_action">перемістити</string>
+    <string name="toast_intent_failed">Не вдалося відкрити: %1$s</string>
+    <string name="screen_accessibility_settings">налаштування доступності</string>
+    <string name="screen_app_details">сторінка застосунку</string>
 </resources>
