@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_size_title">Розмір</string>
+    <string name="size_slider_label">Діаметр кружечка</string>
+    <string name="size_slider_description">Повзунок діаметра кружечка</string>
+    <string name="size_value">%1$d dp</string>
+    <string name="size_default_button">За замовчуванням</string>
+</resources>

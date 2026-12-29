@@ -13,7 +13,7 @@ class SettingsSchemaTest {
         assertTrue(SettingsSchema.needsMigration(raw))
         val migrated = SettingsSchema.migrate(raw)
         assertEquals(SettingsSchema.CURRENT_VERSION, migrated[SettingsKeys.SCHEMA_VERSION])
-        assertEquals(56f, SettingsCodec.decode(migrated).appearance.diameterDp)
+        assertEquals(34f, SettingsCodec.decode(migrated).appearance.diameterDp)
         assertFalse(SettingsSchema.needsMigration(migrated))
     }
 
@@ -50,7 +50,7 @@ class SettingsSchemaTest {
         )
         val migrated = SettingsSchema.migrate(raw)
         assertNull(migrated[SettingsKeys.APPEARANCE_DIAMETER_DP])
-        assertEquals(56f, SettingsCodec.decode(migrated).appearance.diameterDp)
+        assertEquals(34f, SettingsCodec.decode(migrated).appearance.diameterDp)
     }
 
     @Test

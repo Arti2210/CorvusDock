@@ -11,7 +11,7 @@ class SettingsCodecTest {
     @Test
     fun emptyConfig_returnsDefaults() {
         val settings = SettingsCodec.decode(emptyMap())
-        assertEquals(56f, settings.appearance.diameterDp)
+        assertEquals(34f, settings.appearance.diameterDp)
         assertEquals(SkinId.CROW_WING.id, settings.appearance.skinId)
         assertEquals(DockEdge.RIGHT, settings.position.portrait.edge)
         assertEquals(0.6f, settings.position.portrait.fraction)
@@ -45,13 +45,13 @@ class SettingsCodecTest {
             SettingsKeys.APPEARANCE_SKIN_ID to "unknown_skin",
         )
         val settings = SettingsCodec.decode(raw)
-        assertEquals(56f, settings.appearance.diameterDp)
+        assertEquals(34f, settings.appearance.diameterDp)
         assertEquals(SkinId.CROW_WING.id, settings.appearance.skinId)
 
         val nanSettings = SettingsCodec.decode(
             mapOf(SettingsKeys.APPEARANCE_DIAMETER_DP to Float.NaN),
         )
-        assertEquals(56f, nanSettings.appearance.diameterDp)
+        assertEquals(34f, nanSettings.appearance.diameterDp)
     }
 
     @Test
