@@ -2,6 +2,7 @@ package ua.corvus.dock.feature.position
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import ua.corvus.dock.core.DockOpacityConfig
 
 class PositionBehaviorCodecTest {
     @Test
@@ -9,9 +10,9 @@ class PositionBehaviorCodecTest {
         val settings = PositionBehaviorCodec.decode(emptyMap())
         assertEquals(SnapMode.LEFT_RIGHT, settings.snapMode)
         assertEquals(0f, settings.edgeInsetDp, 0f)
-        assertEquals(0.55f, settings.idleOpacity, 0f)
+        assertEquals(0.2f, settings.idleOpacity, 0f)
         assertEquals(1f, settings.activeOpacity, 0f)
-        assertEquals(2_000L, settings.fadeDelayMs)
+        assertEquals(15_000L, settings.fadeDelayMs)
         assertEquals(false, settings.halfHideEnabled)
         assertEquals(5_000L, settings.halfHideDelayMs)
         assertEquals(true, settings.avoidKeyboard)
@@ -96,7 +97,52 @@ class PositionBehaviorCodecTest {
         assertEquals(0f, encoded[PositionBehaviorCodec.EDGE_INSET_DP] as Float, 0f)
         assertEquals(1f, encoded[PositionBehaviorCodec.IDLE_OPACITY] as Float, 0f)
         assertEquals(0.1f, encoded[PositionBehaviorCodec.ACTIVE_OPACITY] as Float, 0f)
-        assertEquals(10_000L, encoded[PositionBehaviorCodec.FADE_DELAY_MS] as Long)
+        assertEquals(60_000L, encoded[PositionBehaviorCodec.FADE_DELAY_MS] as Long)
         assertEquals(500L, encoded[PositionBehaviorCodec.HALF_HIDE_DELAY_MS] as Long)
+    }
+
+    @Test
+    fun defaults_matchRequestedIdleFadeAndDockOpacityConfig() {
+        val defaults = PositionBehaviorSettings()
+        assertEquals(0.2f, PositionBehaviorSettings.DEFAULT_IDLE_OPACITY, 0f)
+        assertEquals(15_000L, PositionBehaviorSettings.DEFAULT_FADE_DELAY_MS)
+        assertEquals(60_000L, PositionBehaviorSettings.MAX_FADE_DELAY_MS)
+        assertEquals(defaults.idleOpacity, DockOpacityConfig.DEFAULT_IDLE_OPACITY, 0f)
+        assertEquals(defaults.activeOpacity, DockOpacityConfig.DEFAULT_ACTIVE_OPACITY, 0f)
+        assertEquals(defaults.fadeDelayMs, DockOpacityConfig.DEFAULT_FADE_DELAY_MS)
+        assertEquals(defaults.normalized(), defaults)
+    }
+
+    @Test
+    fun resetDefaults_produceNewIdleAndDelay() {
+        val reset = PositionBehaviorSettings().normalized()
+        assertEquals(0.2f, reset.idleOpacity, 0f)
+        assertEquals(1f, reset.activeOpacity, 0f)
+        assertEquals(15_000L, reset.fadeDelayMs)
+    }
+
+    @Test
+    fun legacyStoredValues_arePreserved() {
+        val legacy = mapOf(
+            PositionBehaviorCodec.IDLE_OPACITY to 0.55f,
+            PositionBehaviorCodec.ACTIVE_OPACITY to 1f,
+            PositionBehaviorCodec.FADE_DELAY_MS to 2_000L,
+        )
+        val decoded = PositionBehaviorCodec.decode(legacy)
+        assertEquals(0.55f, decoded.idleOpacity, 0f)
+        assertEquals(1f, decoded.activeOpacity, 0f)
+        assertEquals(2_000L, decoded.fadeDelayMs)
+    }
+
+    @Test
+    fun fadeDelay_acceptsUpToSixtySecondsAndClampsAbove() {
+        fun decodeDelay(value: Long): Long = PositionBehaviorCodec.decode(
+            mapOf(PositionBehaviorCodec.FADE_DELAY_MS to value),
+        ).fadeDelayMs
+
+        assertEquals(10_000L, decodeDelay(10_000L))
+        assertEquals(60_000L, decodeDelay(60_000L))
+        assertEquals(60_000L, decodeDelay(60_001L))
+        assertEquals(500L, decodeDelay(100L))
     }
 }

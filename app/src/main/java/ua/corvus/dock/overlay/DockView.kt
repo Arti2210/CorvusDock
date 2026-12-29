@@ -29,6 +29,7 @@ import kotlin.math.sin
 import ua.corvus.dock.R
 import ua.corvus.dock.core.DockGestureRecognizer
 import ua.corvus.dock.core.DockMetrics
+import ua.corvus.dock.core.DockOpacityConfig
 import ua.corvus.dock.core.DockRenderState
 import ua.corvus.dock.core.DockRenderer
 import ua.corvus.dock.core.LegacyDockGestureRecognizer
@@ -656,9 +657,9 @@ class DockView(
 
     private companion object {
         const val INVALID_POINTER_ID = -1
-        const val IDLE_ALPHA = 0.55f
-        const val ACTIVE_ALPHA = 1f
-        const val FADE_DELAY_MS = 2000L
+        const val IDLE_ALPHA = DockOpacityConfig.DEFAULT_IDLE_OPACITY
+        const val ACTIVE_ALPHA = DockOpacityConfig.DEFAULT_ACTIVE_OPACITY
+        const val FADE_DELAY_MS = DockOpacityConfig.DEFAULT_FADE_DELAY_MS
         const val FADE_MS = 420L
         const val SCALE_RETURN_MS = 160L
         const val BASE_ARC_CENTER_DEG = 235f

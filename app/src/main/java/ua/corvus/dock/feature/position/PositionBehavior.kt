@@ -75,11 +75,11 @@ data class PositionBehaviorSettings(
         const val DEFAULT_EDGE_INSET_DP = 0f
         const val MIN_OPACITY = 0.1f
         const val MAX_OPACITY = 1f
-        const val DEFAULT_IDLE_OPACITY = 0.55f
+        const val DEFAULT_IDLE_OPACITY = 0.2f
         const val DEFAULT_ACTIVE_OPACITY = 1f
         const val MIN_FADE_DELAY_MS = 500L
-        const val MAX_FADE_DELAY_MS = 10_000L
-        const val DEFAULT_FADE_DELAY_MS = 2_000L
+        const val MAX_FADE_DELAY_MS = 60_000L
+        const val DEFAULT_FADE_DELAY_MS = 15_000L
         const val MIN_HALF_HIDE_DELAY_MS = 500L
         const val MAX_HALF_HIDE_DELAY_MS = 60_000L
         const val DEFAULT_HALF_HIDE_DELAY_MS = 5_000L
