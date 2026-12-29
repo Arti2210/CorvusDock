@@ -5,6 +5,7 @@ import ua.corvus.dock.feature.actions.GestureActionsFeature
 import ua.corvus.dock.feature.clearbg.ClearBackgroundFeature
 import ua.corvus.dock.feature.enable.M08Feature
 import ua.corvus.dock.feature.feedback.FeedbackSystemFeature
+import ua.corvus.dock.feature.menu.DockMenuFeature
 import ua.corvus.dock.feature.permissions.PermissionWizardFeature
 import ua.corvus.dock.feature.size.SizeFeature
 import ua.corvus.dock.feature.theme.AppThemeFeature
@@ -18,5 +19,6 @@ object Features {
         M08Feature(),
         ClearBackgroundFeature(),
         FeedbackSystemFeature(),
+        DockMenuFeature(),
     )
 }

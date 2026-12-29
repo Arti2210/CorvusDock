@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_section_title">Меню кружечка</string>
+    <string name="menu_keywords">меню кружечка слоти ярлик запуск програми яскравість поворот жести</string>
+    <string name="menu_slots_title">Слоти меню: %1$d (від 4 до 8)</string>
+    <string name="menu_slots_hint">Натисніть слот, щоб змінити дію. Перетягніть за ≡, щоб змінити порядок.</string>
+    <string name="menu_slot_drag">≡</string>
+    <string name="menu_slot_remove">Видалити</string>
+    <string name="menu_add_slot">Додати дію</string>
+    <string name="menu_action_picker_title">Дія для меню</string>
+    <string name="menu_cancel">Скасувати</string>
+    <string name="menu_no_actions">Немає доступних дій</string>
+    <string name="menu_app_title">Програма для запуску</string>
+    <string name="menu_app_pick">Вибрати програму</string>
+    <string name="menu_app_not_selected">Програму не вибрано</string>
+    <string name="menu_shortcut_title">Ярлик</string>
+    <string name="menu_shortcut_pick">Вибрати ярлик</string>
+    <string name="menu_shortcut_not_selected">Ярлик не вибрано</string>
+    <string name="menu_no_apps">Не знайдено жодної програми</string>
+    <string name="menu_gestures_title">Дії на жести</string>
+    <string name="menu_gestures_hint">Виберіть жест, щоб призначити йому будь-яку дію: навігація, система, медіа або інше.</string>
+    <string name="menu_gesture_row_format">%1$s — %2$s</string>
+    <string name="menu_gesture_action_title">Дія для жесту: %1$s</string>
+    <string name="menu_gesture_tap">Тап</string>
+    <string name="menu_gesture_double_tap">Подвійний тап</string>
+    <string name="menu_gesture_hold_release">Утримати й відпустити</string>
+    <string name="menu_gesture_hold_left">Утримати + вліво</string>
+    <string name="menu_gesture_hold_right">Утримати + вправо</string>
+    <string name="menu_gesture_hold_up">Утримати + вгору</string>
+    <string name="menu_gesture_hold_down">Утримати + вниз</string>
+    <string name="menu_permission_write_settings_toast">Потрібен дозвіл «Зміна системних налаштувань» для яскравості й повороту</string>
+    <string name="menu_toast_launch_failed">Не вдалося запустити: %1$s</string>
+    <string name="menu_toast_app_missing">Програму для запуску не вибрано</string>
+    <string name="menu_toast_shortcut_missing">Ярлик не вибрано</string>
+    <string name="menu_toast_write_settings_needed">Спочатку дайте дозвіл «Зміна системних налаштувань»</string>
+    <string name="menu_toast_rotation_on">Автоповорот увімкнено</string>
+    <string name="menu_toast_rotation_off">Автоповорот вимкнено</string>
+    <string name="menu_toast_split_unavailable">Розділений екран недоступний на цьому пристрої</string>
+    <string name="menu_overlay_description">Меню кружечка</string>
+</resources>
