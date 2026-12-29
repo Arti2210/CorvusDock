@@ -124,7 +124,9 @@ Exported-компоненти з бібліотек (`androidx.profileinstaller.
 - Вікно: `TYPE_ACCESSIBILITY_OVERLAY`; `FLAG_NOT_FOCUSABLE or FLAG_LAYOUT_IN_SCREEN or FLAG_LAYOUT_NO_LIMITS`;
   `PixelFormat.TRANSLUCENT`; `TOP or START`; `layoutInDisplayCutoutMode = ALWAYS`; `fitInsetsTypes = 0`.
   Розмір: кружечок 56 dp + поле тіні 6 dp з кожного боку, не більше (ТЗ §3: вікно = кружечок + тінь).
-  Усе це вікно отримує дотики: публічного API, щоб вирізати поле тіні, немає; приховані API не використовувати.
+  Дотики обмежити колом кружечка через публічний API Android 13 `view.rootSurfaceControl?.setTouchableRegion(Region)`
+  (регіон у координатах вікна; коло складається з горизонтальних прямокутників), встановлювати після attach
+  і після кожної зміни розміру; приховані API не використовувати.
 
 ### Малюнок «Перо» (як `feather()` у `docs/design.py`, пропорційно радіусу)
 Тінь RadialGradient (без `setShadowLayer`); тіло RadialGradient `#232838` → `#0E1016`; тонке кільце `#3B4A8C`;

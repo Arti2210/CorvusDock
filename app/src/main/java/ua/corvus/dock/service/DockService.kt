@@ -23,6 +23,7 @@ class DockService : AccessibilityService() {
     private var dockView: DockView? = null
     private var layoutParams: WindowManager.LayoutParams? = null
     private var windowSizePx = 0
+    private var density = 1f
     private var displayW = 0
     private var displayH = 0
     private var insets = Insets4(0, 0, 0, 0)
@@ -34,8 +35,9 @@ class DockService : AccessibilityService() {
         windowManager = getSystemService(WindowManager::class.java)
         if (dockView != null) return
 
+        density = resources.displayMetrics.density
         updateMetrics()
-        windowSizePx = dpToPx(TOTAL_SIZE_DP, resources.displayMetrics.density)
+        windowSizePx = dpToPx(TOTAL_SIZE_DP, density)
         pos = DockPosition.initial(displayW, displayH, windowSizePx, windowSizePx, insets)
 
         val params = WindowManager.LayoutParams(
@@ -54,8 +56,7 @@ class DockService : AccessibilityService() {
             y = pos.y
         }
 
-        val view = DockView(this)
-        view.onGestureEvent = { event -> handleGesture(event) }
+        val view = createDockView()
         layoutParams = params
         dockView = view
         windowManager.addView(view, params)
@@ -69,9 +70,13 @@ class DockService : AccessibilityService() {
         val oldDisplayH = displayH
         val oldWindowSize = windowSizePx
         val oldInsets = insets
+        val oldDensity = density
+
+        dockView?.cancelGesture()
 
         updateMetrics()
-        windowSizePx = dpToPx(TOTAL_SIZE_DP, newConfig.densityDpi / 160f)
+        density = newConfig.densityDpi / 160f
+        windowSizePx = dpToPx(TOTAL_SIZE_DP, density)
         pos = DockPosition.remap(
             pos,
             oldDisplayW,
@@ -91,7 +96,21 @@ class DockService : AccessibilityService() {
         params.height = windowSizePx
         params.x = pos.x
         params.y = pos.y
-        dockView?.let { windowManager.updateViewLayout(it, params) }
+        val currentView = dockView ?: return
+        if (oldDensity != density) {
+            val newView = createDockView()
+            dockView = newView
+            runCatching { windowManager.removeView(currentView) }
+            windowManager.addView(newView, params)
+        } else {
+            windowManager.updateViewLayout(currentView, params)
+        }
+    }
+
+    private fun createDockView(): DockView {
+        val view = DockView(this)
+        view.onGestureEvent = { event -> handleGesture(event) }
+        return view
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit

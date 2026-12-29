@@ -102,6 +102,10 @@ class GestureClassifier(
         }
     }
 
+    fun reset() {
+        state = State.IDLE
+    }
+
     fun onCancel(): List<GestureEvent> {
         return when (state) {
             State.PRESSED, State.HELD -> {

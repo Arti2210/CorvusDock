@@ -102,3 +102,22 @@ Merged manifest: `androidx.profileinstaller.ProfileInstallReceiver` видале
 6. На системному запиті дозволу та екрані встановлення APK кружечок не заважає натискати.
 7. Через 2 с після дотику кружечок тьмяніє.
 
+
+## Правки після рецензії
+
+Виправлено знахідки 1, 2, 3 і 5 з `docs/REVIEW_PHASE1.md`; знахідку 4 не чіпано (конфіг служби
+відповідає ТЗ).
+
+- 1: `DockView` встановлює `rootSurfaceControl?.setTouchableRegion(Region)` після attach і в
+  `onSizeChanged`; коло складається з горизонтальних смуг, які рахує чиста функція
+  `CircleTouchRegion.bands(...)` без android-залежностей, покрита `CircleTouchRegionTest`.
+  Хибне твердження в `docs/BRIEF_PHASE1.md` про відсутність публічного API виправлено.
+- 2: `cancelAllPending()` при приховуванні вікна/від'єднанні скидає натиск, alpha, scale і стан
+  класифікатора (`GestureClassifier.reset()`), знімає таймери й аніматори.
+- 3: `DockService.onConfigurationChanged` викликає `DockView.cancelGesture()`, тож активний жест
+  скасовується і застаріла точка старту не дає стрибка.
+- 5: `DockService` пам'ятає щільність; після її зміни `DockView` створюється наново, тому поле тіні,
+  розмір кружечка й touch slop перераховуються.
+
+Перевірки після правок: `./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug` —
+`BUILD SUCCESSFUL`, тестів 39 (додано 5 у `CircleTouchRegionTest`), падінь 0; lint без помилок.

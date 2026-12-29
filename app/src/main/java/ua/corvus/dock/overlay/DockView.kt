@@ -10,7 +10,9 @@ import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RadialGradient
+import android.graphics.Rect
 import android.graphics.RectF
+import android.graphics.Region
 import android.graphics.Shader
 import android.util.AttributeSet
 import android.view.HapticFeedbackConstants
@@ -110,6 +112,7 @@ class DockView @JvmOverloads constructor(
         centerX = w / 2f
         centerY = h / 2f
         circleRadius = min(w.toFloat(), h.toFloat()) / 2f - shadowMarginPx
+        updateTouchableRegion()
         if (circleRadius <= 0f) return
         unitScale = circleRadius / 100f
 
@@ -280,9 +283,28 @@ class DockView @JvmOverloads constructor(
         return true
     }
 
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        updateTouchableRegion()
+    }
+
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
         cancelAllPending()
+    }
+
+    fun cancelGesture() {
+        cancelAllPending()
+    }
+
+    private fun updateTouchableRegion() {
+        if (width <= 0 || height <= 0) return
+        val radius = min(width.toFloat(), height.toFloat()) / 2f - shadowMarginPx
+        val region = Region()
+        for (band in CircleTouchRegion.bands(width, height, radius)) {
+            region.union(Rect(band.left, band.top, band.right, band.bottom))
+        }
+        rootSurfaceControl?.setTouchableRegion(region)
     }
 
     override fun onWindowVisibilityChanged(visibility: Int) {
@@ -407,7 +429,12 @@ class DockView @JvmOverloads constructor(
         scaleAnimator = null
         fadeAnimator?.cancel()
         fadeAnimator = null
+        classifier.reset()
         activePointerId = INVALID_POINTER_ID
+        isPressed = false
+        alphaValue = IDLE_ALPHA
+        scaleValue = 1f
+        invalidate()
     }
 
     private companion object {
