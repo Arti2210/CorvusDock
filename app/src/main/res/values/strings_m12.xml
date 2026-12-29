@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="m12_section_feedback">Відгук</string>
+    <string name="m12_section_system">Система</string>
+    <string name="m12_keyword_feedback">відгук</string>
+    <string name="m12_keyword_haptics">хаптика вібрація сила тривалість тап утримання</string>
+    <string name="m12_keyword_sound">звук</string>
+    <string name="m12_keyword_animations">анімації швидкість прибрати анімації</string>
+    <string name="m12_keyword_system">система</string>
+    <string name="m12_keyword_storage">експорт імпорт json файл</string>
+    <string name="m12_keyword_log">лог події журнал</string>
+    <string name="m12_keyword_version">версія</string>
+    <string name="m12_haptics_enabled">Хаптика</string>
+    <string name="m12_tap_strength">Сила хаптики для тапу</string>
+    <string name="m12_tap_duration">Тривалість хаптики для тапу</string>
+    <string name="m12_hold_strength">Сила хаптики для утримання</string>
+    <string name="m12_hold_duration">Тривалість хаптики для утримання</string>
+    <string name="m12_sound_enabled">Звук</string>
+    <string name="m12_animation_speed">Швидкість анімацій</string>
+    <string name="m12_respect_remove_animations">Поважати «Прибрати анімації»</string>
+    <string name="m12_respect_remove_animations_hint">Якщо в системі вимкнено анімації, кружечок перемикається без анімацій.</string>
+    <string name="m12_ms">мс</string>
+    <string name="m12_default">За замовчуванням</string>
+    <string name="m12_version">CorvusDock %1$s (%2$d)</string>
+    <string name="m12_export_json">Експортувати налаштування в JSON</string>
+    <string name="m12_import_json">Імпортувати налаштування з JSON</string>
+    <string name="m12_reset_settings">Скинути всі налаштування</string>
+    <string name="m12_reset_confirm_title">Скинути налаштування?</string>
+    <string name="m12_reset_confirm_text">Усі параметри CorvusDock повернуться до значень за замовчуванням. Цю дію не можна скасувати.</string>
+    <string name="m12_reset_confirm_action">Скинути</string>
+    <string name="m12_cancel">Скасувати</string>
+    <string name="m12_export_success">Налаштування експортовано</string>
+    <string name="m12_export_failed">Не вдалося експортувати налаштування</string>
+    <string name="m12_import_success">Налаштування імпортовано</string>
+    <string name="m12_import_failed">Не вдалося імпортувати налаштування</string>
+    <string name="m12_import_invalid">Файл не схожий на налаштування CorvusDock</string>
+    <string name="m12_reset_done">Налаштування скинуто</string>
+    <string name="m12_reset_failed">Не вдалося скинути налаштування</string>
+    <string name="m12_log_title">Локальний лог подій</string>
+    <string name="m12_log_empty">Лог порожній</string>
+    <string name="m12_log_hint">Останні %1$d записів, без вмісту екрана</string>
+    <string name="m12_log_clear">Очистити лог</string>
+</resources>

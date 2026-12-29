@@ -44,6 +44,47 @@ object SettingsCodec {
             ?.takeIf { isValidThemeId(it) }
             ?: defaults.themeId
 
+        val feedbackDefaults = FeedbackSettings()
+        val feedback = FeedbackSettings(
+            hapticsEnabled = (raw[SettingsKeys.FEEDBACK_HAPTICS_ENABLED] as? Boolean)
+                ?: feedbackDefaults.hapticsEnabled,
+            tapStrength = decodeIntInRange(
+                raw[SettingsKeys.FEEDBACK_TAP_STRENGTH],
+                FeedbackSettings.MIN_STRENGTH,
+                FeedbackSettings.MAX_STRENGTH,
+                feedbackDefaults.tapStrength,
+            ),
+            tapDurationMs = decodeIntInRange(
+                raw[SettingsKeys.FEEDBACK_TAP_DURATION_MS],
+                FeedbackSettings.MIN_DURATION_MS,
+                FeedbackSettings.MAX_DURATION_MS,
+                feedbackDefaults.tapDurationMs,
+            ),
+            holdStrength = decodeIntInRange(
+                raw[SettingsKeys.FEEDBACK_HOLD_STRENGTH],
+                FeedbackSettings.MIN_STRENGTH,
+                FeedbackSettings.MAX_STRENGTH,
+                feedbackDefaults.holdStrength,
+            ),
+            holdDurationMs = decodeIntInRange(
+                raw[SettingsKeys.FEEDBACK_HOLD_DURATION_MS],
+                FeedbackSettings.MIN_DURATION_MS,
+                FeedbackSettings.MAX_DURATION_MS,
+                feedbackDefaults.holdDurationMs,
+            ),
+            soundEnabled = (raw[SettingsKeys.FEEDBACK_SOUND_ENABLED] as? Boolean)
+                ?: feedbackDefaults.soundEnabled,
+            animationSpeed = decodeFloatInRange(
+                raw[SettingsKeys.FEEDBACK_ANIMATION_SPEED],
+                FeedbackSettings.MIN_ANIMATION_SPEED,
+                FeedbackSettings.MAX_ANIMATION_SPEED,
+                feedbackDefaults.animationSpeed,
+            ),
+            respectRemoveAnimations =
+                (raw[SettingsKeys.FEEDBACK_RESPECT_REMOVE_ANIMATIONS] as? Boolean)
+                    ?: feedbackDefaults.respectRemoveAnimations,
+        )
+
         val version = (raw[SettingsKeys.SCHEMA_VERSION] as? Number)?.toInt()
             ?.takeIf { it >= 0 }
             ?: SettingsSchema.CURRENT_VERSION
@@ -53,6 +94,7 @@ object SettingsCodec {
             position = PositionSettings(portrait = portrait, landscape = landscape),
             actions = actions,
             themeId = themeId,
+            feedback = feedback,
             schemaVersion = version,
         )
     }
@@ -70,12 +112,34 @@ object SettingsCodec {
         for ((gesture, action) in settings.actions) {
             result[SettingsKeys.gesture(gesture)] = action.id
         }
+        val feedback = settings.feedback
+        result[SettingsKeys.FEEDBACK_HAPTICS_ENABLED] = feedback.hapticsEnabled
+        result[SettingsKeys.FEEDBACK_TAP_STRENGTH] = feedback.tapStrength
+        result[SettingsKeys.FEEDBACK_TAP_DURATION_MS] = feedback.tapDurationMs
+        result[SettingsKeys.FEEDBACK_HOLD_STRENGTH] = feedback.holdStrength
+        result[SettingsKeys.FEEDBACK_HOLD_DURATION_MS] = feedback.holdDurationMs
+        result[SettingsKeys.FEEDBACK_SOUND_ENABLED] = feedback.soundEnabled
+        result[SettingsKeys.FEEDBACK_ANIMATION_SPEED] = feedback.animationSpeed
+        result[SettingsKeys.FEEDBACK_RESPECT_REMOVE_ANIMATIONS] = feedback.respectRemoveAnimations
         return result
     }
 
     private fun isValidThemeId(id: String): Boolean {
         return id.isNotBlank() && id.length <= 40 &&
             id.all { it in 'a'..'z' || it in '0'..'9' || it == '_' }
+    }
+
+    private fun decodeIntInRange(raw: Any?, min: Int, max: Int, default: Int): Int {
+        val value = (raw as? Number)?.toFloat()?.takeIf { it.isFinite() } ?: return default
+        val rounded = value.toInt()
+        if (rounded.toFloat() != value) return default
+        return rounded.coerceIn(min, max)
+    }
+
+    private fun decodeFloatInRange(raw: Any?, min: Float, max: Float, default: Float): Float {
+        val value = (raw as? Number)?.toFloat() ?: return default
+        if (!value.isFinite()) return default
+        return value.coerceIn(min, max)
     }
 
     private fun decodeAnchor(

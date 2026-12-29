@@ -41,8 +41,11 @@ class DockView(
 ) : View(context) {
 
     var onGestureEvent: ((GestureEvent) -> Unit)? = null
+    var externalHaptics: Boolean = false
 
     private var renderer: DockRenderer? = null
+    private var animationSpeed = 1f
+    private var respectRemoveAnimations = false
     private var isDragging = false
     private val renderState = DockRenderState()
 
@@ -202,6 +205,19 @@ class DockView(
         )
 
         notifyRendererSize()
+    }
+
+    fun setAnimationTuning(speed: Float, respectSystem: Boolean) {
+        animationSpeed = if (speed.isFinite() && speed > 0f) speed else 1f
+        respectRemoveAnimations = respectSystem
+    }
+
+    private fun animationsAllowed(): Boolean {
+        return !(respectRemoveAnimations && !ValueAnimator.areAnimatorsEnabled())
+    }
+
+    private fun scaledDuration(baseMs: Long): Long {
+        return (baseMs / animationSpeed).toLong().coerceAtLeast(1L)
     }
 
     fun updatePresentation(renderer: DockRenderer?) {
@@ -407,7 +423,7 @@ class DockView(
             when (event) {
                 GestureEvent.HoldStarted -> {
                     removeCallbacks(holdRunnable)
-                    if (hapticOnHold) {
+                    if (hapticOnHold && !externalHaptics) {
                         performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
                     }
                     if (isPressed) {
@@ -458,8 +474,13 @@ class DockView(
         scaleAnimator = null
         val from = scaleValue
         if (from == 1f) return
+        if (!animationsAllowed()) {
+            scaleValue = 1f
+            invalidate()
+            return
+        }
         scaleAnimator = ValueAnimator.ofFloat(from, 1f).apply {
-            duration = SCALE_RETURN_MS
+            duration = scaledDuration(SCALE_RETURN_MS)
             interpolator = AccelerateDecelerateInterpolator()
             addUpdateListener { animation ->
                 scaleValue = animation.animatedValue as Float
@@ -488,8 +509,14 @@ class DockView(
             invalidate()
             return
         }
+        if (!animationsAllowed()) {
+            alphaValue = IDLE_ALPHA
+            scaleValue = 1f
+            invalidate()
+            return
+        }
         fadeAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = FADE_MS
+            duration = scaledDuration(FADE_MS)
             interpolator = AccelerateDecelerateInterpolator()
             addUpdateListener { animation ->
                 val fraction = animation.animatedValue as Float
