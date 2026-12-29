@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="position_section_title">Позиція й поведінка</string>
+    <string name="position_snap_title">Прилипання до краю</string>
+    <string name="position_snap_left_right">Ліво / право</string>
+    <string name="position_snap_four_edges">4 краї</string>
+    <string name="position_snap_free">Вільно</string>
+    <string name="position_edge_inset_label">Відступ від краю</string>
+    <string name="position_edge_inset_value">%1$.0f dp</string>
+    <string name="position_idle_opacity_label">Прозорість у спокої</string>
+    <string name="position_idle_opacity_value">%1$.2f</string>
+    <string name="position_active_opacity_label">Прозорість активної кнопки</string>
+    <string name="position_active_opacity_value">%1$.2f</string>
+    <string name="position_fade_delay_label">Затримка затемнення</string>
+    <string name="position_fade_delay_value">%1$.1f с</string>
+    <string name="position_half_hide_switch">Ховати наполовину за край</string>
+    <string name="position_half_hide_delay_label">Час до напівховання</string>
+    <string name="position_half_hide_delay_value">%1$.1f с</string>
+    <string name="position_avoid_keyboard_switch">Підніматись над клавіатурою</string>
+    <string name="position_lock_switch">Замок позиції</string>
+    <string name="position_drag_hide_switch">Ховати перетягуванням униз</string>
+    <string name="position_drag_hide_hint">Під час перетягування внизу з’являється ціль «Сховати». Повернути кружечок можна кнопкою нижче або плиткою.</string>
+    <string name="position_burn_in_switch">Захист від вигорання</string>
+    <string name="position_center_button">Повернути на середину</string>
+    <string name="position_show_button">Показати кружечок</string>
+    <string name="position_show_hint">Працює, коли служба доступності запущена.</string>
+    <string name="position_reset_button">Скинути параметри поведінки</string>
+    <string name="position_half_hide_hint">Ховає кружечок наполовину за край після простою; перший дотик одразу виконує жест.</string>
+    <string name="position_lock_hint">Перетягування вимкнене, жести працюють.</string>
+    <string name="position_burn_in_hint">У спокої кружечок ледь зсувається раз на кілька хвилин.</string>
+    <string name="position_hide_target">Сховати</string>
+</resources>

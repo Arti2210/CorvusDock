@@ -66,7 +66,10 @@ class DockView(
     private var unitScale = 0f
     private var crescentRotation = 0f
 
-    private var alphaValue = IDLE_ALPHA
+    private var idleAlpha = IDLE_ALPHA
+    private var activeAlpha = ACTIVE_ALPHA
+    private var fadeDelayMs = FADE_DELAY_MS
+    private var alphaValue = idleAlpha
     private var scaleValue = 1f
     private var isPressed = false
 
@@ -227,6 +230,22 @@ class DockView(
         respectRemoveAnimations = respectSystem
     }
 
+    fun setOpacityConfig(idle: Float, active: Float, delayMs: Long) {
+        if (!idle.isFinite() || !active.isFinite()) return
+        idleAlpha = idle.coerceIn(0f, 1f)
+        activeAlpha = active.coerceIn(0f, 1f)
+        fadeDelayMs = delayMs.coerceAtLeast(0L)
+        if (activePointerId == INVALID_POINTER_ID) {
+            fadeAnimator?.cancel()
+            fadeAnimator = null
+            alphaValue = idleAlpha
+            invalidate()
+        }
+        if (isAttachedToWindow && activePointerId == INVALID_POINTER_ID) {
+            scheduleFade()
+        }
+    }
+
     private fun animationsAllowed(): Boolean {
         return !(respectRemoveAnimations && !ValueAnimator.areAnimatorsEnabled())
     }
@@ -335,7 +354,7 @@ class DockView(
                 )
                 isPressed = true
                 isDragging = false
-                alphaValue = 1f
+                alphaValue = activeAlpha
                 scaleValue = 0.92f
                 invalidate()
                 scheduleNextTick()
@@ -478,7 +497,7 @@ class DockView(
                     removeCallbacks(tickRunnable)
                     isDragging = true
                     scaleValue = 1.06f
-                    alphaValue = 1f
+                    alphaValue = activeAlpha
                     invalidate()
                 }
 
@@ -545,7 +564,7 @@ class DockView(
 
     private fun scheduleFade() {
         removeCallbacks(fadeRunnable)
-        postDelayed(fadeRunnable, FADE_DELAY_MS)
+        postDelayed(fadeRunnable, fadeDelayMs)
     }
 
     private fun startFadeToIdle() {
@@ -553,12 +572,12 @@ class DockView(
         fadeAnimator = null
         val fromAlpha = alphaValue
         val fromScale = scaleValue
-        if (fromAlpha == IDLE_ALPHA && fromScale == 1f) {
+        if (fromAlpha == idleAlpha && fromScale == 1f) {
             invalidate()
             return
         }
         if (!animationsAllowed()) {
-            alphaValue = IDLE_ALPHA
+            alphaValue = idleAlpha
             scaleValue = 1f
             invalidate()
             return
@@ -568,13 +587,13 @@ class DockView(
             interpolator = AccelerateDecelerateInterpolator()
             addUpdateListener { animation ->
                 val fraction = animation.animatedValue as Float
-                alphaValue = fromAlpha + (IDLE_ALPHA - fromAlpha) * fraction
+                alphaValue = fromAlpha + (idleAlpha - fromAlpha) * fraction
                 scaleValue = fromScale + (1f - fromScale) * fraction
                 invalidate()
             }
             addListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator) {
-                    alphaValue = IDLE_ALPHA
+                    alphaValue = idleAlpha
                     scaleValue = 1f
                     fadeAnimator = null
                     invalidate()
@@ -603,7 +622,7 @@ class DockView(
         activePointerId = INVALID_POINTER_ID
         isPressed = false
         isDragging = false
-        alphaValue = IDLE_ALPHA
+        alphaValue = idleAlpha
         scaleValue = 1f
         invalidate()
     }
@@ -611,6 +630,7 @@ class DockView(
     private companion object {
         const val INVALID_POINTER_ID = -1
         const val IDLE_ALPHA = 0.55f
+        const val ACTIVE_ALPHA = 1f
         const val FADE_DELAY_MS = 2000L
         const val FADE_MS = 420L
         const val SCALE_RETURN_MS = 160L
