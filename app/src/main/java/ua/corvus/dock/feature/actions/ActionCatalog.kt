@@ -28,15 +28,7 @@ object ActionCatalog {
         ActionId.OPEN_SETTINGS,
     )
 
-    val assignableGestures: List<GestureId> = listOf(
-        GestureId.TAP,
-        GestureId.DOUBLE_TAP,
-        GestureId.HOLD_RELEASE,
-        GestureId.HOLD_LEFT,
-        GestureId.HOLD_RIGHT,
-        GestureId.HOLD_UP,
-        GestureId.HOLD_DOWN,
-    )
+    val assignableGestures: List<GestureId> = GestureId.entries
 
     fun visibleActions(splitScreenAvailable: Boolean): List<ActionId> {
         return ActionId.entries.filter { action ->

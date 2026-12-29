@@ -17,6 +17,7 @@ sealed interface GestureEvent {
     data object DragStart : GestureEvent
     data class DragBy(val dx: Float, val dy: Float) : GestureEvent
     data object DragEnd : GestureEvent
+    data class Recognized(val gesture: GestureId) : GestureEvent
 }
 
 class GestureClassifier(

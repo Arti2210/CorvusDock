@@ -15,6 +15,7 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Region
 import android.graphics.Shader
+import android.os.SystemClock
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
@@ -26,12 +27,15 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import ua.corvus.dock.R
+import ua.corvus.dock.core.DockGestureRecognizer
 import ua.corvus.dock.core.DockMetrics
 import ua.corvus.dock.core.DockRenderState
 import ua.corvus.dock.core.DockRenderer
+import ua.corvus.dock.core.LegacyDockGestureRecognizer
 import ua.corvus.dock.core.LocalLog
 import ua.corvus.dock.gesture.GestureClassifier
 import ua.corvus.dock.gesture.GestureEvent
+import ua.corvus.dock.gesture.GestureId
 
 @SuppressLint("ViewConstructor")
 class DockView(
@@ -49,7 +53,10 @@ class DockView(
     private var isDragging = false
     private val renderState = DockRenderState()
 
-    private val classifier = GestureClassifier(ViewConfiguration.get(context).scaledTouchSlop.toFloat())
+    private val defaultRecognizer: DockGestureRecognizer = LegacyDockGestureRecognizer(
+        GestureClassifier(ViewConfiguration.get(context).scaledTouchSlop.toFloat()),
+    )
+    private var recognizer: DockGestureRecognizer = defaultRecognizer
     private var shadowMarginPx = shadowMarginDp * resources.displayMetrics.density
     private var activePointerId = INVALID_POINTER_ID
 
@@ -99,12 +106,13 @@ class DockView(
     private var scaleAnimator: ValueAnimator? = null
     private var fadeAnimator: ValueAnimator? = null
 
-    private val holdRunnable = Runnable {
-        if (activePointerId == INVALID_POINTER_ID) return@Runnable
-        val events = classifier.onHoldTimeout()
+    private val tickRunnable = Runnable {
+        if (!isAttachedToWindow) return@Runnable
+        val events = recognizer.advance(SystemClock.uptimeMillis())
         if (events.isNotEmpty()) {
             processEvents(events, hapticOnHold = true)
         }
+        scheduleNextTick()
     }
 
     private val fadeRunnable = Runnable {
@@ -120,6 +128,13 @@ class DockView(
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         updateGeometry(w, h)
+    }
+
+    fun setGestureRecognizer(newRecognizer: DockGestureRecognizer?) {
+        val target = newRecognizer ?: defaultRecognizer
+        if (target === recognizer) return
+        cancelAllPending()
+        recognizer = target
     }
 
     fun setShadowMarginDp(marginDp: Float) {
@@ -305,12 +320,17 @@ class DockView(
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 cancelIdleAnimations()
-                removeCallbacks(holdRunnable)
+                removeCallbacks(tickRunnable)
                 val index = event.actionIndex
                 activePointerId = event.getPointerId(index)
                 updateCrescentDirection(event.getX(index), event.getY(index))
                 processEvents(
-                    classifier.onDown(event.getRawX(index), event.getRawY(index), event.eventTime),
+                    recognizer.onDown(
+                        activePointerId,
+                        event.getRawX(index),
+                        event.getRawY(index),
+                        event.eventTime,
+                    ),
                     hapticOnHold = true,
                 )
                 isPressed = true
@@ -318,7 +338,22 @@ class DockView(
                 alphaValue = 1f
                 scaleValue = 0.92f
                 invalidate()
-                postDelayed(holdRunnable, classifier.holdMs)
+                scheduleNextTick()
+            }
+
+            MotionEvent.ACTION_POINTER_DOWN -> {
+                val index = event.actionIndex
+                val pointerId = event.getPointerId(index)
+                processEvents(
+                    recognizer.onDown(
+                        pointerId,
+                        event.getRawX(index),
+                        event.getRawY(index),
+                        event.eventTime,
+                    ),
+                    hapticOnHold = true,
+                )
+                scheduleNextTick()
             }
 
             MotionEvent.ACTION_MOVE -> {
@@ -327,46 +362,53 @@ class DockView(
                 if (index >= 0) {
                     updateCrescentDirection(event.getX(index), event.getY(index))
                     processEvents(
-                        classifier.onMove(
+                        recognizer.onMove(
+                            activePointerId,
                             event.getRawX(index),
                             event.getRawY(index),
                             event.eventTime,
                         ),
                         hapticOnHold = true,
                     )
+                    scheduleNextTick()
                 }
             }
 
             MotionEvent.ACTION_POINTER_UP -> {
                 val index = event.actionIndex
-                if (event.getPointerId(index) == activePointerId) {
-                    removeCallbacks(holdRunnable)
-                    val events = classifier.onUp(event.eventTime)
-                    processEvents(events, hapticOnHold = true)
-                    if (events.contains(GestureEvent.Tap)) performClick()
+                val pointerId = event.getPointerId(index)
+                val events = recognizer.onUp(pointerId, event.eventTime)
+                processEvents(events, hapticOnHold = true)
+                if (pointerId == activePointerId && event.pointerCount <= 1) {
                     finishTouch()
                 }
+                scheduleNextTick()
             }
 
             MotionEvent.ACTION_UP -> {
-                if (activePointerId != INVALID_POINTER_ID) {
-                    removeCallbacks(holdRunnable)
-                    val events = classifier.onUp(event.eventTime)
-                    processEvents(events, hapticOnHold = true)
-                    if (events.contains(GestureEvent.Tap)) performClick()
-                    finishTouch()
-                }
+                val index = event.actionIndex
+                val pointerId = event.getPointerId(index)
+                val events = recognizer.onUp(pointerId, event.eventTime)
+                processEvents(events, hapticOnHold = true)
+                finishTouch()
+                scheduleNextTick()
             }
 
             MotionEvent.ACTION_CANCEL -> {
-                removeCallbacks(holdRunnable)
-                processEvents(classifier.onCancel(), hapticOnHold = true)
-                if (activePointerId != INVALID_POINTER_ID) {
-                    finishTouch()
-                }
+                removeCallbacks(tickRunnable)
+                processEvents(recognizer.cancel(), hapticOnHold = true)
+                finishTouch()
+                scheduleNextTick()
             }
         }
         return true
+    }
+
+    private fun scheduleNextTick() {
+        removeCallbacks(tickRunnable)
+        val deadline = recognizer.nextDeadlineMs() ?: return
+        val delay = (deadline - SystemClock.uptimeMillis()).coerceAtLeast(0L)
+        postDelayed(tickRunnable, delay)
     }
 
     override fun performClick(): Boolean {
@@ -422,7 +464,7 @@ class DockView(
         for (event in events) {
             when (event) {
                 GestureEvent.HoldStarted -> {
-                    removeCallbacks(holdRunnable)
+                    removeCallbacks(tickRunnable)
                     if (hapticOnHold && !externalHaptics) {
                         performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
                     }
@@ -433,7 +475,7 @@ class DockView(
                 }
 
                 GestureEvent.DragStart -> {
-                    removeCallbacks(holdRunnable)
+                    removeCallbacks(tickRunnable)
                     isDragging = true
                     scaleValue = 1.06f
                     alphaValue = 1f
@@ -445,7 +487,13 @@ class DockView(
                     invalidate()
                 }
 
-                GestureEvent.Tap, GestureEvent.HoldRelease, is GestureEvent.HoldSwipe, is GestureEvent.DragBy -> Unit
+                GestureEvent.Tap -> performClick()
+
+                is GestureEvent.Recognized -> {
+                    if (event.gesture == GestureId.TAP) performClick()
+                }
+
+                GestureEvent.HoldRelease, is GestureEvent.HoldSwipe, is GestureEvent.DragBy -> Unit
             }
             onGestureEvent?.invoke(event)
         }
@@ -545,13 +593,13 @@ class DockView(
     }
 
     private fun cancelAllPending() {
-        removeCallbacks(holdRunnable)
+        removeCallbacks(tickRunnable)
         removeCallbacks(fadeRunnable)
         scaleAnimator?.cancel()
         scaleAnimator = null
         fadeAnimator?.cancel()
         fadeAnimator = null
-        classifier.reset()
+        recognizer.cancel()
         activePointerId = INVALID_POINTER_ID
         isPressed = false
         isDragging = false

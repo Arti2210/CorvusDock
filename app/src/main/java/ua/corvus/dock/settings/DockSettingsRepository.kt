@@ -20,6 +20,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import ua.corvus.dock.actions.ActionId
 import ua.corvus.dock.gesture.GestureId
+import ua.corvus.dock.gesture.GesturePreferences
+import ua.corvus.dock.gesture.GestureSettingsCodec
 
 private val Context.dockSettingsDataStore: DataStore<Preferences> by preferencesDataStore(
     name = "corvus_dock_settings",
@@ -153,6 +155,25 @@ class DockSettingsRepository private constructor(context: Context) {
         dataStore.edit { preferences ->
             preferences.ensureSchemaVersion()
             preferences[stringPreferencesKey(SettingsKeys.gesture(gesture))] = action.id
+        }
+    }
+
+    suspend fun setGestureActions(actions: Map<GestureId, ActionId>) {
+        dataStore.edit { preferences ->
+            preferences.ensureSchemaVersion()
+            for (gesture in GestureId.entries) {
+                val action = actions[gesture] ?: continue
+                preferences[stringPreferencesKey(SettingsKeys.gesture(gesture))] = action.id
+            }
+        }
+    }
+
+    suspend fun setGestureSettings(gestures: GesturePreferences) {
+        dataStore.edit { preferences ->
+            preferences.ensureSchemaVersion()
+            for ((name, value) in GestureSettingsCodec.encode(gestures)) {
+                preferences.putRaw(name, value)
+            }
         }
     }
 

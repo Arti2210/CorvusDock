@@ -193,12 +193,20 @@ private fun ActionPickerDialog(
 private fun gestureLabelRes(gesture: GestureId): Int = when (gesture) {
     GestureId.TAP -> R.string.gesture_tap
     GestureId.DOUBLE_TAP -> R.string.gesture_double_tap
+    GestureId.TRIPLE_TAP -> R.string.gesture_triple_tap
     GestureId.HOLD_RELEASE -> R.string.gesture_hold_release
     GestureId.HOLD_LEFT -> R.string.gesture_hold_left
     GestureId.HOLD_RIGHT -> R.string.gesture_hold_right
     GestureId.HOLD_UP -> R.string.gesture_hold_up
     GestureId.HOLD_DOWN -> R.string.gesture_hold_down
-    else -> R.string.gesture_tap
+    GestureId.SWIPE_UP -> R.string.gesture_swipe_up
+    GestureId.SWIPE_DOWN -> R.string.gesture_swipe_down
+    GestureId.SWIPE_LEFT -> R.string.gesture_swipe_left
+    GestureId.SWIPE_RIGHT -> R.string.gesture_swipe_right
+    GestureId.LONG_SWIPE_UP -> R.string.gesture_long_swipe_up
+    GestureId.LONG_SWIPE_DOWN -> R.string.gesture_long_swipe_down
+    GestureId.LONG_SWIPE_LEFT -> R.string.gesture_long_swipe_left
+    GestureId.LONG_SWIPE_RIGHT -> R.string.gesture_long_swipe_right
 }
 
 private fun groupLabelRes(group: ActionGroup): Int = when (group) {

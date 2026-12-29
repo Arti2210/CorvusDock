@@ -90,6 +90,18 @@ class FeedbackSystemFeature : DockFeature {
                 }
 
                 GestureEvent.DragStart -> LocalLog.record(id, "Жест: перетягування")
+
+                is GestureEvent.Recognized -> {
+                    if (
+                        event.gesture == ua.corvus.dock.gesture.GestureId.TAP ||
+                        event.gesture == ua.corvus.dock.gesture.GestureId.DOUBLE_TAP ||
+                        event.gesture == ua.corvus.dock.gesture.GestureId.TRIPLE_TAP
+                    ) {
+                        feedbackHook.cue(host.service, host.settings.feedback, FeedbackCue.TAP)
+                    }
+                    LocalLog.record(id, "Жест: ${event.gesture.id}")
+                }
+
                 GestureEvent.HoldRelease, is GestureEvent.HoldSwipe,
                 GestureEvent.DragEnd, is GestureEvent.DragBy -> Unit
             }
