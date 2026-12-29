@@ -40,6 +40,10 @@ class ImprovementsRepository private constructor(context: Context) {
         }
     }
 
+    suspend fun reset() {
+        save(ImprovementsSettings())
+    }
+
     suspend fun save(settings: ImprovementsSettings) {
         val normalized = settings.normalized()
         ImprovementsRuntime.settings = normalized

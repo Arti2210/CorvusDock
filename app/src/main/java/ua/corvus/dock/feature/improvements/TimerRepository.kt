@@ -28,6 +28,10 @@ class TimerRepository private constructor(context: Context) {
             }
         }
 
+    suspend fun reset() {
+        save(emptyList())
+    }
+
     suspend fun save(timers: List<DockTimer>) {
         ImprovementsRuntime.timers = timers
         dataStore.edit { preferences ->

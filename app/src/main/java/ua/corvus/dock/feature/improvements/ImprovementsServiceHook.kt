@@ -141,7 +141,7 @@ class ImprovementsServiceHook : ServiceHook {
 
     private fun applyCrashGuard(host: DockServiceHost) {
         val blocked = CrashGuardPolicy.isDockBlocked(ImprovementsRuntime.settings, crashState)
-        host.setVisibilityReason(VisibilityReason.USER_DISABLED, blocked)
+        host.setVisibilityReason(VisibilityReason.CORRUPTION, blocked)
     }
 
     private fun refreshUiTicker(host: DockServiceHost) {

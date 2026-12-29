@@ -1,6 +1,7 @@
 package ua.corvus.dock.feature.improvements
 
 import android.content.Context
+import android.os.Process
 
 class CrashGuardStore(context: Context) {
     private val preferences = context.applicationContext.getSharedPreferences(
@@ -18,7 +19,14 @@ class CrashGuardStore(context: Context) {
     }
 
     fun onServiceStart(nowWallMs: Long): CrashGuardState {
-        val next = CrashGuardPolicy.onServiceStart(load(), nowWallMs)
+        val stored = load()
+        val pid = Process.myPid().toLong()
+        val base = if (stored.serviceRunning && preferences.getLong(KEY_PID, -1L) != pid) {
+            CrashGuardPolicy.onCleanStop(stored)
+        } else {
+            stored
+        }
+        val next = CrashGuardPolicy.onServiceStart(base, nowWallMs)
         save(next)
         return next
     }
@@ -41,6 +49,7 @@ class CrashGuardStore(context: Context) {
             .putBoolean(KEY_RUNNING, state.serviceRunning)
             .putBoolean(KEY_DISABLED, state.disabled)
             .putLong(KEY_LAST_CRASH, state.lastCrashAtWallMs)
+            .putLong(KEY_PID, Process.myPid().toLong())
             .commit()
     }
 
@@ -50,5 +59,6 @@ class CrashGuardStore(context: Context) {
         const val KEY_RUNNING = "service_running"
         const val KEY_DISABLED = "disabled"
         const val KEY_LAST_CRASH = "last_crash_at_wall_ms"
+        const val KEY_PID = "pid"
     }
 }
