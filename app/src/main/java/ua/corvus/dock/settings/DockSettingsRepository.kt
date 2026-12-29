@@ -1,0 +1,139 @@
+package ua.corvus.dock.settings
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import androidx.datastore.preferences.core.MutablePreferences
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
+import ua.corvus.dock.actions.ActionId
+import ua.corvus.dock.gesture.GestureId
+
+private val Context.dockSettingsDataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "corvus_dock_settings",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+)
+
+class DockSettingsRepository private constructor(context: Context) {
+    private val dataStore = context.applicationContext.dockSettingsDataStore
+
+    val settings: Flow<DockSettings> = dataStore.data
+        .catch { emit(emptyPreferences()) }
+        .onStart { runCatching { migrateIfNeeded() } }
+        .map { preferences -> SettingsCodec.decode(preferences.asRawMap()) }
+
+    suspend fun migrateIfNeeded() {
+        dataStore.edit { preferences ->
+            val raw = preferences.asRawMap()
+            if (SettingsSchema.needsMigration(raw)) {
+                val migrated = SettingsSchema.migrate(raw)
+                preferences.clear()
+                for ((name, value) in migrated) {
+                    preferences.putRaw(name, value)
+                }
+            }
+        }
+    }
+
+    suspend fun setDiameterDp(diameterDp: Float) {
+        if (!diameterDp.isFinite() || diameterDp <= 0f) return
+        dataStore.edit { preferences ->
+            preferences.ensureSchemaVersion()
+            preferences[floatPreferencesKey(SettingsKeys.APPEARANCE_DIAMETER_DP)] = diameterDp
+        }
+    }
+
+    suspend fun setAppearance(appearance: AppearanceSettings) {
+        if (!appearance.diameterDp.isFinite() || appearance.diameterDp <= 0f) return
+        val normalizedSkin = SkinId.fromId(appearance.skinId)?.id ?: SkinId.CROW_WING.id
+        dataStore.edit { preferences ->
+            preferences.ensureSchemaVersion()
+            preferences[floatPreferencesKey(SettingsKeys.APPEARANCE_DIAMETER_DP)] = appearance.diameterDp
+            preferences[stringPreferencesKey(SettingsKeys.APPEARANCE_SKIN_ID)] = normalizedSkin
+        }
+    }
+
+    suspend fun setPosition(position: PositionSettings) {
+        dataStore.edit { preferences ->
+            preferences.ensureSchemaVersion()
+            preferences[stringPreferencesKey(SettingsKeys.POSITION_PORTRAIT_EDGE)] =
+                position.portrait.edge.id
+            preferences[floatPreferencesKey(SettingsKeys.POSITION_PORTRAIT_FRACTION)] =
+                position.portrait.fraction.coerceIn(0f, 1f)
+            preferences[stringPreferencesKey(SettingsKeys.POSITION_LANDSCAPE_EDGE)] =
+                position.landscape.edge.id
+            preferences[floatPreferencesKey(SettingsKeys.POSITION_LANDSCAPE_FRACTION)] =
+                position.landscape.fraction.coerceIn(0f, 1f)
+        }
+    }
+
+    suspend fun setGestureAction(gesture: GestureId, action: ActionId) {
+        dataStore.edit { preferences ->
+            preferences.ensureSchemaVersion()
+            preferences[stringPreferencesKey(SettingsKeys.gesture(gesture))] = action.id
+        }
+    }
+
+    suspend fun save(settings: DockSettings) {
+        dataStore.edit { preferences ->
+            preferences.clear()
+            for ((name, value) in SettingsCodec.encode(settings)) {
+                preferences.putRaw(name, value)
+            }
+        }
+    }
+
+    suspend fun resetToDefaults() {
+        dataStore.edit { preferences ->
+            preferences.clear()
+            preferences[intPreferencesKey(SettingsKeys.SCHEMA_VERSION)] =
+                SettingsSchema.CURRENT_VERSION
+        }
+    }
+
+    private fun Preferences.asRawMap(): Map<String, Any?> {
+        val result = LinkedHashMap<String, Any?>()
+        for ((key, value) in asMap()) result[key.name] = value
+        return result
+    }
+
+    private fun MutablePreferences.ensureSchemaVersion() {
+        if (this[intPreferencesKey(SettingsKeys.SCHEMA_VERSION)] == null) {
+            this[intPreferencesKey(SettingsKeys.SCHEMA_VERSION)] = SettingsSchema.CURRENT_VERSION
+        }
+    }
+
+    private fun MutablePreferences.putRaw(name: String, value: Any?) {
+        when (value) {
+            null -> Unit
+            is Boolean -> this[booleanPreferencesKey(name)] = value
+            is Int -> this[intPreferencesKey(name)] = value
+            is Long -> this[longPreferencesKey(name)] = value
+            is Float -> this[floatPreferencesKey(name)] = value
+            is Double -> this[floatPreferencesKey(name)] = value.toFloat()
+            is String -> this[stringPreferencesKey(name)] = value
+        }
+    }
+
+    companion object {
+        @Volatile
+        private var instance: DockSettingsRepository? = null
+
+        fun get(context: Context): DockSettingsRepository {
+            return instance ?: synchronized(this) {
+                instance ?: DockSettingsRepository(context).also { instance = it }
+            }
+        }
+    }
+}

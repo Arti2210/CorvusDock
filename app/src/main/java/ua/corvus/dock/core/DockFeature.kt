@@ -1,0 +1,126 @@
+package ua.corvus.dock.core
+
+import android.accessibilityservice.AccessibilityService
+import android.content.Context
+import android.content.res.Configuration
+import android.graphics.Canvas
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
+import ua.corvus.dock.actions.ActionId
+import ua.corvus.dock.gesture.GestureEvent
+import ua.corvus.dock.settings.DockSettings
+
+interface DockFeature {
+    val id: String
+    val metrics: MetricsHook? get() = null
+    val appearance: AppearanceHook? get() = null
+    val actions: ActionHook? get() = null
+    val settings: SettingsHook? get() = null
+    val service: ServiceHook? get() = null
+}
+
+data class DockMetrics(
+    val diameterDp: Float,
+    val marginDp: Float,
+) {
+    val windowDp: Float get() = diameterDp + 2f * marginDp
+
+    companion object {
+        const val DEFAULT_MARGIN_DP = 6f
+
+        fun from(settings: DockSettings): DockMetrics {
+            return DockMetrics(
+                diameterDp = settings.appearance.diameterDp,
+                marginDp = DEFAULT_MARGIN_DP,
+            )
+        }
+    }
+}
+
+fun interface MetricsHook {
+    fun metrics(base: DockMetrics, settings: DockSettings): DockMetrics
+}
+
+class DockRenderState {
+    var centerX: Float = 0f
+    var centerY: Float = 0f
+    var radius: Float = 0f
+    var unitScale: Float = 0f
+    var alpha: Float = 0f
+    var scale: Float = 1f
+    var crescentRotation: Float = 0f
+    var pressed: Boolean = false
+    var dragging: Boolean = false
+}
+
+interface DockRenderer {
+    val ownerId: String
+
+    fun onSizeChanged(width: Int, height: Int, density: Float, radius: Float) = Unit
+
+    fun draw(canvas: Canvas, state: DockRenderState): Boolean
+}
+
+interface AppearanceHook {
+    fun renderer(settings: DockSettings): DockRenderer? = null
+
+    fun onSettingsChanged(settings: DockSettings) = Unit
+}
+
+interface ActionHook {
+    fun execute(host: DockServiceHost, action: ActionId): Boolean
+
+    fun available(host: DockServiceHost): Set<ActionId>? = null
+}
+
+data class SettingsSection(
+    val id: String,
+    @StringRes val titleRes: Int,
+    val content: @Composable () -> Unit,
+)
+
+interface SettingsHook {
+    fun sections(): List<SettingsSection>
+}
+
+data class DockWindowEvent(
+    val eventType: Int,
+    val packageName: String?,
+)
+
+interface DockServiceHost {
+    val service: AccessibilityService
+    val settings: DockSettings
+
+    fun setVisibilityReason(reason: VisibilityReason, active: Boolean)
+
+    fun schedule(tag: String, delayMs: Long, task: Runnable)
+
+    fun cancelScheduled(tag: String)
+
+    fun cancelAllScheduled()
+
+    fun showToast(@StringRes messageRes: Int, vararg args: Any)
+
+    fun dispatchAction(action: ActionId): Boolean
+}
+
+interface ServiceHook {
+    fun onServiceConnected(host: DockServiceHost) = Unit
+
+    fun onServiceDestroyed(host: DockServiceHost) = Unit
+
+    fun onWindowEvent(host: DockServiceHost, event: DockWindowEvent) = Unit
+
+    fun onConfigurationChanged(host: DockServiceHost, newConfig: Configuration) = Unit
+
+    fun onGesture(host: DockServiceHost, event: GestureEvent): Boolean = false
+
+    fun onVisibilityChanged(
+        host: DockServiceHost,
+        state: VisibilityState,
+        reasons: Set<VisibilityReason>,
+    ) = Unit
+
+    fun onSettingsChanged(host: DockServiceHost, settings: DockSettings) = Unit
+}

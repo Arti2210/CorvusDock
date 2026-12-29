@@ -1,27 +1,65 @@
 package ua.corvus.dock.service
 
 import android.accessibilityservice.AccessibilityService
+import android.app.KeyguardManager
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.res.Configuration
 import android.graphics.PixelFormat
+import android.os.Handler
+import android.os.Looper
+import android.os.PowerManager
 import android.view.Gravity
 import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.widget.Toast
 import kotlin.math.roundToInt
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import ua.corvus.dock.Features
 import ua.corvus.dock.R
+import ua.corvus.dock.actions.ActionId
+import ua.corvus.dock.core.DockFeature
+import ua.corvus.dock.core.DockMetrics
+import ua.corvus.dock.core.DockServiceHost
+import ua.corvus.dock.core.DockWindowEvent
+import ua.corvus.dock.core.FeatureHooks
+import ua.corvus.dock.core.LocalLog
+import ua.corvus.dock.core.ScreenVisibilityPolicy
+import ua.corvus.dock.core.VisibilityArbiter
+import ua.corvus.dock.core.VisibilityReason
+import ua.corvus.dock.core.VisibilityState
 import ua.corvus.dock.gesture.GestureEvent
 import ua.corvus.dock.overlay.DockPosition
 import ua.corvus.dock.overlay.DockView
 import ua.corvus.dock.overlay.Insets4
 import ua.corvus.dock.overlay.Pos
+import ua.corvus.dock.settings.DockSettings
+import ua.corvus.dock.settings.DockSettingsRepository
 
-class DockService : AccessibilityService() {
+class DockService : AccessibilityService(), DockServiceHost {
+
+    override val service: AccessibilityService get() = this
+
+    override var settings: DockSettings = DockSettings()
+        private set
 
     private lateinit var windowManager: WindowManager
     private var dockView: DockView? = null
     private var layoutParams: WindowManager.LayoutParams? = null
+    private var windowAdded = false
+    private var initialized = false
+    private var receiverRegistered = false
+
+    private val features: List<DockFeature> get() = Features.all
+
+    private var metrics = DockMetrics.from(settings)
     private var windowSizePx = 0
     private var density = 1f
     private var displayW = 0
@@ -30,55 +68,111 @@ class DockService : AccessibilityService() {
     private var pos = Pos(0, 0)
     private var dragStartPos = Pos(0, 0)
 
+    private var screenOn = true
+    private var keyguardLocked = false
+    private var alwaysOnDisplay = false
+    private val visibilityReasons = LinkedHashSet<VisibilityReason>()
+    private var lastVisibilityState: VisibilityState? = null
+    private var lastReasons: Set<VisibilityReason> = emptySet()
+
+    private val handler = Handler(Looper.getMainLooper())
+    private val scheduled = HashMap<String, Runnable>()
+    private var settingsScope: CoroutineScope? = null
+
+    private val screenReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (!initialized) return
+            when (intent?.action) {
+                Intent.ACTION_SCREEN_OFF -> {
+                    screenOn = false
+                    applyScreenPolicyReasons()
+                }
+
+                Intent.ACTION_SCREEN_ON -> {
+                    screenOn = true
+                    keyguardLocked = readKeyguardLocked()
+                    applyScreenPolicyReasons()
+                }
+
+                Intent.ACTION_USER_PRESENT -> {
+                    screenOn = true
+                    keyguardLocked = false
+                    applyScreenPolicyReasons()
+                }
+            }
+        }
+    }
+
     override fun onServiceConnected() {
         super.onServiceConnected()
-        windowManager = getSystemService(WindowManager::class.java)
-        if (dockView != null) return
-
-        density = resources.displayMetrics.density
-        updateMetrics()
-        windowSizePx = dpToPx(TOTAL_SIZE_DP, density)
-        pos = DockPosition.initial(displayW, displayH, windowSizePx, windowSizePx, insets)
-
-        val params = WindowManager.LayoutParams(
-            windowSizePx,
-            windowSizePx,
-            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
-            PixelFormat.TRANSLUCENT,
-        ).apply {
-            gravity = Gravity.TOP or Gravity.START
-            layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
-            fitInsetsTypes = 0
-            x = pos.x
-            y = pos.y
+        if (initialized) {
+            syncWindowVisibility()
+            return
         }
 
-        val view = createDockView()
-        layoutParams = params
-        dockView = view
-        windowManager.addView(view, params)
+        windowManager = getSystemService(WindowManager::class.java)
+        density = resources.displayMetrics.density
+        val powerManager = getSystemService(PowerManager::class.java)
+        screenOn = powerManager?.isInteractive ?: true
+        keyguardLocked = readKeyguardLocked()
+
+        initialized = true
+        registerScreenReceiver()
+        updateMetrics()
+        metrics = FeatureHooks.metrics(features, settings)
+        windowSizePx = windowPx(metrics)
+        pos = DockPosition.initial(displayW, displayH, windowSizePx, windowSizePx, insets)
+        layoutParams = buildLayoutParams()
+
+        val repository = DockSettingsRepository.get(this)
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        settingsScope = scope
+        scope.launch {
+            repository.settings.collect { newSettings ->
+                onSettingsUpdated(newSettings)
+            }
+        }
+
+        applyScreenPolicyReasons()
+        FeatureHooks.notifyServiceConnected(features, this)
+        syncWindowVisibility(forceNotify = true)
     }
+
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        if (event == null || !initialized) return
+        FeatureHooks.notifyWindowEvent(
+            features,
+            this,
+            DockWindowEvent(
+                eventType = event.eventType,
+                packageName = event.packageName?.toString(),
+            ),
+        )
+    }
+
+    override fun onInterrupt() = Unit
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        if (!::windowManager.isInitialized || dockView == null) return
+        if (!initialized) return
 
         val oldDisplayW = displayW
         val oldDisplayH = displayH
         val oldWindowSize = windowSizePx
         val oldInsets = insets
         val oldDensity = density
+        val oldPos = pos
 
         dockView?.cancelGesture()
-
         updateMetrics()
-        density = newConfig.densityDpi / 160f
-        windowSizePx = dpToPx(TOTAL_SIZE_DP, density)
+        val newDensity = newConfig.densityDpi / 160f
+        val densityChanged = newDensity != oldDensity
+        density = newDensity
+
+        metrics = FeatureHooks.metrics(features, settings)
+        windowSizePx = windowPx(metrics)
         pos = DockPosition.remap(
-            pos,
+            oldPos,
             oldDisplayW,
             oldDisplayH,
             oldWindowSize,
@@ -91,47 +185,143 @@ class DockService : AccessibilityService() {
             insets,
         )
 
-        val params = layoutParams ?: return
+        val params = layoutParams ?: buildLayoutParams()
         params.width = windowSizePx
         params.height = windowSizePx
         params.x = pos.x
         params.y = pos.y
-        val currentView = dockView ?: return
-        if (oldDensity != density) {
-            val newView = createDockView()
-            dockView = newView
-            runCatching { windowManager.removeView(currentView) }
-            windowManager.addView(newView, params)
+
+        if (densityChanged) {
+            detachDock()
+            dockView = null
+            syncWindowVisibility()
         } else {
-            windowManager.updateViewLayout(currentView, params)
+            applyLayout()
         }
+
+        FeatureHooks.notifyConfigurationChanged(features, this, newConfig)
     }
-
-    private fun createDockView(): DockView {
-        val view = DockView(this)
-        view.onGestureEvent = { event -> handleGesture(event) }
-        return view
-    }
-
-    override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
-
-    override fun onInterrupt() = Unit
 
     override fun onUnbind(intent: Intent?): Boolean {
-        removeDock()
+        cleanupService()
         return super.onUnbind(intent)
     }
 
     override fun onDestroy() {
-        removeDock()
+        cleanupService()
         super.onDestroy()
     }
 
+    override fun setVisibilityReason(reason: VisibilityReason, active: Boolean) {
+        if (!initialized) return
+        val changed = if (active) {
+            visibilityReasons.add(reason)
+        } else {
+            visibilityReasons.remove(reason)
+        }
+        if (changed) syncWindowVisibility()
+    }
+
+    override fun schedule(tag: String, delayMs: Long, task: Runnable) {
+        scheduled.remove(tag)?.let { handler.removeCallbacks(it) }
+        val runnable = Runnable {
+            scheduled.remove(tag)
+            try {
+                task.run()
+            } catch (throwable: Throwable) {
+                LocalLog.error(tag, "schedule", throwable)
+            }
+        }
+        scheduled[tag] = runnable
+        handler.postDelayed(runnable, delayMs.coerceAtLeast(0L))
+    }
+
+    override fun cancelScheduled(tag: String) {
+        scheduled.remove(tag)?.let { handler.removeCallbacks(it) }
+    }
+
+    override fun cancelAllScheduled() {
+        for (runnable in scheduled.values) handler.removeCallbacks(runnable)
+        scheduled.clear()
+    }
+
+    override fun showToast(messageRes: Int, vararg args: Any) {
+        Toast.makeText(this, getString(messageRes, *args), Toast.LENGTH_SHORT).show()
+    }
+
+    override fun dispatchAction(action: ActionId): Boolean {
+        if (action == ActionId.NOTHING) return true
+        if (FeatureHooks.executeAction(features, this, action)) return true
+
+        val globalAction = when (action) {
+            ActionId.BACK -> GLOBAL_ACTION_BACK
+            ActionId.HOME -> GLOBAL_ACTION_HOME
+            ActionId.RECENTS -> GLOBAL_ACTION_RECENTS
+            else -> null
+        }
+        if (globalAction == null) {
+            showToast(R.string.action_rejected, getString(action.labelRes))
+            return false
+        }
+
+        val performed = try {
+            performGlobalAction(globalAction)
+        } catch (throwable: Throwable) {
+            LocalLog.error("service", "performGlobalAction", throwable)
+            false
+        }
+        if (!performed) {
+            showToast(R.string.action_rejected, getString(action.labelRes))
+        }
+        return performed
+    }
+
+    private fun onSettingsUpdated(newSettings: DockSettings) {
+        if (!initialized) {
+            settings = newSettings
+            return
+        }
+        val oldMargin = metrics.marginDp
+        val oldWindow = windowSizePx
+        settings = newSettings
+
+        FeatureHooks.notifyAppearanceSettings(features, settings)
+        FeatureHooks.notifySettingsChanged(features, this, settings)
+
+        metrics = FeatureHooks.metrics(features, settings)
+        val newWindow = windowPx(metrics)
+        if (newWindow != oldWindow) {
+            val centerX = pos.x + oldWindow / 2
+            val centerY = pos.y + oldWindow / 2
+            windowSizePx = newWindow
+            pos = DockPosition.clamp(
+                Pos(centerX - newWindow / 2, centerY - newWindow / 2),
+                displayW,
+                displayH,
+                newWindow,
+                newWindow,
+                insets,
+            )
+        }
+
+        val marginChanged = metrics.marginDp != oldMargin
+        if (marginChanged) {
+            val wasAttached = windowAdded
+            detachDock()
+            dockView = null
+            if (wasAttached) syncWindowVisibility() else applyLayout()
+        } else {
+            applyLayout()
+            dockView?.updatePresentation(FeatureHooks.renderer(this, features, settings))
+        }
+    }
+
     private fun handleGesture(event: GestureEvent) {
+        if (FeatureHooks.dispatchGesture(features, this, event)) return
         when (event) {
-            GestureEvent.Back -> performAction(GLOBAL_ACTION_BACK, R.string.action_back)
-            GestureEvent.Home -> performAction(GLOBAL_ACTION_HOME, R.string.action_home)
-            GestureEvent.Recents -> performAction(GLOBAL_ACTION_RECENTS, R.string.action_recents)
+            GestureEvent.Back -> dispatchAction(ActionId.BACK)
+            GestureEvent.Home -> dispatchAction(ActionId.HOME)
+            GestureEvent.Recents -> dispatchAction(ActionId.RECENTS)
             GestureEvent.HoldStarted, GestureEvent.DragEnd -> Unit
             GestureEvent.DragStart -> {
                 dragStartPos = pos
@@ -150,30 +340,176 @@ class DockService : AccessibilityService() {
                     windowSizePx,
                     insets,
                 )
-                val params = layoutParams ?: return
-                val view = dockView ?: return
-                params.x = pos.x
-                params.y = pos.y
-                windowManager.updateViewLayout(view, params)
+                applyLayout()
             }
         }
     }
 
-    private fun performAction(action: Int, actionNameRes: Int) {
-        if (!performGlobalAction(action)) {
-            Toast.makeText(
-                this,
-                getString(R.string.action_rejected, getString(actionNameRes)),
-                Toast.LENGTH_SHORT,
-            ).show()
+    private fun applyScreenPolicyReasons() {
+        val active = ScreenVisibilityPolicy.reasons(screenOn, keyguardLocked, alwaysOnDisplay)
+        var changed = false
+        for (reason in SCREEN_REASONS) {
+            val next = reason in active
+            val previous = if (next) visibilityReasons.add(reason) else visibilityReasons.remove(reason)
+            if (next != previous) changed = true
+        }
+        if (changed) syncWindowVisibility()
+    }
+
+    private fun syncWindowVisibility(forceNotify: Boolean = false) {
+        if (!initialized) return
+        val state = VisibilityArbiter.state(visibilityReasons)
+        val reasonsSnapshot = visibilityReasons.toSet()
+
+        if (state == VisibilityState.HIDDEN) {
+            detachDock()
+        } else {
+            attachDock()
+        }
+
+        if (forceNotify || state != lastVisibilityState || reasonsSnapshot != lastReasons) {
+            lastVisibilityState = state
+            lastReasons = reasonsSnapshot
+            FeatureHooks.notifyVisibilityChanged(features, this, state, reasonsSnapshot)
         }
     }
 
+    private fun attachDock() {
+        if (windowAdded || !initialized) return
+        val params = layoutParams ?: buildLayoutParams()
+        params.x = pos.x
+        params.y = pos.y
+        params.width = windowSizePx
+        params.height = windowSizePx
+
+        val view = dockView ?: createDockView().also { dockView = it }
+        try {
+            windowManager.addView(view, params)
+            windowAdded = true
+        } catch (throwable: Throwable) {
+            LocalLog.error("service", "addView", throwable)
+            windowAdded = false
+        }
+    }
+
+    private fun detachDock() {
+        val view = dockView ?: return
+        view.cancelGesture()
+        if (!windowAdded) return
+        view.clearTouchableRegion()
+        try {
+            windowManager.removeView(view)
+        } catch (throwable: Throwable) {
+            LocalLog.error("service", "removeView", throwable)
+        } finally {
+            windowAdded = false
+        }
+    }
+
+    private fun applyLayout() {
+        val params = layoutParams ?: return
+        params.width = windowSizePx
+        params.height = windowSizePx
+        params.x = pos.x
+        params.y = pos.y
+        val view = dockView
+        if (windowAdded && view != null) {
+            try {
+                windowManager.updateViewLayout(view, params)
+            } catch (throwable: Throwable) {
+                LocalLog.error("service", "updateViewLayout", throwable)
+            }
+        }
+    }
+
+    private fun createDockView(): DockView {
+        val view = DockView(
+            context = this,
+            applyTouchableRegion = true,
+            shadowMarginDp = metrics.marginDp,
+        )
+        view.onGestureEvent = { event -> handleGesture(event) }
+        view.updatePresentation(FeatureHooks.renderer(this, features, settings))
+        return view
+    }
+
+    private fun buildLayoutParams(): WindowManager.LayoutParams {
+        val params = WindowManager.LayoutParams(
+            windowSizePx,
+            windowSizePx,
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            PixelFormat.TRANSLUCENT,
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            layoutInDisplayCutoutMode =
+                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            fitInsetsTypes = 0
+            x = pos.x
+            y = pos.y
+        }
+        layoutParams = params
+        return params
+    }
+
+    private fun registerScreenReceiver() {
+        if (receiverRegistered) return
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_USER_PRESENT)
+        }
+        try {
+            registerReceiver(screenReceiver, filter, Context.RECEIVER_EXPORTED)
+            receiverRegistered = true
+        } catch (throwable: Throwable) {
+            LocalLog.error("service", "registerReceiver", throwable)
+        }
+    }
+
+    private fun unregisterScreenReceiver() {
+        if (!receiverRegistered) return
+        try {
+            unregisterReceiver(screenReceiver)
+        } catch (throwable: Throwable) {
+            LocalLog.error("service", "unregisterReceiver", throwable)
+        } finally {
+            receiverRegistered = false
+        }
+    }
+
+    private fun readKeyguardLocked(): Boolean = runCatching {
+        getSystemService(KeyguardManager::class.java)?.isKeyguardLocked ?: false
+    }.getOrDefault(false)
+
+    private fun cleanupService() {
+        if (!initialized) return
+        FeatureHooks.notifyServiceDestroyed(features, this)
+        settingsScope?.cancel()
+        settingsScope = null
+        cancelAllScheduled()
+        unregisterScreenReceiver()
+        detachDock()
+        dockView = null
+        layoutParams = null
+        visibilityReasons.clear()
+        lastVisibilityState = null
+        lastReasons = emptySet()
+        windowAdded = false
+        initialized = false
+    }
+
+    private fun windowPx(metrics: DockMetrics): Int {
+        return (metrics.windowDp * density).roundToInt().coerceAtLeast(1)
+    }
+
     private fun updateMetrics() {
-        val metrics = windowManager.currentWindowMetrics
-        displayW = metrics.bounds.width()
-        displayH = metrics.bounds.height()
-        val rawInsets = metrics.windowInsets.getInsetsIgnoringVisibility(
+        val currentMetrics = windowManager.currentWindowMetrics
+        displayW = currentMetrics.bounds.width()
+        displayH = currentMetrics.bounds.height()
+        val rawInsets = currentMetrics.windowInsets.getInsetsIgnoringVisibility(
             WindowInsets.Type.systemBars() or
                 WindowInsets.Type.displayCutout() or
                 WindowInsets.Type.mandatorySystemGestures(),
@@ -181,19 +517,11 @@ class DockService : AccessibilityService() {
         insets = Insets4(rawInsets.left, rawInsets.top, rawInsets.right, rawInsets.bottom)
     }
 
-    private fun removeDock() {
-        val view = dockView ?: return
-        dockView = null
-        runCatching {
-            if (::windowManager.isInitialized) {
-                windowManager.removeView(view)
-            }
-        }
-    }
-
-    private fun dpToPx(dp: Float, density: Float): Int = (dp * density).roundToInt()
-
     private companion object {
-        const val TOTAL_SIZE_DP = 68f
+        val SCREEN_REASONS = listOf(
+            VisibilityReason.SCREEN_OFF,
+            VisibilityReason.KEYGUARD_LOCKED,
+            VisibilityReason.ALWAYS_ON_DISPLAY,
+        )
     }
 }

@@ -1,0 +1,82 @@
+package ua.corvus.dock.settings
+
+import ua.corvus.dock.actions.ActionId
+import ua.corvus.dock.actions.ActionRegistry
+import ua.corvus.dock.gesture.DefaultGestureActions
+import ua.corvus.dock.gesture.GestureId
+
+object SettingsCodec {
+    fun decode(raw: Map<String, Any?>): DockSettings {
+        val defaults = DockSettings()
+
+        val rawDiameter = (raw[SettingsKeys.APPEARANCE_DIAMETER_DP] as? Number)?.toFloat()
+        val diameterDp = rawDiameter
+            ?.takeIf { it.isFinite() && it > 0f }
+            ?: defaults.appearance.diameterDp
+
+        val skinId = SkinId.fromId(raw[SettingsKeys.APPEARANCE_SKIN_ID] as? String)?.id
+            ?: defaults.appearance.skinId
+
+        val portrait = decodeAnchor(
+            raw,
+            SettingsKeys.POSITION_PORTRAIT_EDGE,
+            SettingsKeys.POSITION_PORTRAIT_FRACTION,
+            defaults.position.portrait,
+        )
+        val landscape = decodeAnchor(
+            raw,
+            SettingsKeys.POSITION_LANDSCAPE_EDGE,
+            SettingsKeys.POSITION_LANDSCAPE_FRACTION,
+            defaults.position.landscape,
+        )
+
+        val actions = LinkedHashMap<GestureId, ActionId>()
+        for (gesture in GestureId.entries) {
+            val rawAction = raw[SettingsKeys.gesture(gesture)] as? String
+            val action = when {
+                rawAction == null -> DefaultGestureActions.actionFor(gesture)
+                else -> ActionRegistry.byId(rawAction) ?: DefaultGestureActions.actionFor(gesture)
+            }
+            actions[gesture] = action
+        }
+
+        val version = (raw[SettingsKeys.SCHEMA_VERSION] as? Number)?.toInt()
+            ?.takeIf { it >= 0 }
+            ?: SettingsSchema.CURRENT_VERSION
+
+        return DockSettings(
+            appearance = AppearanceSettings(diameterDp = diameterDp, skinId = skinId),
+            position = PositionSettings(portrait = portrait, landscape = landscape),
+            actions = actions,
+            schemaVersion = version,
+        )
+    }
+
+    fun encode(settings: DockSettings): Map<String, Any?> {
+        val result = LinkedHashMap<String, Any?>()
+        result[SettingsKeys.SCHEMA_VERSION] = SettingsSchema.CURRENT_VERSION
+        result[SettingsKeys.APPEARANCE_DIAMETER_DP] = settings.appearance.diameterDp
+        result[SettingsKeys.APPEARANCE_SKIN_ID] = settings.appearance.skinId
+        result[SettingsKeys.POSITION_PORTRAIT_EDGE] = settings.position.portrait.edge.id
+        result[SettingsKeys.POSITION_PORTRAIT_FRACTION] = settings.position.portrait.fraction
+        result[SettingsKeys.POSITION_LANDSCAPE_EDGE] = settings.position.landscape.edge.id
+        result[SettingsKeys.POSITION_LANDSCAPE_FRACTION] = settings.position.landscape.fraction
+        for ((gesture, action) in settings.actions) {
+            result[SettingsKeys.gesture(gesture)] = action.id
+        }
+        return result
+    }
+
+    private fun decodeAnchor(
+        raw: Map<String, Any?>,
+        edgeKey: String,
+        fractionKey: String,
+        default: DockAnchor,
+    ): DockAnchor {
+        val edge = DockEdge.fromId(raw[edgeKey] as? String) ?: default.edge
+        val fraction = (raw[fractionKey] as? Number)?.toFloat()
+            ?.takeIf { it.isFinite() && it in 0f..1f }
+            ?: default.fraction
+        return DockAnchor(edge = edge, fraction = fraction)
+    }
+}

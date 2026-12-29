@@ -1,6 +1,7 @@
 package ua.corvus.dock.overlay
 
 import android.animation.Animator
+import android.annotation.SuppressLint
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.content.Context
@@ -14,7 +15,6 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Region
 import android.graphics.Shader
-import android.util.AttributeSet
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
@@ -26,19 +26,28 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import ua.corvus.dock.R
+import ua.corvus.dock.core.DockMetrics
+import ua.corvus.dock.core.DockRenderState
+import ua.corvus.dock.core.DockRenderer
+import ua.corvus.dock.core.LocalLog
 import ua.corvus.dock.gesture.GestureClassifier
 import ua.corvus.dock.gesture.GestureEvent
 
-class DockView @JvmOverloads constructor(
+@SuppressLint("ViewConstructor")
+class DockView(
     context: Context,
-    attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0,
-) : View(context, attrs, defStyleAttr) {
+    val applyTouchableRegion: Boolean,
+    shadowMarginDp: Float = DockMetrics.DEFAULT_MARGIN_DP,
+) : View(context) {
 
     var onGestureEvent: ((GestureEvent) -> Unit)? = null
 
+    private var renderer: DockRenderer? = null
+    private var isDragging = false
+    private val renderState = DockRenderState()
+
     private val classifier = GestureClassifier(ViewConfiguration.get(context).scaledTouchSlop.toFloat())
-    private val shadowMarginPx = SHADOW_MARGIN_DP * resources.displayMetrics.density
+    private val shadowMarginPx = shadowMarginDp * resources.displayMetrics.density
     private var activePointerId = INVALID_POINTER_ID
 
     private var centerX = 0f
@@ -177,10 +186,54 @@ class DockView @JvmOverloads constructor(
             centerX + highlightRadius,
             centerY + highlightRadius,
         )
+
+        notifyRendererSize()
+    }
+
+    fun updatePresentation(renderer: DockRenderer?) {
+        this.renderer = renderer
+        notifyRendererSize()
+        invalidate()
+    }
+
+    private fun notifyRendererSize() {
+        if (width <= 0 || height <= 0 || circleRadius <= 0f) return
+        val active = renderer ?: return
+        try {
+            active.onSizeChanged(
+                width = width,
+                height = height,
+                density = resources.displayMetrics.density,
+                radius = circleRadius,
+            )
+        } catch (throwable: Throwable) {
+            LocalLog.error(active.ownerId, "renderer.onSizeChanged", throwable)
+        }
     }
 
     override fun onDraw(canvas: Canvas) {
         if (circleRadius <= 0f) return
+
+        val state = renderState
+        state.centerX = centerX
+        state.centerY = centerY
+        state.radius = circleRadius
+        state.unitScale = unitScale
+        state.alpha = alphaValue
+        state.scale = scaleValue
+        state.crescentRotation = crescentRotation
+        state.pressed = isPressed
+        state.dragging = isDragging
+        val activeRenderer = renderer
+        if (activeRenderer != null) {
+            val handled = try {
+                activeRenderer.draw(canvas, state)
+            } catch (throwable: Throwable) {
+                LocalLog.error(activeRenderer.ownerId, "renderer.draw", throwable)
+                false
+            }
+            if (handled) return
+        }
 
         shadowPaint.alpha = (255f * alphaValue).roundToInt()
         bodyPaint.alpha = (255f * alphaValue).roundToInt()
@@ -212,6 +265,13 @@ class DockView @JvmOverloads constructor(
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (
+            !applyTouchableRegion &&
+            event.actionMasked == MotionEvent.ACTION_DOWN &&
+            !isInsideCircle(event.x, event.y)
+        ) {
+            return false
+        }
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 cancelIdleAnimations()
@@ -224,6 +284,7 @@ class DockView @JvmOverloads constructor(
                     hapticOnHold = true,
                 )
                 isPressed = true
+                isDragging = false
                 alphaValue = 1f
                 scaleValue = 0.92f
                 invalidate()
@@ -298,6 +359,7 @@ class DockView @JvmOverloads constructor(
     }
 
     private fun updateTouchableRegion() {
+        if (!applyTouchableRegion) return
         if (width <= 0 || height <= 0) return
         val radius = min(width.toFloat(), height.toFloat()) / 2f - shadowMarginPx
         val region = Region()
@@ -305,6 +367,18 @@ class DockView @JvmOverloads constructor(
             region.union(Rect(band.left, band.top, band.right, band.bottom))
         }
         rootSurfaceControl?.setTouchableRegion(region)
+    }
+
+    fun clearTouchableRegion() {
+        if (!applyTouchableRegion) return
+        rootSurfaceControl?.setTouchableRegion(Region())
+    }
+
+    private fun isInsideCircle(x: Float, y: Float): Boolean {
+        if (circleRadius <= 0f) return false
+        val dx = x - centerX
+        val dy = y - centerY
+        return dx * dx + dy * dy <= circleRadius * circleRadius
     }
 
     override fun onWindowVisibilityChanged(visibility: Int) {
@@ -330,12 +404,18 @@ class DockView @JvmOverloads constructor(
 
                 GestureEvent.DragStart -> {
                     removeCallbacks(holdRunnable)
+                    isDragging = true
                     scaleValue = 1.06f
                     alphaValue = 1f
                     invalidate()
                 }
 
-                GestureEvent.Back, GestureEvent.Home, GestureEvent.Recents, GestureEvent.DragEnd, is GestureEvent.DragBy -> Unit
+                GestureEvent.DragEnd -> {
+                    isDragging = false
+                    invalidate()
+                }
+
+                GestureEvent.Back, GestureEvent.Home, GestureEvent.Recents, is GestureEvent.DragBy -> Unit
             }
             onGestureEvent?.invoke(event)
         }
@@ -354,6 +434,7 @@ class DockView @JvmOverloads constructor(
     private fun finishTouch() {
         activePointerId = INVALID_POINTER_ID
         isPressed = false
+        isDragging = false
         startScaleReturn()
         scheduleFade()
     }
@@ -432,6 +513,7 @@ class DockView @JvmOverloads constructor(
         classifier.reset()
         activePointerId = INVALID_POINTER_ID
         isPressed = false
+        isDragging = false
         alphaValue = IDLE_ALPHA
         scaleValue = 1f
         invalidate()
@@ -439,7 +521,6 @@ class DockView @JvmOverloads constructor(
 
     private companion object {
         const val INVALID_POINTER_ID = -1
-        const val SHADOW_MARGIN_DP = 6f
         const val IDLE_ALPHA = 0.55f
         const val FADE_DELAY_MS = 2000L
         const val FADE_MS = 420L
