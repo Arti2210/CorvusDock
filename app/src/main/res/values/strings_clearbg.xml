@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clearbg_section_title">Очистити фон</string>
+    <string name="clearbg_calibration_status">Калібрування «×»: портрет — %1$s, ландшафт — %2$s</string>
+    <string name="clearbg_calibration_set">задано</string>
+    <string name="clearbg_calibration_unset">не задано</string>
+    <string name="clearbg_calibration_hint">Натисніть кнопку, потім торкніться місця кнопки «×» у «Недавніх».</string>
+    <string name="clearbg_calibrate_portrait">Калібрувати портрет</string>
+    <string name="clearbg_calibrate_landscape">Калібрувати ландшафт</string>
+    <string name="clearbg_reset_calibration">Скинути калібрування</string>
+    <string name="clearbg_calibration_reset">Калібрування скинуто</string>
+    <string name="clearbg_calibration_saved">Калібрування збережено</string>
+    <string name="clearbg_calibration_cancelled">Калібрування скасовано</string>
+    <string name="clearbg_calibration_failed">Не вдалося зберегти калібрування</string>
+    <string name="clearbg_calibration_overlay_hint">Торкніться місця кнопки «×» у «Недавніх»</string>
+    <string name="clearbg_cancel">Скасувати</string>
+    <string name="clearbg_wrong_orientation">Поверніть екран у потрібну орієнтацію і натисніть ще раз</string>
+    <string name="clearbg_service_not_running">Служба доступності не запущена</string>
+    <string name="clearbg_no_launcher">Не знайдено лаунчера</string>
+    <string name="clearbg_button_not_found">Кнопку «×» не знайдено. Відкалібруйте її в налаштуваннях</string>
+    <string name="clearbg_dispatch_failed">Не вдалося натиснути «×»</string>
+</resources>
