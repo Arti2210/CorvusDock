@@ -76,7 +76,7 @@ object M08Controller {
                 when (intent?.action) {
                     ACTION_SET_ENABLED -> {
                         val enabled = intent.getBooleanExtra(EXTRA_ENABLED, true)
-                        host.setVisibilityReason(VisibilityReason.USER_DISABLED, !enabled)
+                        host.setVisibilityReason(VisibilityReason.M08_DISABLED, !enabled)
                     }
 
                     ACTION_FULL_DISABLE -> {
@@ -101,7 +101,7 @@ object M08Controller {
         } catch (throwable: Throwable) {
             LocalLog.error(TAG, "registerReceiver", throwable)
         }
-        host.setVisibilityReason(VisibilityReason.USER_DISABLED, !isEnabled(context))
+        host.setVisibilityReason(VisibilityReason.M08_DISABLED, !isEnabled(context))
         requestTileUpdate(context)
     }
 

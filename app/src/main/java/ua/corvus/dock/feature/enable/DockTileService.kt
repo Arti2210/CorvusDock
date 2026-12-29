@@ -9,6 +9,7 @@ import android.service.quicksettings.TileService
 import ua.corvus.dock.R
 import ua.corvus.dock.core.LocalLog
 import ua.corvus.dock.onboarding.MainActivity
+import ua.corvus.dock.settings.SettingsNavigation
 
 class DockTileService : TileService() {
     override fun onStartListening() {
@@ -46,6 +47,7 @@ class DockTileService : TileService() {
     private fun openWizard() {
         val intent = Intent(this, MainActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            putExtra(SettingsNavigation.EXTRA_INITIAL_SECTION, "permissions_wizard")
         }
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {

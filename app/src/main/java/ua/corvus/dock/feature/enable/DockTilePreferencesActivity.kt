@@ -5,6 +5,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,11 +24,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import ua.corvus.dock.Features
 import ua.corvus.dock.R
+import ua.corvus.dock.core.FeatureHooks
 import ua.corvus.dock.settings.CorvusDockTheme
+import ua.corvus.dock.settings.DockSettings
+import ua.corvus.dock.settings.DockSettingsRepository
 import ua.corvus.dock.settings.SettingsNavigation
 
 class DockTilePreferencesActivity : ComponentActivity() {
@@ -39,7 +46,27 @@ class DockTilePreferencesActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
         )
         setContent {
-            CorvusDockTheme {
+            val settings by DockSettingsRepository
+                .get(applicationContext)
+                .settings
+                .collectAsState(initial = DockSettings())
+            val context = LocalContext.current
+            val palette = FeatureHooks.uiPalette(context, Features.all, settings)
+            LaunchedEffect(palette.dark) {
+                val barStyle = if (palette.dark) {
+                    SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+                } else {
+                    SystemBarStyle.light(
+                        android.graphics.Color.TRANSPARENT,
+                        android.graphics.Color.TRANSPARENT,
+                    )
+                }
+                enableEdgeToEdge(
+                    statusBarStyle = barStyle,
+                    navigationBarStyle = barStyle,
+                )
+            }
+            CorvusDockTheme(palette) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background,
