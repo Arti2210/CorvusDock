@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="n02_group_overview">Огляд</string>
+    <string name="n02_group_appearance">Вигляд</string>
+    <string name="n02_group_controls">Керування</string>
+    <string name="n02_group_system">Система</string>
+    <string name="n02_group_extra">Інші</string>
+
+    <string name="n02_home_title">Головна</string>
+    <string name="n02_home_keywords">стан служби увімкнення головна</string>
+    <string name="n02_menu_open">Відкрити меню налаштувань</string>
+    <string name="n02_back">Назад</string>
+    <string name="n02_drawer_search_hint">Пошук розділів</string>
+    <string name="n02_search_results">Результати пошуку</string>
+
+    <string name="n02_status_service_on">Служба: увімкнена</string>
+    <string name="n02_status_service_off">Служба: вимкнена</string>
+    <string name="n02_status_size">%1$d dp</string>
+    <string name="n02_status_skin">Скін: %1$s</string>
+    <string name="n02_status_theme">Тема: %1$s</string>
+    <string name="n02_status_tap">Тап: %1$s</string>
+    <string name="n02_status_gesture_mode">Режим: %1$s</string>
+    <string name="n02_status_snap">Прилипання: %1$s</string>
+    <string name="n02_status_autohide_profiles">Профілів: %1$d</string>
+    <string name="n02_status_fullscreen">Повноекрання: %1$s</string>
+    <string name="n02_status_menu_slots">Слотів: %1$d</string>
+    <string name="n02_status_calibration_none">Калібрування не задано</string>
+    <string name="n02_status_calibration_partial">Калібровано частково</string>
+    <string name="n02_status_calibration_full">Калібровано: портрет і ландшафт</string>
+    <string name="n02_status_dock_on">Кружечок увімкнено</string>
+    <string name="n02_status_dock_off">Кружечок вимкнено</string>
+    <string name="n02_status_permissions_done">Основні кроки виконано</string>
+    <string name="n02_status_permissions_todo">Потрібно налаштування</string>
+    <string name="n02_status_feedback">Хаптика: %1$s · Звук: %2$s</string>
+    <string name="n02_status_enabled">увімкнено</string>
+    <string name="n02_status_disabled">вимкнено</string>
+    <string name="n02_status_system">Експорт, лог, версія</string>
+    <string name="n02_status_open">Відкрити розділ</string>
+</resources>
