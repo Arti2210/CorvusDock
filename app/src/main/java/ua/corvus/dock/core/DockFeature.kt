@@ -4,6 +4,7 @@ import android.accessibilityservice.AccessibilityService
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Canvas
+import android.graphics.Region
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import ua.corvus.dock.actions.ActionId
@@ -73,10 +74,16 @@ interface DockRenderer {
     fun onSizeChanged(width: Int, height: Int, density: Float, radius: Float) = Unit
 
     fun draw(canvas: Canvas, state: DockRenderState): Boolean
+
+    fun touchableRegion(width: Int, height: Int, radius: Float): Region? = null
+
+    fun hitTest(x: Float, y: Float, centerX: Float, centerY: Float, radius: Float): Boolean? = null
 }
 
 interface AppearanceHook {
     fun renderer(settings: DockSettings): DockRenderer? = null
+
+    fun renderer(context: Context, settings: DockSettings): DockRenderer? = renderer(settings)
 
     fun onSettingsChanged(settings: DockSettings) = Unit
 }
