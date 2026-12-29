@@ -15,15 +15,15 @@ class DockPositionTest {
         val inside = Pos(500, 1200)
         assertEquals(
             inside,
-            clamp(inside, portraitDisplayW, portraitDisplayH, windowW, windowH, portraitInsets),
+            DockPosition.clamp(inside, portraitDisplayW, portraitDisplayH, windowW, windowH, portraitInsets),
         )
         assertEquals(
             Pos(40, 100),
-            clamp(Pos(-100, -100), portraitDisplayW, portraitDisplayH, windowW, windowH, portraitInsets),
+            DockPosition.clamp(Pos(-100, -100), portraitDisplayW, portraitDisplayH, windowW, windowH, portraitInsets),
         )
         assertEquals(
             Pos(850, 2120),
-            clamp(Pos(5000, 5000), portraitDisplayW, portraitDisplayH, windowW, windowH, portraitInsets),
+            DockPosition.clamp(Pos(5000, 5000), portraitDisplayW, portraitDisplayH, windowW, windowH, portraitInsets),
         )
     }
 
@@ -33,11 +33,11 @@ class DockPositionTest {
 
         assertEquals(
             Pos(10, 15),
-            clamp(Pos(500, 500), 100, 100, 200, 200, insets),
+            DockPosition.clamp(Pos(500, 500), 100, 100, 200, 200, insets),
         )
         assertEquals(
             Pos(10, 15),
-            clamp(Pos(-500, -500), 100, 100, 200, 200, insets),
+            DockPosition.clamp(Pos(-500, -500), 100, 100, 200, 200, insets),
         )
     }
 
@@ -47,7 +47,7 @@ class DockPositionTest {
 
         assertEquals(
             Pos(40, 50),
-            clamp(Pos(100, 100), 250, 270, 200, 200, insets),
+            DockPosition.clamp(Pos(100, 100), 250, 270, 200, 200, insets),
         )
     }
 
@@ -55,7 +55,7 @@ class DockPositionTest {
     fun initial_placesAtRightEdgeAndSixtyPercentHeight() {
         assertEquals(
             Pos(850, 1312),
-            initial(portraitDisplayW, portraitDisplayH, windowW, windowH, portraitInsets),
+            DockPosition.initial(portraitDisplayW, portraitDisplayH, windowW, windowH, portraitInsets),
         )
     }
 
@@ -65,7 +65,7 @@ class DockPositionTest {
 
         assertEquals(
             Pos(10, 15),
-            initial(100, 100, 200, 200, insets),
+            DockPosition.initial(100, 100, 200, 200, insets),
         )
     }
 
@@ -76,7 +76,7 @@ class DockPositionTest {
         val landscapeInsets = Insets4(left = 80, top = 40, right = 100, bottom = 30)
         val oldPos = Pos(445, 1312)
 
-        val remapped = remap(
+        val remapped = DockPosition.remap(
             oldPos,
             portraitDisplayW, portraitDisplayH, windowW, windowH, portraitInsets,
             landscapeDisplayW, landscapeDisplayH, windowW, windowH, landscapeInsets,
@@ -92,7 +92,7 @@ class DockPositionTest {
         val landscapeInsets = Insets4(left = 80, top = 40, right = 100, bottom = 30)
         val oldPos = Pos(1090, 526)
 
-        val remapped = remap(
+        val remapped = DockPosition.remap(
             oldPos,
             landscapeDisplayW, landscapeDisplayH, windowW, windowH, landscapeInsets,
             portraitDisplayW, portraitDisplayH, windowW, windowH, portraitInsets,
@@ -106,25 +106,12 @@ class DockPositionTest {
         val oldInsets = Insets4(left = 40, top = 50, right = 10, bottom = 20)
         val newInsets = Insets4(left = 10, top = 20, right = 30, bottom = 40)
 
-        val remapped = remap(
+        val remapped = DockPosition.remap(
             Pos(999, 999),
             250, 270, 200, 200, oldInsets,
             1080, 2400, 200, 200, newInsets,
         )
 
         assertEquals(Pos(10, 20), remapped)
-    }
-
-    @Test
-    fun dockPositionObjectApiMatchesTopLevelFunctions() {
-        val pos = Pos(500, 1200)
-        assertEquals(
-            clamp(pos, portraitDisplayW, portraitDisplayH, windowW, windowH, portraitInsets),
-            DockPosition.clamp(pos, portraitDisplayW, portraitDisplayH, windowW, windowH, portraitInsets),
-        )
-        assertEquals(
-            initial(portraitDisplayW, portraitDisplayH, windowW, windowH, portraitInsets),
-            DockPosition.initial(portraitDisplayW, portraitDisplayH, windowW, windowH, portraitInsets),
-        )
     }
 }
