@@ -1,4 +1,4 @@
-package ua.corvus.dock.feature.extras
+package ua.corvus.dock.feature.advanced
 
 import android.content.Context
 import android.content.Intent
@@ -36,8 +36,8 @@ import ua.corvus.dock.settings.DockEdge
 
 @Composable
 internal fun SmartPositionSettingsSection(
-    settings: ExtrasSettings,
-    onUpdate: ExtrasUpdate,
+    settings: AdvancedSettings,
+    onUpdate: AdvancedUpdate,
 ) {
     val context = LocalContext.current
     var showPicker by remember { mutableStateOf(false) }
@@ -49,7 +49,7 @@ internal fun SmartPositionSettingsSection(
     ) {
         if (selected.isEmpty()) {
             Text(
-                text = stringResource(R.string.extras_smart_empty),
+                text = stringResource(R.string.advanced_smart_empty),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -98,11 +98,11 @@ internal fun SmartPositionSettingsSection(
                             },
                             modifier = Modifier.heightIn(min = 48.dp),
                         ) {
-                            Text(stringResource(R.string.extras_smart_remove_app))
+                            Text(stringResource(R.string.advanced_smart_remove_app))
                         }
                     }
                     AnchorEditor(
-                        title = stringResource(R.string.extras_smart_portrait),
+                        title = stringResource(R.string.advanced_smart_portrait),
                         anchor = appPosition.portrait,
                         onAnchorChange = { anchor ->
                             onUpdate { current ->
@@ -118,7 +118,7 @@ internal fun SmartPositionSettingsSection(
                         },
                     )
                     AnchorEditor(
-                        title = stringResource(R.string.extras_smart_landscape),
+                        title = stringResource(R.string.advanced_smart_landscape),
                         anchor = appPosition.landscape,
                         onAnchorChange = { anchor ->
                             onUpdate { current ->
@@ -142,7 +142,7 @@ internal fun SmartPositionSettingsSection(
                 .fillMaxWidth()
                 .heightIn(min = 48.dp),
         ) {
-            Text(stringResource(R.string.extras_smart_add_app))
+            Text(stringResource(R.string.advanced_smart_add_app))
         }
     }
 
@@ -187,11 +187,11 @@ private fun AnchorEditor(
             },
             modifier = Modifier.heightIn(min = 48.dp),
         ) {
-            Text(stringResource(R.string.extras_smart_edge, edgeLabel))
+            Text(stringResource(R.string.advanced_smart_edge, edgeLabel))
         }
         Text(
             text = stringResource(
-                R.string.extras_smart_fraction,
+                R.string.advanced_smart_fraction,
                 (anchor.fraction.coerceIn(0f, 1f) * 100f).roundToInt(),
             ),
             style = MaterialTheme.typography.bodySmall,
@@ -227,19 +227,19 @@ private fun AppPickerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.extras_smart_add_app)) },
+        title = { Text(stringResource(R.string.advanced_smart_add_app)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
-                    label = { Text(stringResource(R.string.extras_smart_search)) },
+                    label = { Text(stringResource(R.string.advanced_smart_search)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (filtered.isEmpty()) {
                     Text(
-                        text = stringResource(R.string.extras_smart_no_apps),
+                        text = stringResource(R.string.advanced_smart_no_apps),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -273,7 +273,7 @@ private fun AppPickerDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.extras_dialog_close))
+                Text(stringResource(R.string.advanced_dialog_close))
             }
         },
     )
@@ -312,9 +312,9 @@ private fun resolveAppLabel(context: Context, packageName: String): String {
 }
 
 internal fun edgeLabelRes(edge: DockEdge): Int = when (edge) {
-    DockEdge.LEFT -> R.string.extras_edge_left
-    DockEdge.RIGHT -> R.string.extras_edge_right
-    DockEdge.TOP -> R.string.extras_edge_top
-    DockEdge.BOTTOM -> R.string.extras_edge_bottom
-    DockEdge.FREE -> R.string.extras_edge_free
+    DockEdge.LEFT -> R.string.advanced_edge_left
+    DockEdge.RIGHT -> R.string.advanced_edge_right
+    DockEdge.TOP -> R.string.advanced_edge_top
+    DockEdge.BOTTOM -> R.string.advanced_edge_bottom
+    DockEdge.FREE -> R.string.advanced_edge_free
 }

@@ -1,4 +1,4 @@
-package ua.corvus.dock.feature.extras
+package ua.corvus.dock.feature.advanced
 
 import android.graphics.Path
 import kotlin.math.abs
@@ -12,7 +12,7 @@ import kotlin.math.sqrt
 import ua.corvus.dock.overlay.TouchBand
 import ua.corvus.dock.settings.DockShape
 
-object ExtrasShapeGeometry {
+object AdvancedShapeGeometry {
     private const val SQUIRCLE_EXPONENT = 4f
     private const val CAPSULE_RADIUS_FACTOR = 0.72f
     private const val HEX_HALF_HEIGHT = 0.8660254f

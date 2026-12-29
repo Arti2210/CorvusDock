@@ -1,4 +1,4 @@
-package ua.corvus.dock.feature.extras
+package ua.corvus.dock.feature.advanced
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -29,8 +29,8 @@ import ua.corvus.dock.gesture.GestureId
 
 @Composable
 internal fun MacroSettingsSection(
-    settings: ExtrasSettings,
-    onUpdate: ExtrasUpdate,
+    settings: AdvancedSettings,
+    onUpdate: AdvancedUpdate,
 ) {
     var editingGesture by remember { mutableStateOf<GestureId?>(null) }
 
@@ -59,9 +59,9 @@ internal fun MacroSettingsSection(
                     )
                     Text(
                         text = if (steps != null) {
-                            stringResource(R.string.extras_macro_row, gestureTitle, steps.size)
+                            stringResource(R.string.advanced_macro_row, gestureTitle, steps.size)
                         } else {
-                            stringResource(R.string.extras_macro_none)
+                            stringResource(R.string.advanced_macro_none)
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -74,9 +74,9 @@ internal fun MacroSettingsSection(
                     Text(
                         stringResource(
                             if (steps == null) {
-                                R.string.extras_macro_create
+                                R.string.advanced_macro_create
                             } else {
-                                R.string.extras_macro_edit
+                                R.string.advanced_macro_edit
                             },
                         ),
                     )
@@ -90,7 +90,7 @@ internal fun MacroSettingsSection(
                         },
                         modifier = Modifier.heightIn(min = 48.dp),
                     ) {
-                        Text(stringResource(R.string.extras_macro_delete))
+                        Text(stringResource(R.string.advanced_macro_delete))
                     }
                 }
             }
@@ -141,7 +141,7 @@ private fun MacroEditorDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            Text(stringResource(R.string.extras_macro_title, gestureTitle))
+            Text(stringResource(R.string.advanced_macro_title, gestureTitle))
         },
         text = {
             Column(
@@ -154,7 +154,7 @@ private fun MacroEditorDialog(
                     val actionLabel = stringResource(step.action.labelRes)
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
-                            text = stringResource(R.string.extras_macro_step, index + 1, actionLabel),
+                            text = stringResource(R.string.advanced_macro_step, index + 1, actionLabel),
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
@@ -163,7 +163,7 @@ private fun MacroEditorDialog(
                                 onClick = { pickIndex = index },
                                 modifier = Modifier.heightIn(min = 48.dp),
                             ) {
-                                Text(stringResource(R.string.extras_macro_change_action))
+                                Text(stringResource(R.string.advanced_macro_change_action))
                             }
                             TextButton(
                                 onClick = {
@@ -176,11 +176,11 @@ private fun MacroEditorDialog(
                                 enabled = steps.size > 1,
                                 modifier = Modifier.heightIn(min = 48.dp),
                             ) {
-                                Text(stringResource(R.string.extras_macro_remove_step))
+                                Text(stringResource(R.string.advanced_macro_remove_step))
                             }
                         }
                         Text(
-                            text = stringResource(R.string.extras_macro_pause, step.pauseAfterMs),
+                            text = stringResource(R.string.advanced_macro_pause, step.pauseAfterMs),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -215,12 +215,12 @@ private fun MacroEditorDialog(
                             .fillMaxWidth()
                             .heightIn(min = 48.dp),
                     ) {
-                        Text(stringResource(R.string.extras_macro_add_step))
+                        Text(stringResource(R.string.advanced_macro_add_step))
                     }
                 }
                 if (!MacroModel.isValid(steps)) {
                     Text(
-                        text = stringResource(R.string.extras_macro_invalid),
+                        text = stringResource(R.string.advanced_macro_invalid),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -232,18 +232,18 @@ private fun MacroEditorDialog(
                 onClick = { onSave(MacroModel.normalizeSteps(steps)) },
                 enabled = MacroModel.isValid(steps),
             ) {
-                Text(stringResource(R.string.extras_macro_save))
+                Text(stringResource(R.string.advanced_macro_save))
             }
         },
         dismissButton = {
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (canDelete) {
                     TextButton(onClick = onDelete) {
-                        Text(stringResource(R.string.extras_macro_delete))
+                        Text(stringResource(R.string.advanced_macro_delete))
                     }
                 }
                 TextButton(onClick = onDismiss) {
-                    Text(stringResource(R.string.extras_dialog_cancel))
+                    Text(stringResource(R.string.advanced_dialog_cancel))
                 }
             }
         },
@@ -277,7 +277,7 @@ private fun ActionPickerDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            Text(stringResource(R.string.extras_macro_pick_action, stepIndex + 1))
+            Text(stringResource(R.string.advanced_macro_pick_action, stepIndex + 1))
         },
         text = {
             Column(
@@ -306,27 +306,27 @@ private fun ActionPickerDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.extras_dialog_cancel))
+                Text(stringResource(R.string.advanced_dialog_cancel))
             }
         },
     )
 }
 
 internal fun gestureLabelRes(gesture: GestureId): Int = when (gesture) {
-    GestureId.TAP -> R.string.extras_gesture_tap
-    GestureId.DOUBLE_TAP -> R.string.extras_gesture_double_tap
-    GestureId.TRIPLE_TAP -> R.string.extras_gesture_triple_tap
-    GestureId.HOLD_RELEASE -> R.string.extras_gesture_hold_release
-    GestureId.HOLD_LEFT -> R.string.extras_gesture_hold_left
-    GestureId.HOLD_RIGHT -> R.string.extras_gesture_hold_right
-    GestureId.HOLD_UP -> R.string.extras_gesture_hold_up
-    GestureId.HOLD_DOWN -> R.string.extras_gesture_hold_down
-    GestureId.SWIPE_UP -> R.string.extras_gesture_swipe_up
-    GestureId.SWIPE_DOWN -> R.string.extras_gesture_swipe_down
-    GestureId.SWIPE_LEFT -> R.string.extras_gesture_swipe_left
-    GestureId.SWIPE_RIGHT -> R.string.extras_gesture_swipe_right
-    GestureId.LONG_SWIPE_UP -> R.string.extras_gesture_long_swipe_up
-    GestureId.LONG_SWIPE_DOWN -> R.string.extras_gesture_long_swipe_down
-    GestureId.LONG_SWIPE_LEFT -> R.string.extras_gesture_long_swipe_left
-    GestureId.LONG_SWIPE_RIGHT -> R.string.extras_gesture_long_swipe_right
+    GestureId.TAP -> R.string.advanced_gesture_tap
+    GestureId.DOUBLE_TAP -> R.string.advanced_gesture_double_tap
+    GestureId.TRIPLE_TAP -> R.string.advanced_gesture_triple_tap
+    GestureId.HOLD_RELEASE -> R.string.advanced_gesture_hold_release
+    GestureId.HOLD_LEFT -> R.string.advanced_gesture_hold_left
+    GestureId.HOLD_RIGHT -> R.string.advanced_gesture_hold_right
+    GestureId.HOLD_UP -> R.string.advanced_gesture_hold_up
+    GestureId.HOLD_DOWN -> R.string.advanced_gesture_hold_down
+    GestureId.SWIPE_UP -> R.string.advanced_gesture_swipe_up
+    GestureId.SWIPE_DOWN -> R.string.advanced_gesture_swipe_down
+    GestureId.SWIPE_LEFT -> R.string.advanced_gesture_swipe_left
+    GestureId.SWIPE_RIGHT -> R.string.advanced_gesture_swipe_right
+    GestureId.LONG_SWIPE_UP -> R.string.advanced_gesture_long_swipe_up
+    GestureId.LONG_SWIPE_DOWN -> R.string.advanced_gesture_long_swipe_down
+    GestureId.LONG_SWIPE_LEFT -> R.string.advanced_gesture_long_swipe_left
+    GestureId.LONG_SWIPE_RIGHT -> R.string.advanced_gesture_long_swipe_right
 }

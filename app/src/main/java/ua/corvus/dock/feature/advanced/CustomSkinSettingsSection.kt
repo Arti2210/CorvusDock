@@ -1,4 +1,4 @@
-package ua.corvus.dock.feature.extras
+package ua.corvus.dock.feature.advanced
 
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -51,7 +51,7 @@ import ua.corvus.dock.settings.DockShape
 import ua.corvus.dock.settings.EmblemKind
 import ua.corvus.dock.settings.SkinExportCodec
 
-private const val SKINS_TAG = "m14-extras"
+private const val SKINS_TAG = "m14-advanced"
 
 private val SKIN_PALETTE = listOf(
     0xFF0E1016.toInt(),
@@ -66,16 +66,16 @@ private val SKIN_PALETTE = listOf(
 
 @Composable
 internal fun CustomSkinSettingsSection(
-    settings: ExtrasSettings,
-    onUpdate: ExtrasUpdate,
+    settings: AdvancedSettings,
+    onUpdate: AdvancedUpdate,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var editingId by remember { mutableStateOf<String?>(null) }
     var exportPayload by remember { mutableStateOf<String?>(null) }
-    val defaultSkinName = stringResource(R.string.extras_skins_default_name)
-    val exportDoneText = stringResource(R.string.extras_skins_export_done)
-    val exportFailedText = stringResource(R.string.extras_skins_export_failed)
+    val defaultSkinName = stringResource(R.string.advanced_skins_default_name)
+    val exportDoneText = stringResource(R.string.advanced_skins_export_done)
+    val exportFailedText = stringResource(R.string.advanced_skins_export_failed)
 
     val exportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json"),
@@ -111,7 +111,7 @@ internal fun CustomSkinSettingsSection(
     ) {
         if (settings.customSkins.isEmpty()) {
             Text(
-                text = stringResource(R.string.extras_skins_empty),
+                text = stringResource(R.string.advanced_skins_empty),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -161,9 +161,9 @@ internal fun CustomSkinSettingsSection(
                             Text(
                                 stringResource(
                                     if (selected) {
-                                        R.string.extras_skins_selected
+                                        R.string.advanced_skins_selected
                                     } else {
-                                        R.string.extras_skins_select
+                                        R.string.advanced_skins_select
                                     },
                                 ),
                             )
@@ -172,7 +172,7 @@ internal fun CustomSkinSettingsSection(
                             onClick = { editingId = skin.id },
                             modifier = Modifier.heightIn(min = 48.dp),
                         ) {
-                            Text(stringResource(R.string.extras_skins_edit))
+                            Text(stringResource(R.string.advanced_skins_edit))
                         }
                         TextButton(
                             onClick = {
@@ -187,7 +187,7 @@ internal fun CustomSkinSettingsSection(
                             },
                             modifier = Modifier.heightIn(min = 48.dp),
                         ) {
-                            Text(stringResource(R.string.extras_skins_delete))
+                            Text(stringResource(R.string.advanced_skins_delete))
                         }
                     }
                 }
@@ -219,7 +219,7 @@ internal fun CustomSkinSettingsSection(
                     .weight(1f)
                     .heightIn(min = 48.dp),
             ) {
-                Text(stringResource(R.string.extras_skins_create))
+                Text(stringResource(R.string.advanced_skins_create))
             }
             OutlinedButton(
                 onClick = {
@@ -233,7 +233,7 @@ internal fun CustomSkinSettingsSection(
                     .weight(1f)
                     .heightIn(min = 48.dp),
             ) {
-                Text(stringResource(R.string.extras_skins_export))
+                Text(stringResource(R.string.advanced_skins_export))
             }
         }
 
@@ -276,7 +276,7 @@ private fun CustomSkinEditor(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
-            text = stringResource(R.string.extras_skins_edit),
+            text = stringResource(R.string.advanced_skins_edit),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,
         )
@@ -292,7 +292,7 @@ private fun CustomSkinEditor(
                     onValueChange = { name ->
                         onChange(skin.copy(name = name.take(CustomSkinModel.MAX_NAME_LENGTH)))
                     },
-                    label = { Text(stringResource(R.string.extras_skins_name)) },
+                    label = { Text(stringResource(R.string.advanced_skins_name)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -309,7 +309,7 @@ private fun CustomSkinEditor(
                 .fillMaxWidth()
                 .heightIn(min = 48.dp),
         ) {
-            Text(stringResource(R.string.extras_skins_shape, shapeLabel))
+            Text(stringResource(R.string.advanced_skins_shape, shapeLabel))
         }
         val emblemLabel = stringResource(emblemLabelRes(skin.emblem))
         OutlinedButton(
@@ -322,12 +322,12 @@ private fun CustomSkinEditor(
                 .fillMaxWidth()
                 .heightIn(min = 48.dp),
         ) {
-            Text(stringResource(R.string.extras_skins_emblem, emblemLabel))
+            Text(stringResource(R.string.advanced_skins_emblem, emblemLabel))
         }
 
         for ((index, layer) in skin.layers.withIndex()) {
             val roleLabel = stringResource(layerRoleLabelRes(layer.role))
-            val enabledLabel = stringResource(R.string.extras_skins_layer_enabled)
+            val enabledLabel = stringResource(R.string.advanced_skins_layer_enabled)
             val colorLabel = CustomSkinModel.colorHex(layer.color)
             val alphaPercent = (layer.alpha.coerceIn(0f, 1f) * 100f).roundToInt()
             val scalePercent = (
@@ -349,7 +349,7 @@ private fun CustomSkinEditor(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Text(
-                            text = stringResource(R.string.extras_skins_layer, index + 1, roleLabel),
+                            text = stringResource(R.string.advanced_skins_layer, index + 1, roleLabel),
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.weight(1f),
@@ -388,7 +388,7 @@ private fun CustomSkinEditor(
                                 .weight(1f)
                                 .heightIn(min = 48.dp),
                         ) {
-                            Text(stringResource(R.string.extras_skins_layer_role, roleLabel))
+                            Text(stringResource(R.string.advanced_skins_layer_role, roleLabel))
                         }
                         TextButton(
                             onClick = {
@@ -404,11 +404,11 @@ private fun CustomSkinEditor(
                                 .weight(1f)
                                 .heightIn(min = 48.dp),
                         ) {
-                            Text(stringResource(R.string.extras_skins_layer_color, colorLabel))
+                            Text(stringResource(R.string.advanced_skins_layer_color, colorLabel))
                         }
                     }
                     Text(
-                        text = stringResource(R.string.extras_skins_layer_alpha, alphaPercent),
+                        text = stringResource(R.string.advanced_skins_layer_alpha, alphaPercent),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -423,7 +423,7 @@ private fun CustomSkinEditor(
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Text(
-                        text = stringResource(R.string.extras_skins_layer_scale, scalePercent),
+                        text = stringResource(R.string.advanced_skins_layer_scale, scalePercent),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -453,7 +453,7 @@ private fun CustomSkinEditor(
                             enabled = index > 0,
                             modifier = Modifier.heightIn(min = 48.dp),
                         ) {
-                            Text(stringResource(R.string.extras_skins_layer_up))
+                            Text(stringResource(R.string.advanced_skins_layer_up))
                         }
                         TextButton(
                             onClick = {
@@ -464,7 +464,7 @@ private fun CustomSkinEditor(
                             enabled = index < skin.layers.lastIndex,
                             modifier = Modifier.heightIn(min = 48.dp),
                         ) {
-                            Text(stringResource(R.string.extras_skins_layer_down))
+                            Text(stringResource(R.string.advanced_skins_layer_down))
                         }
                         TextButton(
                             onClick = {
@@ -473,7 +473,7 @@ private fun CustomSkinEditor(
                             enabled = skin.layers.size > CustomSkinModel.MIN_LAYERS,
                             modifier = Modifier.heightIn(min = 48.dp),
                         ) {
-                            Text(stringResource(R.string.extras_skins_layer_remove))
+                            Text(stringResource(R.string.advanced_skins_layer_remove))
                         }
                     }
                 }
@@ -488,7 +488,7 @@ private fun CustomSkinEditor(
                     .fillMaxWidth()
                     .heightIn(min = 48.dp),
             ) {
-                Text(stringResource(R.string.extras_skins_add_layer))
+                Text(stringResource(R.string.advanced_skins_add_layer))
             }
         }
         Row(
@@ -501,13 +501,13 @@ private fun CustomSkinEditor(
                     .weight(1f)
                     .heightIn(min = 48.dp),
             ) {
-                Text(stringResource(R.string.extras_skins_save))
+                Text(stringResource(R.string.advanced_skins_save))
             }
             TextButton(
                 onClick = onCancel,
                 modifier = Modifier.heightIn(min = 48.dp),
             ) {
-                Text(stringResource(R.string.extras_dialog_cancel))
+                Text(stringResource(R.string.advanced_dialog_cancel))
             }
         }
     }
@@ -519,7 +519,7 @@ internal fun CustomSkinPreview(
     modifier: Modifier = Modifier,
 ) {
     val normalized = remember(skin) { CustomSkinModel.normalize(skin) }
-    val description = stringResource(R.string.extras_skins_preview_desc)
+    val description = stringResource(R.string.advanced_skins_preview_desc)
     Canvas(modifier = modifier.semantics { contentDescription = description }) {
         val baseRadius = minOf(size.width, size.height) * 0.38f
         val cx = size.width / 2f
@@ -641,25 +641,25 @@ private fun nextLayerColor(color: Int): Int {
 }
 
 internal fun shapeLabelRes(shape: DockShape): Int = when (shape) {
-    DockShape.CIRCLE -> R.string.extras_shape_circle
-    DockShape.SQUIRCLE -> R.string.extras_shape_squircle
-    DockShape.HEXAGON -> R.string.extras_shape_hexagon
-    DockShape.CAPSULE -> R.string.extras_shape_capsule
+    DockShape.CIRCLE -> R.string.advanced_shape_circle
+    DockShape.SQUIRCLE -> R.string.advanced_shape_squircle
+    DockShape.HEXAGON -> R.string.advanced_shape_hexagon
+    DockShape.CAPSULE -> R.string.advanced_shape_capsule
 }
 
 internal fun emblemLabelRes(emblem: EmblemKind): Int = when (emblem) {
-    EmblemKind.DOT -> R.string.extras_emblem_dot
-    EmblemKind.RING -> R.string.extras_emblem_ring
-    EmblemKind.CROW -> R.string.extras_emblem_crow
-    EmblemKind.NONE -> R.string.extras_emblem_none
-    EmblemKind.CUSTOM_IMAGE -> R.string.extras_emblem_custom
+    EmblemKind.DOT -> R.string.advanced_emblem_dot
+    EmblemKind.RING -> R.string.advanced_emblem_ring
+    EmblemKind.CROW -> R.string.advanced_emblem_crow
+    EmblemKind.NONE -> R.string.advanced_emblem_none
+    EmblemKind.CUSTOM_IMAGE -> R.string.advanced_emblem_custom
 }
 
 internal fun layerRoleLabelRes(role: LayerRole): Int = when (role) {
-    LayerRole.SHADOW -> R.string.extras_layer_shadow
-    LayerRole.BODY -> R.string.extras_layer_body
-    LayerRole.BEVEL -> R.string.extras_layer_bevel
-    LayerRole.INNER -> R.string.extras_layer_inner
-    LayerRole.HIGHLIGHT -> R.string.extras_layer_highlight
-    LayerRole.EMBLEM -> R.string.extras_layer_emblem
+    LayerRole.SHADOW -> R.string.advanced_layer_shadow
+    LayerRole.BODY -> R.string.advanced_layer_body
+    LayerRole.BEVEL -> R.string.advanced_layer_bevel
+    LayerRole.INNER -> R.string.advanced_layer_inner
+    LayerRole.HIGHLIGHT -> R.string.advanced_layer_highlight
+    LayerRole.EMBLEM -> R.string.advanced_layer_emblem
 }

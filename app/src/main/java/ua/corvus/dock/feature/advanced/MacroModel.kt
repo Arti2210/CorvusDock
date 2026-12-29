@@ -1,4 +1,4 @@
-package ua.corvus.dock.feature.extras
+package ua.corvus.dock.feature.advanced
 
 import ua.corvus.dock.actions.ActionId
 import ua.corvus.dock.actions.ActionRegistry

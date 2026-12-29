@@ -1,4 +1,4 @@
-package ua.corvus.dock.feature.extras
+package ua.corvus.dock.feature.advanced
 
 import android.content.Context
 import android.graphics.Canvas
@@ -10,16 +10,16 @@ import ua.corvus.dock.core.DockRenderState
 import ua.corvus.dock.core.DockRenderer
 import ua.corvus.dock.settings.AppearanceSettings
 
-class ExtrasCompositeRenderer(
+class AdvancedCompositeRenderer(
     private val context: Context,
     private val appearance: AppearanceSettings,
     private val delegateProvider: () -> DockRenderer?,
 ) : DockRenderer {
-    override val ownerId: String = "m14-extras"
+    override val ownerId: String = "m14-advanced"
 
     private val delegate: DockRenderer? by lazy { delegateProvider() }
     private var cachedSkin: CustomSkin? = null
-    private var cachedSkinRenderer: ExtrasSkinRenderer? = null
+    private var cachedSkinRenderer: AdvancedSkinRenderer? = null
     private val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
     }
@@ -31,7 +31,7 @@ class ExtrasCompositeRenderer(
     }
 
     override fun draw(canvas: Canvas, state: DockRenderState): Boolean {
-        val skin = ExtrasRuntimeState.settings.activeCustomSkin()
+        val skin = AdvancedRuntimeState.settings.activeCustomSkin()
         if (skin != null) {
             return customRenderer(skin).draw(canvas, state)
         }
@@ -42,7 +42,7 @@ class ExtrasCompositeRenderer(
     }
 
     override fun touchableRegion(width: Int, height: Int, radius: Float): Region? {
-        val skin = ExtrasRuntimeState.settings.activeCustomSkin()
+        val skin = AdvancedRuntimeState.settings.activeCustomSkin()
         if (skin != null) return customRenderer(skin).touchableRegion(width, height, radius)
         return delegate?.touchableRegion(width, height, radius)
     }
@@ -54,24 +54,24 @@ class ExtrasCompositeRenderer(
         centerY: Float,
         radius: Float,
     ): Boolean? {
-        val skin = ExtrasRuntimeState.settings.activeCustomSkin()
+        val skin = AdvancedRuntimeState.settings.activeCustomSkin()
         if (skin != null) return customRenderer(skin).hitTest(x, y, centerX, centerY, radius)
         return delegate?.hitTest(x, y, centerX, centerY, radius)
     }
 
-    private fun customRenderer(skin: CustomSkin): ExtrasSkinRenderer {
+    private fun customRenderer(skin: CustomSkin): AdvancedSkinRenderer {
         val normalized = CustomSkinModel.normalize(skin)
         val current = cachedSkinRenderer
         if (current != null && cachedSkin == normalized) return current
-        val created = ExtrasSkinRenderer(context, appearance, normalized)
+        val created = AdvancedSkinRenderer(context, appearance, normalized)
         cachedSkin = normalized
         cachedSkinRenderer = created
         return created
     }
 
     private fun drawChargeRing(canvas: Canvas, state: DockRenderState) {
-        if (!ExtrasRuntimeState.settings.toggles.chargeRing) return
-        val ring = ExtrasRuntimeState.chargeRing.value
+        if (!AdvancedRuntimeState.settings.toggles.chargeRing) return
+        val ring = AdvancedRuntimeState.chargeRing.value
         if (!ring.enabled) return
         if (state.radius <= 0f || !state.radius.isFinite()) return
         val fade = (

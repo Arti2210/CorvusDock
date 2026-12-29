@@ -1,4 +1,4 @@
-package ua.corvus.dock.feature.extras
+package ua.corvus.dock.feature.advanced
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -12,10 +12,10 @@ import ua.corvus.dock.settings.DockEdge
 import ua.corvus.dock.settings.DockShape
 import ua.corvus.dock.settings.EmblemKind
 
-class ExtrasCodecTest {
+class AdvancedCodecTest {
     @Test
     fun emptyMap_returnsDisabledDefaults() {
-        val settings = ExtrasCodec.decode(emptyMap())
+        val settings = AdvancedCodec.decode(emptyMap())
         assertFalse(settings.toggles.gloveMode)
         assertFalse(settings.toggles.chargeRing)
         assertFalse(settings.toggles.macros)
@@ -54,8 +54,8 @@ class ExtrasCodecTest {
             anchor = DockAnchor(DockEdge.BOTTOM, 0.7f),
             landscape = true,
         )
-        val settings = ExtrasSettings(
-            toggles = ExtrasToggles(
+        val settings = AdvancedSettings(
+            toggles = AdvancedToggles(
                 gloveMode = true,
                 chargeRing = true,
                 macros = true,
@@ -77,42 +77,42 @@ class ExtrasCodecTest {
             smartPosition = smartBoth,
         )
 
-        val encoded = ExtrasCodec.encode(settings)
-        assertEquals(true, encoded[ExtrasKeys.GLOVE_MODE])
-        assertEquals("back:120,home:0", encoded[ExtrasKeys.macro(GestureId.TAP)])
-        assertTrue(encoded.containsKey(ExtrasKeys.CUSTOM_SKINS))
+        val encoded = AdvancedCodec.encode(settings)
+        assertEquals(true, encoded[AdvancedKeys.GLOVE_MODE])
+        assertEquals("back:120,home:0", encoded[AdvancedKeys.macro(GestureId.TAP)])
+        assertTrue(encoded.containsKey(AdvancedKeys.CUSTOM_SKINS))
         assertEquals(
             "com.example.app",
-            encoded[ExtrasKeys.SMART_PACKAGES],
+            encoded[AdvancedKeys.SMART_PACKAGES],
         )
-        assertTrue(encoded.containsKey(ExtrasKeys.smartPosition("com.example.app")))
+        assertTrue(encoded.containsKey(AdvancedKeys.smartPosition("com.example.app")))
 
-        assertEquals(settings.normalized(), ExtrasCodec.decode(encoded))
+        assertEquals(settings.normalized(), AdvancedCodec.decode(encoded))
     }
 
     @Test
     fun encode_emptySettingsStillWritesTogglesOnly() {
-        val encoded = ExtrasCodec.encode(ExtrasSettings())
+        val encoded = AdvancedCodec.encode(AdvancedSettings())
         assertEquals(5, encoded.size)
-        assertFalse(encoded.containsKey(ExtrasKeys.CUSTOM_SKINS))
-        assertFalse(encoded.containsKey(ExtrasKeys.SMART_PACKAGES))
-        assertTrue(encoded.keys.none { it.startsWith(ExtrasKeys.MACRO_PREFIX) })
+        assertFalse(encoded.containsKey(AdvancedKeys.CUSTOM_SKINS))
+        assertFalse(encoded.containsKey(AdvancedKeys.SMART_PACKAGES))
+        assertTrue(encoded.keys.none { it.startsWith(AdvancedKeys.MACRO_PREFIX) })
     }
 
     @Test
     fun decode_ignoresWrongTypesAndMalformedContent() {
         val raw = mapOf(
-            ExtrasKeys.GLOVE_MODE to "true",
-            ExtrasKeys.CHARGE_RING to true,
-            ExtrasKeys.macro(GestureId.TAP) to "back:100,broken,extra",
-            ExtrasKeys.macro(GestureId.DOUBLE_TAP) to "only_one:10",
-            ExtrasKeys.CUSTOM_SKINS to "bad|line",
-            ExtrasKeys.SMART_PACKAGES to "com.example.app, bad package, ",
-            ExtrasKeys.smartPosition("com.example.app") to "left:not_a_number|right:0.2",
-            ExtrasKeys.smartPosition("com.example.other") to "left:0.4|right:0.2",
+            AdvancedKeys.GLOVE_MODE to "true",
+            AdvancedKeys.CHARGE_RING to true,
+            AdvancedKeys.macro(GestureId.TAP) to "back:100,broken,extra",
+            AdvancedKeys.macro(GestureId.DOUBLE_TAP) to "only_one:10",
+            AdvancedKeys.CUSTOM_SKINS to "bad|line",
+            AdvancedKeys.SMART_PACKAGES to "com.example.app, bad package, ",
+            AdvancedKeys.smartPosition("com.example.app") to "left:not_a_number|right:0.2",
+            AdvancedKeys.smartPosition("com.example.other") to "left:0.4|right:0.2",
             "unknown.key" to "ignored",
         )
-        val decoded = ExtrasCodec.decode(raw)
+        val decoded = AdvancedCodec.decode(raw)
         assertFalse(decoded.toggles.gloveMode)
         assertTrue(decoded.toggles.chargeRing)
         assertTrue(decoded.toggles.macros.not())
@@ -125,15 +125,15 @@ class ExtrasCodecTest {
     @Test
     fun decode_normalizesMacrosSkinsAndSmartPositions() {
         val raw = mapOf(
-            ExtrasKeys.MACROS_ENABLED to true,
-            ExtrasKeys.macro(GestureId.TAP) to "back:99999,home:0,nothing:10",
-            ExtrasKeys.CUSTOM_SKINS to CustomSkinCodec.encode(
+            AdvancedKeys.MACROS_ENABLED to true,
+            AdvancedKeys.macro(GestureId.TAP) to "back:99999,home:0,nothing:10",
+            AdvancedKeys.CUSTOM_SKINS to CustomSkinCodec.encode(
                 listOf(CustomSkin(id = "a", name = "A"), CustomSkin(id = "a", name = "B")),
             ),
-            ExtrasKeys.SMART_PACKAGES to "com.example.app",
-            ExtrasKeys.smartPosition("com.example.app") to "left:5|right:-5",
+            AdvancedKeys.SMART_PACKAGES to "com.example.app",
+            AdvancedKeys.smartPosition("com.example.app") to "left:5|right:-5",
         )
-        val decoded = ExtrasCodec.decode(raw)
+        val decoded = AdvancedCodec.decode(raw)
         assertTrue(decoded.toggles.macros)
         assertEquals(
             listOf(
@@ -151,7 +151,7 @@ class ExtrasCodecTest {
 
     @Test
     fun normalized_dropsInvalidMacrosAndDeduplicatesSkins() {
-        val settings = ExtrasSettings(
+        val settings = AdvancedSettings(
             macros = mapOf(
                 GestureId.TAP to listOf(MacroStep(ActionId.BACK)),
                 GestureId.HOLD_UP to listOf(MacroStep(ActionId.BACK, 1L), MacroStep(ActionId.NOTHING)),

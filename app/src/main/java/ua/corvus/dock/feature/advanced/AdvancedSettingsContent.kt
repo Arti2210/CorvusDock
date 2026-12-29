@@ -1,4 +1,4 @@
-package ua.corvus.dock.feature.extras
+package ua.corvus.dock.feature.advanced
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -33,29 +33,29 @@ import kotlinx.coroutines.launch
 import ua.corvus.dock.R
 import ua.corvus.dock.core.LocalLog
 
-internal typealias ExtrasUpdate = ((ExtrasSettings) -> ExtrasSettings) -> Unit
+internal typealias AdvancedUpdate = ((AdvancedSettings) -> AdvancedSettings) -> Unit
 
-private const val EXTRAS_TAG = "m14-extras"
+private const val ADVANCED_TAG = "m14-advanced"
 
 @Composable
-fun ExtrasSettingsContent() {
+fun AdvancedSettingsContent() {
     val context = LocalContext.current
     val repository = remember(context) {
-        ExtrasSettingsRepository.get(context.applicationContext)
+        AdvancedSettingsRepository.get(context.applicationContext)
     }
-    val settings by repository.settings.collectAsState(initial = ExtrasRuntimeState.settings)
+    val settings by repository.settings.collectAsState(initial = AdvancedRuntimeState.settings)
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(settings) {
-        ExtrasRuntimeState.updateSettings(settings)
+        AdvancedRuntimeState.updateSettings(settings)
     }
 
-    val update: ExtrasUpdate = { transform ->
+    val update: AdvancedUpdate = { transform ->
         scope.launch {
             try {
                 repository.update(transform)
             } catch (throwable: Throwable) {
-                LocalLog.error(EXTRAS_TAG, "update", throwable)
+                LocalLog.error(ADVANCED_TAG, "update", throwable)
             }
         }
         Unit
@@ -63,13 +63,13 @@ fun ExtrasSettingsContent() {
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
-            text = stringResource(R.string.extras_hint),
+            text = stringResource(R.string.advanced_hint),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        ExtrasToggleRow(
-            title = stringResource(R.string.extras_glove_title),
-            description = stringResource(R.string.extras_glove_desc),
+        AdvancedToggleRow(
+            title = stringResource(R.string.advanced_glove_title),
+            description = stringResource(R.string.advanced_glove_desc),
             checked = settings.toggles.gloveMode,
             onCheckedChange = { enabled ->
                 update { current ->
@@ -77,9 +77,9 @@ fun ExtrasSettingsContent() {
                 }
             },
         )
-        ExtrasToggleRow(
-            title = stringResource(R.string.extras_ring_title),
-            description = stringResource(R.string.extras_ring_desc),
+        AdvancedToggleRow(
+            title = stringResource(R.string.advanced_ring_title),
+            description = stringResource(R.string.advanced_ring_desc),
             checked = settings.toggles.chargeRing,
             onCheckedChange = { enabled ->
                 update { current ->
@@ -90,9 +90,9 @@ fun ExtrasSettingsContent() {
         if (settings.toggles.chargeRing) {
             ChargeRingPreview()
         }
-        ExtrasToggleRow(
-            title = stringResource(R.string.extras_macros_title),
-            description = stringResource(R.string.extras_macros_desc),
+        AdvancedToggleRow(
+            title = stringResource(R.string.advanced_macros_title),
+            description = stringResource(R.string.advanced_macros_desc),
             checked = settings.toggles.macros,
             onCheckedChange = { enabled ->
                 update { current ->
@@ -114,9 +114,9 @@ fun ExtrasSettingsContent() {
                 }
             }
         }
-        ExtrasToggleRow(
-            title = stringResource(R.string.extras_skins_title),
-            description = stringResource(R.string.extras_skins_desc),
+        AdvancedToggleRow(
+            title = stringResource(R.string.advanced_skins_title),
+            description = stringResource(R.string.advanced_skins_desc),
             checked = settings.toggles.customSkins,
             onCheckedChange = { enabled ->
                 update { current ->
@@ -133,9 +133,9 @@ fun ExtrasSettingsContent() {
                 CustomSkinSettingsSection(settings = settings, onUpdate = update)
             }
         }
-        ExtrasToggleRow(
-            title = stringResource(R.string.extras_smart_title),
-            description = stringResource(R.string.extras_smart_desc),
+        AdvancedToggleRow(
+            title = stringResource(R.string.advanced_smart_title),
+            description = stringResource(R.string.advanced_smart_desc),
             checked = settings.toggles.smartPosition,
             onCheckedChange = { enabled ->
                 update { current ->
@@ -156,7 +156,7 @@ fun ExtrasSettingsContent() {
 }
 
 @Composable
-private fun ExtrasToggleRow(
+private fun AdvancedToggleRow(
     title: String,
     description: String,
     checked: Boolean,
@@ -193,14 +193,14 @@ private fun ExtrasToggleRow(
 
 @Composable
 private fun ChargeRingPreview() {
-    val state by ExtrasRuntimeState.chargeRing.collectAsState()
-    val ringDescription = stringResource(R.string.extras_ring_preview_desc)
-    val levelText = stringResource(R.string.extras_ring_level, state.levelPercent)
+    val state by AdvancedRuntimeState.chargeRing.collectAsState()
+    val ringDescription = stringResource(R.string.advanced_ring_preview_desc)
+    val levelText = stringResource(R.string.advanced_ring_level, state.levelPercent)
     val statusText = stringResource(
         if (state.charging) {
-            R.string.extras_ring_charging
+            R.string.advanced_ring_charging
         } else {
-            R.string.extras_ring_discharging
+            R.string.advanced_ring_discharging
         },
     )
 

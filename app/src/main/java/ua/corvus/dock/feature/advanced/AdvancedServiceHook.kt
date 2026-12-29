@@ -1,4 +1,4 @@
-package ua.corvus.dock.feature.extras
+package ua.corvus.dock.feature.advanced
 
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -23,10 +23,10 @@ import ua.corvus.dock.gesture.GestureEvent
 import ua.corvus.dock.gesture.GestureId
 import ua.corvus.dock.settings.DockSettings
 
-class ExtrasServiceHook : ServiceHook {
+class AdvancedServiceHook : ServiceHook {
     private var currentHost: DockServiceHost? = null
     private var scope: CoroutineScope? = null
-    private var settings = ExtrasSettings()
+    private var settings = AdvancedSettings()
     private var batteryReceiver: BroadcastReceiver? = null
     private var connected = false
     private var macroToken = 0L
@@ -36,7 +36,7 @@ class ExtrasServiceHook : ServiceHook {
         connected = true
         try {
             scope?.cancel()
-            val repository = ExtrasSettingsRepository.get(host.service)
+            val repository = AdvancedSettingsRepository.get(host.service)
             val newScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
             scope = newScope
             newScope.launch {
@@ -45,7 +45,7 @@ class ExtrasServiceHook : ServiceHook {
                     val previous = settings
                     val normalized = updated.normalized()
                     settings = normalized
-                    ExtrasRuntimeState.updateSettings(normalized)
+                    AdvancedRuntimeState.updateSettings(normalized)
 
                     applyChargeRing(host)
 
@@ -81,9 +81,9 @@ class ExtrasServiceHook : ServiceHook {
         cancelMacro(host)
         unregisterBattery(host.service)
         currentHost = null
-        settings = ExtrasSettings()
-        ExtrasRuntimeState.setForegroundPackage(null)
-        ExtrasRuntimeState.updateChargeRing(ChargeRingState())
+        settings = AdvancedSettings()
+        AdvancedRuntimeState.setForegroundPackage(null)
+        AdvancedRuntimeState.updateChargeRing(ChargeRingState())
     }
 
     override fun onVisibilityChanged(
@@ -106,7 +106,7 @@ class ExtrasServiceHook : ServiceHook {
             ?.trim()
             ?.takeIf { it.isNotEmpty() }
             ?: return
-        val previous = ExtrasRuntimeState.foregroundPackage
+        val previous = AdvancedRuntimeState.foregroundPackage
         if (previous == packageName) return
         val active = settings.toggles.smartPosition
         if (active && previous != null && SmartPositionModel.isSelected(settings.smartPosition, previous)) {
@@ -114,7 +114,7 @@ class ExtrasServiceHook : ServiceHook {
             val anchor = SmartPositionModel.anchorFromPosition(layout.position, layout)
             rememberSmartAnchor(host.service, previous, anchor, layout.landscape)
         }
-        ExtrasRuntimeState.setForegroundPackage(packageName)
+        AdvancedRuntimeState.setForegroundPackage(packageName)
         if (active) {
             applySmartPosition(host, settings)
         }
@@ -176,9 +176,9 @@ class ExtrasServiceHook : ServiceHook {
         }
     }
 
-    private fun applySmartPosition(host: DockServiceHost, current: ExtrasSettings) {
+    private fun applySmartPosition(host: DockServiceHost, current: AdvancedSettings) {
         if (!current.toggles.smartPosition) return
-        val packageName = ExtrasRuntimeState.foregroundPackage ?: return
+        val packageName = AdvancedRuntimeState.foregroundPackage ?: return
         val smart = current.smartPosition
         val layout = host.layoutState()
         val storedAnchor = if (SmartPositionModel.isSelected(smart, packageName)) {
@@ -223,7 +223,7 @@ class ExtrasServiceHook : ServiceHook {
         landscape: Boolean,
     ) {
         val targetScope = scope ?: return
-        val repository = ExtrasSettingsRepository.get(context)
+        val repository = AdvancedSettingsRepository.get(context)
         targetScope.launch {
             try {
                 repository.update { current ->
@@ -248,7 +248,7 @@ class ExtrasServiceHook : ServiceHook {
             registerBattery(host.service)
         } else {
             unregisterBattery(host.service)
-            ExtrasRuntimeState.updateChargeRing(ChargeRingState())
+            AdvancedRuntimeState.updateChargeRing(ChargeRingState())
         }
     }
 
@@ -285,7 +285,7 @@ class ExtrasServiceHook : ServiceHook {
                 charging = charging,
                 enabled = settings.toggles.chargeRing,
             )
-            ExtrasRuntimeState.updateChargeRing(state)
+            AdvancedRuntimeState.updateChargeRing(state)
         } catch (throwable: Throwable) {
             LocalLog.error(ID, "handleBattery", throwable)
         }
@@ -303,7 +303,7 @@ class ExtrasServiceHook : ServiceHook {
     }
 
     private companion object {
-        const val ID = "m14-extras"
+        const val ID = "m14-advanced"
         const val TAG_MACRO = "m14.macro."
     }
 }

@@ -1,4 +1,4 @@
-package ua.corvus.dock.feature.extras
+package ua.corvus.dock.feature.advanced
 
 import android.graphics.Canvas
 import android.graphics.Color
@@ -16,17 +16,17 @@ import ua.corvus.dock.core.DockRenderer
 import ua.corvus.dock.settings.AppearanceSettings
 import ua.corvus.dock.settings.DockShape
 
-class ExtrasSkinRenderer(
+class AdvancedSkinRenderer(
     context: Context,
     appearance: AppearanceSettings,
     private val customSkin: CustomSkin?,
 ) : DockRenderer {
-    override val ownerId: String = "m14-extras"
+    override val ownerId: String = "m14-advanced"
 
     private val style: AppearanceSettings = appearance
     private val shape: DockShape = customSkin?.shape ?: style.shape
     private val viewContext = context.applicationContext
-    private val shapePath = ExtrasShapeGeometry.buildPath(shape, 100f)
+    private val shapePath = AdvancedShapeGeometry.buildPath(shape, 100f)
     private val layerPaths = HashMap<Float, Path>()
     private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
@@ -63,7 +63,7 @@ class ExtrasSkinRenderer(
             } else {
                 drawBase(canvas, fade)
             }
-            if (ExtrasRuntimeState.settings.toggles.chargeRing) {
+            if (AdvancedRuntimeState.settings.toggles.chargeRing) {
                 drawChargeRing(canvas, fade)
             }
         } finally {
@@ -74,7 +74,7 @@ class ExtrasSkinRenderer(
 
     override fun touchableRegion(width: Int, height: Int, radius: Float): Region {
         val region = Region()
-        for (band in ExtrasShapeGeometry.bands(shape, width, height, radius)) {
+        for (band in AdvancedShapeGeometry.bands(shape, width, height, radius)) {
             region.union(Rect(band.left, band.top, band.right, band.bottom))
         }
         return region
@@ -86,7 +86,7 @@ class ExtrasSkinRenderer(
         centerX: Float,
         centerY: Float,
         radius: Float,
-    ): Boolean = ExtrasShapeGeometry.contains(shape, x, y, centerX, centerY, radius)
+    ): Boolean = AdvancedShapeGeometry.contains(shape, x, y, centerX, centerY, radius)
 
     private fun drawShadow(canvas: Canvas, fade: Float) {
         val radius = 128f
@@ -129,7 +129,7 @@ class ExtrasSkinRenderer(
             if (!layer.enabled) continue
             val radius = 100f * layer.scale
             val path = layerPaths.getOrPut(radius) {
-                ExtrasShapeGeometry.buildPath(normalized.shape, radius)
+                AdvancedShapeGeometry.buildPath(normalized.shape, radius)
             }
             when (layer.role) {
                 LayerRole.SHADOW -> {
@@ -161,7 +161,7 @@ class ExtrasSkinRenderer(
                 LayerRole.EMBLEM -> {
                     val emblemRadius = 100f * layer.scale
                     fillPaint.color = withAlpha(layer.color, layer.alpha * fade)
-                    val emblemPath = ExtrasShapeGeometry.buildPath(normalized.shape, emblemRadius)
+                    val emblemPath = AdvancedShapeGeometry.buildPath(normalized.shape, emblemRadius)
                     canvas.drawPath(emblemPath, fillPaint)
                 }
             }
@@ -195,7 +195,7 @@ class ExtrasSkinRenderer(
     }
 
     private fun drawChargeRing(canvas: Canvas, fade: Float) {
-        val ring = ExtrasRuntimeState.chargeRing.value
+        val ring = AdvancedRuntimeState.chargeRing.value
         if (!ring.enabled) return
         val radius = 108f
         arcRect.set(-radius, -radius, radius, radius)

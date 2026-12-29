@@ -1,8 +1,8 @@
-package ua.corvus.dock.feature.extras
+package ua.corvus.dock.feature.advanced
 
 import ua.corvus.dock.gesture.GestureId
 
-data class ExtrasToggles(
+data class AdvancedToggles(
     val gloveMode: Boolean = false,
     val chargeRing: Boolean = false,
     val macros: Boolean = false,
@@ -10,14 +10,14 @@ data class ExtrasToggles(
     val smartPosition: Boolean = false,
 )
 
-data class ExtrasSettings(
-    val toggles: ExtrasToggles = ExtrasToggles(),
+data class AdvancedSettings(
+    val toggles: AdvancedToggles = AdvancedToggles(),
     val macros: Map<GestureId, List<MacroStep>> = emptyMap(),
     val customSkins: List<CustomSkin> = emptyList(),
     val selectedCustomSkinId: String? = null,
     val smartPosition: SmartPositionSettings = SmartPositionSettings(),
 ) {
-    fun normalized(): ExtrasSettings {
+    fun normalized(): AdvancedSettings {
         val cleanMacros = LinkedHashMap<GestureId, List<MacroStep>>()
         for ((gesture, steps) in macros) {
             val normalizedSteps = MacroModel.normalizeSteps(steps)

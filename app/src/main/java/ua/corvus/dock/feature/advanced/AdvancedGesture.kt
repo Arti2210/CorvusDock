@@ -1,4 +1,4 @@
-package ua.corvus.dock.feature.extras
+package ua.corvus.dock.feature.advanced
 
 import kotlin.math.abs
 import kotlin.math.sqrt
@@ -9,22 +9,22 @@ import ua.corvus.dock.gesture.GestureId
 import ua.corvus.dock.gesture.GestureMode
 import ua.corvus.dock.gesture.GestureTimings
 
-sealed interface ExtrasGestureSignal {
-    data class Recognized(val gesture: GestureId) : ExtrasGestureSignal
-    data object HoldStarted : ExtrasGestureSignal
-    data object DragStart : ExtrasGestureSignal
-    data class DragBy(val dx: Float, val dy: Float) : ExtrasGestureSignal
-    data object DragEnd : ExtrasGestureSignal
+sealed interface AdvancedGestureSignal {
+    data class Recognized(val gesture: GestureId) : AdvancedGestureSignal
+    data object HoldStarted : AdvancedGestureSignal
+    data object DragStart : AdvancedGestureSignal
+    data class DragBy(val dx: Float, val dy: Float) : AdvancedGestureSignal
+    data object DragEnd : AdvancedGestureSignal
 }
 
-enum class ExtrasGestureDirection {
+enum class AdvancedGestureDirection {
     UP,
     DOWN,
     LEFT,
     RIGHT,
 }
 
-class ExtrasGestureRecognizer(
+class AdvancedGestureRecognizer(
     timings: GestureTimings = GestureTimings(),
     val mode: GestureMode = GestureMode.HUAWEI,
     density: Float = 1f,
@@ -64,7 +64,7 @@ class ExtrasGestureRecognizer(
     private var pendingTapCount = 0
     private var pendingDeadlineMs = NO_DEADLINE
 
-    fun onDown(pointerId: Int, x: Float, y: Float, timeMs: Long): List<ExtrasGestureSignal> {
+    fun onDown(pointerId: Int, x: Float, y: Float, timeMs: Long): List<AdvancedGestureSignal> {
         activePointers.add(pointerId)
         if (ignoredMultiTouch) return emptyList()
         if (activePointerId != NO_POINTER) {
@@ -73,7 +73,7 @@ class ExtrasGestureRecognizer(
             clearPendingTaps()
             return emptyList()
         }
-        val out = ArrayList<ExtrasGestureSignal>()
+        val out = ArrayList<AdvancedGestureSignal>()
         resolvePendingAt(timeMs, out)
         activePointerId = pointerId
         downX = x
@@ -85,7 +85,7 @@ class ExtrasGestureRecognizer(
         return out
     }
 
-    fun onMove(pointerId: Int, x: Float, y: Float, timeMs: Long): List<ExtrasGestureSignal> {
+    fun onMove(pointerId: Int, x: Float, y: Float, timeMs: Long): List<AdvancedGestureSignal> {
         if (ignoredMultiTouch || pointerId != activePointerId) return emptyList()
         val out = advanceActive(timeMs)
         when (state) {
@@ -96,8 +96,8 @@ class ExtrasGestureRecognizer(
                 if (mode == GestureMode.HUAWEI) {
                     flushPendingBeforeNonTap(out)
                     state = State.DRAGGING
-                    out += ExtrasGestureSignal.DragStart
-                    out += ExtrasGestureSignal.DragBy(dx, dy)
+                    out += AdvancedGestureSignal.DragStart
+                    out += AdvancedGestureSignal.DragBy(dx, dy)
                 } else {
                     state = State.MOVING
                     movingDx = dx
@@ -106,7 +106,7 @@ class ExtrasGestureRecognizer(
                     if (dist >= longSwipeThresholdPx && isFlickTime(timeMs)) {
                         flushPendingBeforeNonTap(out)
                         val direction = direction(dx, dy)
-                        out += ExtrasGestureSignal.Recognized(longSwipeId(direction))
+                        out += AdvancedGestureSignal.Recognized(longSwipeId(direction))
                         state = State.DONE
                     }
                 }
@@ -117,7 +117,7 @@ class ExtrasGestureRecognizer(
                 val dy = y - downY
                 if (!beyondSlop(dx, dy)) return out
                 val direction = direction(dx, dy)
-                out += ExtrasGestureSignal.Recognized(holdSwipeId(direction))
+                out += AdvancedGestureSignal.Recognized(holdSwipeId(direction))
                 state = State.DONE
             }
 
@@ -130,13 +130,13 @@ class ExtrasGestureRecognizer(
                 if (dist >= longSwipeThresholdPx && isFlickTime(timeMs)) {
                     flushPendingBeforeNonTap(out)
                     val direction = direction(dx, dy)
-                    out += ExtrasGestureSignal.Recognized(longSwipeId(direction))
+                    out += AdvancedGestureSignal.Recognized(longSwipeId(direction))
                     state = State.DONE
                 }
             }
 
             State.DRAGGING -> {
-                out += ExtrasGestureSignal.DragBy(x - downX, y - downY)
+                out += AdvancedGestureSignal.DragBy(x - downX, y - downY)
             }
 
             State.IDLE, State.DONE -> Unit
@@ -144,7 +144,7 @@ class ExtrasGestureRecognizer(
         return out
     }
 
-    fun advance(timeMs: Long): List<ExtrasGestureSignal> {
+    fun advance(timeMs: Long): List<AdvancedGestureSignal> {
         val out = advanceActive(timeMs)
         if (activePointerId == NO_POINTER && pendingTapCount > 0 && pendingDeadlineMs <= timeMs) {
             emitPending(out)
@@ -152,26 +152,26 @@ class ExtrasGestureRecognizer(
         return out
     }
 
-    fun onUp(pointerId: Int, timeMs: Long): List<ExtrasGestureSignal> {
+    fun onUp(pointerId: Int, timeMs: Long): List<AdvancedGestureSignal> {
         activePointers.remove(pointerId)
         if (ignoredMultiTouch) {
             if (activePointers.isEmpty()) ignoredMultiTouch = false
             return emptyList()
         }
         if (pointerId != activePointerId) return emptyList()
-        val out = ArrayList<ExtrasGestureSignal>()
+        val out = ArrayList<AdvancedGestureSignal>()
         when (state) {
             State.PRESSED -> {
                 if (timeMs - downTimeMs >= timings.holdMs) {
                     flushPendingBeforeNonTap(out)
-                    out += ExtrasGestureSignal.Recognized(GestureId.HOLD_RELEASE)
+                    out += AdvancedGestureSignal.Recognized(GestureId.HOLD_RELEASE)
                 } else {
                     out += handleTapUp(timeMs)
                 }
             }
 
             State.HELD -> {
-                out += ExtrasGestureSignal.Recognized(GestureId.HOLD_RELEASE)
+                out += AdvancedGestureSignal.Recognized(GestureId.HOLD_RELEASE)
             }
 
             State.MOVING -> {
@@ -186,16 +186,16 @@ class ExtrasGestureRecognizer(
                     } else {
                         swipeId(direction)
                     }
-                    out += ExtrasGestureSignal.Recognized(gesture)
+                    out += AdvancedGestureSignal.Recognized(gesture)
                 } else {
-                    out += ExtrasGestureSignal.DragStart
-                    out += ExtrasGestureSignal.DragBy(dx, dy)
-                    out += ExtrasGestureSignal.DragEnd
+                    out += AdvancedGestureSignal.DragStart
+                    out += AdvancedGestureSignal.DragBy(dx, dy)
+                    out += AdvancedGestureSignal.DragEnd
                 }
             }
 
             State.DRAGGING -> {
-                out += ExtrasGestureSignal.DragEnd
+                out += AdvancedGestureSignal.DragEnd
             }
 
             State.IDLE, State.DONE -> Unit
@@ -204,10 +204,10 @@ class ExtrasGestureRecognizer(
         return out
     }
 
-    fun cancel(): List<ExtrasGestureSignal> {
-        val out = ArrayList<ExtrasGestureSignal>()
+    fun cancel(): List<AdvancedGestureSignal> {
+        val out = ArrayList<AdvancedGestureSignal>()
         if (!ignoredMultiTouch && state == State.DRAGGING) {
-            out += ExtrasGestureSignal.DragEnd
+            out += AdvancedGestureSignal.DragEnd
         }
         activePointers.clear()
         ignoredMultiTouch = false
@@ -228,24 +228,24 @@ class ExtrasGestureRecognizer(
         return null
     }
 
-    private fun advanceActive(timeMs: Long): MutableList<ExtrasGestureSignal> {
-        val out = ArrayList<ExtrasGestureSignal>()
+    private fun advanceActive(timeMs: Long): MutableList<AdvancedGestureSignal> {
+        val out = ArrayList<AdvancedGestureSignal>()
         if (state == State.PRESSED && timeMs - downTimeMs >= timings.holdMs) {
             flushPendingBeforeNonTap(out)
             state = State.HELD
-            out += ExtrasGestureSignal.HoldStarted
+            out += AdvancedGestureSignal.HoldStarted
         } else if (state == State.MOVING && timeMs - downTimeMs >= flickMaxDurationMs) {
             flushPendingBeforeNonTap(out)
             state = State.DRAGGING
-            out += ExtrasGestureSignal.DragStart
-            out += ExtrasGestureSignal.DragBy(movingDx, movingDy)
+            out += AdvancedGestureSignal.DragStart
+            out += AdvancedGestureSignal.DragBy(movingDx, movingDy)
         }
         return out
     }
 
-    private fun handleTapUp(timeMs: Long): List<ExtrasGestureSignal> {
-        if (!multiTapEnabled) return listOf(ExtrasGestureSignal.Recognized(GestureId.TAP))
-        val out = ArrayList<ExtrasGestureSignal>()
+    private fun handleTapUp(timeMs: Long): List<AdvancedGestureSignal> {
+        if (!multiTapEnabled) return listOf(AdvancedGestureSignal.Recognized(GestureId.TAP))
+        val out = ArrayList<AdvancedGestureSignal>()
         if (pendingTapCount > 0 && pendingDeadlineMs < timeMs) {
             emitPending(out)
         }
@@ -258,7 +258,7 @@ class ExtrasGestureRecognizer(
                 else -> GestureId.TAP
             }
             clearPendingTaps()
-            out += ExtrasGestureSignal.Recognized(gesture)
+            out += AdvancedGestureSignal.Recognized(gesture)
         } else {
             pendingTapCount = count
             pendingDeadlineMs = timeMs + timings.doubleTapMs
@@ -266,21 +266,21 @@ class ExtrasGestureRecognizer(
         return out
     }
 
-    private fun resolvePendingAt(timeMs: Long, out: MutableList<ExtrasGestureSignal>) {
+    private fun resolvePendingAt(timeMs: Long, out: MutableList<AdvancedGestureSignal>) {
         if (pendingTapCount > 0 && pendingDeadlineMs <= timeMs) {
             emitPending(out)
         }
     }
 
-    private fun flushPendingBeforeNonTap(out: MutableList<ExtrasGestureSignal>) {
+    private fun flushPendingBeforeNonTap(out: MutableList<AdvancedGestureSignal>) {
         if (pendingTapCount > 0) {
             emitPending(out)
         }
     }
 
-    private fun emitPending(out: MutableList<ExtrasGestureSignal>) {
+    private fun emitPending(out: MutableList<AdvancedGestureSignal>) {
         if (pendingTapCount <= 0) return
-        out += ExtrasGestureSignal.Recognized(pendingGesture())
+        out += AdvancedGestureSignal.Recognized(pendingGesture())
         clearPendingTaps()
     }
 
@@ -321,38 +321,38 @@ class ExtrasGestureRecognizer(
         return sqrt(dx * dx + dy * dy)
     }
 
-    private fun direction(dx: Float, dy: Float): ExtrasGestureDirection {
+    private fun direction(dx: Float, dy: Float): AdvancedGestureDirection {
         return if (abs(dx) > abs(dy)) {
-            if (dx < 0f) ExtrasGestureDirection.LEFT else ExtrasGestureDirection.RIGHT
+            if (dx < 0f) AdvancedGestureDirection.LEFT else AdvancedGestureDirection.RIGHT
         } else {
-            if (dy < 0f) ExtrasGestureDirection.UP else ExtrasGestureDirection.DOWN
+            if (dy < 0f) AdvancedGestureDirection.UP else AdvancedGestureDirection.DOWN
         }
     }
 
-    private fun swipeId(direction: ExtrasGestureDirection): GestureId {
+    private fun swipeId(direction: AdvancedGestureDirection): GestureId {
         return when (direction) {
-            ExtrasGestureDirection.UP -> GestureId.SWIPE_UP
-            ExtrasGestureDirection.DOWN -> GestureId.SWIPE_DOWN
-            ExtrasGestureDirection.LEFT -> GestureId.SWIPE_LEFT
-            ExtrasGestureDirection.RIGHT -> GestureId.SWIPE_RIGHT
+            AdvancedGestureDirection.UP -> GestureId.SWIPE_UP
+            AdvancedGestureDirection.DOWN -> GestureId.SWIPE_DOWN
+            AdvancedGestureDirection.LEFT -> GestureId.SWIPE_LEFT
+            AdvancedGestureDirection.RIGHT -> GestureId.SWIPE_RIGHT
         }
     }
 
-    private fun longSwipeId(direction: ExtrasGestureDirection): GestureId {
+    private fun longSwipeId(direction: AdvancedGestureDirection): GestureId {
         return when (direction) {
-            ExtrasGestureDirection.UP -> GestureId.LONG_SWIPE_UP
-            ExtrasGestureDirection.DOWN -> GestureId.LONG_SWIPE_DOWN
-            ExtrasGestureDirection.LEFT -> GestureId.LONG_SWIPE_LEFT
-            ExtrasGestureDirection.RIGHT -> GestureId.LONG_SWIPE_RIGHT
+            AdvancedGestureDirection.UP -> GestureId.LONG_SWIPE_UP
+            AdvancedGestureDirection.DOWN -> GestureId.LONG_SWIPE_DOWN
+            AdvancedGestureDirection.LEFT -> GestureId.LONG_SWIPE_LEFT
+            AdvancedGestureDirection.RIGHT -> GestureId.LONG_SWIPE_RIGHT
         }
     }
 
-    private fun holdSwipeId(direction: ExtrasGestureDirection): GestureId {
+    private fun holdSwipeId(direction: AdvancedGestureDirection): GestureId {
         return when (direction) {
-            ExtrasGestureDirection.UP -> GestureId.HOLD_UP
-            ExtrasGestureDirection.DOWN -> GestureId.HOLD_DOWN
-            ExtrasGestureDirection.LEFT -> GestureId.HOLD_LEFT
-            ExtrasGestureDirection.RIGHT -> GestureId.HOLD_RIGHT
+            AdvancedGestureDirection.UP -> GestureId.HOLD_UP
+            AdvancedGestureDirection.DOWN -> GestureId.HOLD_DOWN
+            AdvancedGestureDirection.LEFT -> GestureId.HOLD_LEFT
+            AdvancedGestureDirection.RIGHT -> GestureId.HOLD_RIGHT
         }
     }
 
@@ -362,8 +362,8 @@ class ExtrasGestureRecognizer(
     }
 }
 
-class ExtrasGestureAdapter(
-    private val delegate: ExtrasGestureRecognizer,
+class AdvancedGestureAdapter(
+    private val delegate: AdvancedGestureRecognizer,
     private val interceptRecognized: (GestureId) -> Boolean = { false },
 ) : DockGestureRecognizer {
     override fun onDown(pointerId: Int, x: Float, y: Float, timeMs: Long): List<GestureEvent> {
@@ -388,20 +388,20 @@ class ExtrasGestureAdapter(
 
     override fun nextDeadlineMs(): Long? = delegate.nextDeadlineMs()
 
-    private fun List<ExtrasGestureSignal>.toEvents(): List<GestureEvent> {
+    private fun List<AdvancedGestureSignal>.toEvents(): List<GestureEvent> {
         if (isEmpty()) return emptyList()
         val events = ArrayList<GestureEvent>(size)
         for (signal in this) {
             when (signal) {
-                is ExtrasGestureSignal.Recognized -> {
+                is AdvancedGestureSignal.Recognized -> {
                     if (interceptRecognized(signal.gesture)) continue
                     events += GestureEvent.Recognized(signal.gesture)
                 }
 
-                ExtrasGestureSignal.HoldStarted -> events += GestureEvent.HoldStarted
-                ExtrasGestureSignal.DragStart -> events += GestureEvent.DragStart
-                is ExtrasGestureSignal.DragBy -> events += GestureEvent.DragBy(signal.dx, signal.dy)
-                ExtrasGestureSignal.DragEnd -> events += GestureEvent.DragEnd
+                AdvancedGestureSignal.HoldStarted -> events += GestureEvent.HoldStarted
+                AdvancedGestureSignal.DragStart -> events += GestureEvent.DragStart
+                is AdvancedGestureSignal.DragBy -> events += GestureEvent.DragBy(signal.dx, signal.dy)
+                AdvancedGestureSignal.DragEnd -> events += GestureEvent.DragEnd
             }
         }
         return events

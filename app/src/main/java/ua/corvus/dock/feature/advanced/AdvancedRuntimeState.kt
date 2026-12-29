@@ -1,12 +1,12 @@
-package ua.corvus.dock.feature.extras
+package ua.corvus.dock.feature.advanced
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-object ExtrasRuntimeState {
+object AdvancedRuntimeState {
     @Volatile
-    var settings: ExtrasSettings = ExtrasSettings()
+    var settings: AdvancedSettings = AdvancedSettings()
         private set
 
     @Volatile
@@ -16,7 +16,7 @@ object ExtrasRuntimeState {
     private val _chargeRing = MutableStateFlow(ChargeRingState())
     val chargeRing: StateFlow<ChargeRingState> get() = _chargeRing.asStateFlow()
 
-    fun updateSettings(settings: ExtrasSettings) {
+    fun updateSettings(settings: AdvancedSettings) {
         val normalized = settings.normalized()
         this.settings = normalized
         if (!normalized.toggles.chargeRing) {

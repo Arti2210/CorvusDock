@@ -1,9 +1,9 @@
-package ua.corvus.dock.feature.extras
+package ua.corvus.dock.feature.advanced
 
 import ua.corvus.dock.gesture.GestureId
 
-object ExtrasKeys {
-    const val PREFIX = "corvus.extras."
+object AdvancedKeys {
+    const val PREFIX = "corvus.advanced."
     const val GLOVE_MODE = PREFIX + "glove_mode"
     const val CHARGE_RING = PREFIX + "charge_ring"
     const val MACROS_ENABLED = PREFIX + "macros_enabled"
@@ -21,48 +21,48 @@ object ExtrasKeys {
     fun smartPosition(packageName: String): String = SMART_POSITION_PREFIX + packageName
 }
 
-object ExtrasCodec {
-    fun decode(raw: Map<String, Any?>): ExtrasSettings {
-        val defaults = ExtrasSettings()
-        val toggles = ExtrasToggles(
-            gloveMode = raw.bool(ExtrasKeys.GLOVE_MODE, defaults.toggles.gloveMode),
-            chargeRing = raw.bool(ExtrasKeys.CHARGE_RING, defaults.toggles.chargeRing),
-            macros = raw.bool(ExtrasKeys.MACROS_ENABLED, defaults.toggles.macros),
-            customSkins = raw.bool(ExtrasKeys.CUSTOM_SKINS_ENABLED, defaults.toggles.customSkins),
+object AdvancedCodec {
+    fun decode(raw: Map<String, Any?>): AdvancedSettings {
+        val defaults = AdvancedSettings()
+        val toggles = AdvancedToggles(
+            gloveMode = raw.bool(AdvancedKeys.GLOVE_MODE, defaults.toggles.gloveMode),
+            chargeRing = raw.bool(AdvancedKeys.CHARGE_RING, defaults.toggles.chargeRing),
+            macros = raw.bool(AdvancedKeys.MACROS_ENABLED, defaults.toggles.macros),
+            customSkins = raw.bool(AdvancedKeys.CUSTOM_SKINS_ENABLED, defaults.toggles.customSkins),
             smartPosition = raw.bool(
-                ExtrasKeys.SMART_POSITION_ENABLED,
+                AdvancedKeys.SMART_POSITION_ENABLED,
                 defaults.toggles.smartPosition,
             ),
         )
 
         val macros = LinkedHashMap<GestureId, List<MacroStep>>()
         for (gesture in GestureId.entries) {
-            val steps = MacroModel.decodeSteps(raw[ExtrasKeys.macro(gesture)] as? String)
+            val steps = MacroModel.decodeSteps(raw[AdvancedKeys.macro(gesture)] as? String)
             if (MacroModel.isValid(steps)) macros[gesture] = steps
         }
 
-        val skins = CustomSkinCodec.decode(raw[ExtrasKeys.CUSTOM_SKINS] as? String)
-        val selectedSkin = (raw[ExtrasKeys.SELECTED_CUSTOM_SKIN] as? String)?.trim()
+        val skins = CustomSkinCodec.decode(raw[AdvancedKeys.CUSTOM_SKINS] as? String)
+        val selectedSkin = (raw[AdvancedKeys.SELECTED_CUSTOM_SKIN] as? String)?.trim()
 
-        val selectedPackages = (raw[ExtrasKeys.SMART_PACKAGES] as? String)
+        val selectedPackages = (raw[AdvancedKeys.SMART_PACKAGES] as? String)
             .orEmpty()
             .split(',')
             .map { it.trim() }
             .filter { it.isNotEmpty() }
             .toSet()
 
-        val fallback = SmartPositionModel.decodePosition(raw[ExtrasKeys.SMART_BASE] as? String)
+        val fallback = SmartPositionModel.decodePosition(raw[AdvancedKeys.SMART_BASE] as? String)
             ?: AppPosition()
 
         val positions = LinkedHashMap<String, AppPosition>()
         for ((key, value) in raw) {
-            if (!key.startsWith(ExtrasKeys.SMART_POSITION_PREFIX)) continue
-            val packageName = key.removePrefix(ExtrasKeys.SMART_POSITION_PREFIX)
+            if (!key.startsWith(AdvancedKeys.SMART_POSITION_PREFIX)) continue
+            val packageName = key.removePrefix(AdvancedKeys.SMART_POSITION_PREFIX)
             val position = SmartPositionModel.decodePosition(value as? String) ?: continue
             positions[packageName] = position
         }
 
-        return ExtrasSettings(
+        return AdvancedSettings(
             toggles = toggles,
             macros = macros,
             customSkins = skins,
@@ -75,32 +75,32 @@ object ExtrasCodec {
         ).normalized()
     }
 
-    fun encode(settings: ExtrasSettings): Map<String, Any?> {
+    fun encode(settings: AdvancedSettings): Map<String, Any?> {
         val normalized = settings.normalized()
         val result = LinkedHashMap<String, Any?>()
-        result[ExtrasKeys.GLOVE_MODE] = normalized.toggles.gloveMode
-        result[ExtrasKeys.CHARGE_RING] = normalized.toggles.chargeRing
-        result[ExtrasKeys.MACROS_ENABLED] = normalized.toggles.macros
-        result[ExtrasKeys.CUSTOM_SKINS_ENABLED] = normalized.toggles.customSkins
-        result[ExtrasKeys.SMART_POSITION_ENABLED] = normalized.toggles.smartPosition
+        result[AdvancedKeys.GLOVE_MODE] = normalized.toggles.gloveMode
+        result[AdvancedKeys.CHARGE_RING] = normalized.toggles.chargeRing
+        result[AdvancedKeys.MACROS_ENABLED] = normalized.toggles.macros
+        result[AdvancedKeys.CUSTOM_SKINS_ENABLED] = normalized.toggles.customSkins
+        result[AdvancedKeys.SMART_POSITION_ENABLED] = normalized.toggles.smartPosition
         for ((gesture, steps) in normalized.macros) {
-            result[ExtrasKeys.macro(gesture)] = MacroModel.encodeSteps(steps)
+            result[AdvancedKeys.macro(gesture)] = MacroModel.encodeSteps(steps)
         }
         if (normalized.customSkins.isNotEmpty()) {
-            result[ExtrasKeys.CUSTOM_SKINS] = CustomSkinCodec.encode(normalized.customSkins)
+            result[AdvancedKeys.CUSTOM_SKINS] = CustomSkinCodec.encode(normalized.customSkins)
         }
         normalized.selectedCustomSkinId?.let { id ->
-            result[ExtrasKeys.SELECTED_CUSTOM_SKIN] = id
+            result[AdvancedKeys.SELECTED_CUSTOM_SKIN] = id
         }
         val smart = normalized.smartPosition
         if (smart.fallback != AppPosition()) {
-            result[ExtrasKeys.SMART_BASE] = SmartPositionModel.encodePosition(smart.fallback)
+            result[AdvancedKeys.SMART_BASE] = SmartPositionModel.encodePosition(smart.fallback)
         }
         if (smart.selectedPackages.isNotEmpty()) {
-            result[ExtrasKeys.SMART_PACKAGES] = smart.selectedPackages.sorted().joinToString(",")
+            result[AdvancedKeys.SMART_PACKAGES] = smart.selectedPackages.sorted().joinToString(",")
         }
         for ((packageName, position) in smart.positions) {
-            result[ExtrasKeys.smartPosition(packageName)] =
+            result[AdvancedKeys.smartPosition(packageName)] =
                 SmartPositionModel.encodePosition(position)
         }
         return result

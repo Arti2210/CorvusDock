@@ -1,4 +1,4 @@
-package ua.corvus.dock.feature.extras
+package ua.corvus.dock.feature.advanced
 
 import android.content.Context
 import androidx.datastore.core.DataStore
@@ -17,24 +17,24 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 
-private val Context.extrasDataStore: DataStore<Preferences> by preferencesDataStore(
-    name = "corvus_dock_extras",
+private val Context.advancedDataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "corvus_dock_advanced",
     corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
 )
 
-class ExtrasSettingsRepository private constructor(context: Context) {
-    private val dataStore = context.applicationContext.extrasDataStore
+class AdvancedSettingsRepository private constructor(context: Context) {
+    private val dataStore = context.applicationContext.advancedDataStore
 
-    val settings: Flow<ExtrasSettings> = dataStore.data
+    val settings: Flow<AdvancedSettings> = dataStore.data
         .catch { emit(emptyPreferences()) }
-        .map { preferences -> ExtrasCodec.decode(preferences.asRawMap()) }
+        .map { preferences -> AdvancedCodec.decode(preferences.asRawMap()) }
 
-    suspend fun update(transform: (ExtrasSettings) -> ExtrasSettings) {
+    suspend fun update(transform: (AdvancedSettings) -> AdvancedSettings) {
         dataStore.edit { preferences ->
-            val current = ExtrasCodec.decode(preferences.asRawMap())
+            val current = AdvancedCodec.decode(preferences.asRawMap())
             val next = transform(current).normalized()
             preferences.clear()
-            for ((name, value) in ExtrasCodec.encode(next)) {
+            for ((name, value) in AdvancedCodec.encode(next)) {
                 preferences.putRaw(name, value)
             }
         }
@@ -60,11 +60,11 @@ class ExtrasSettingsRepository private constructor(context: Context) {
 
     companion object {
         @Volatile
-        private var instance: ExtrasSettingsRepository? = null
+        private var instance: AdvancedSettingsRepository? = null
 
-        fun get(context: Context): ExtrasSettingsRepository {
+        fun get(context: Context): AdvancedSettingsRepository {
             return instance ?: synchronized(this) {
-                instance ?: ExtrasSettingsRepository(context).also { instance = it }
+                instance ?: AdvancedSettingsRepository(context).also { instance = it }
             }
         }
     }
