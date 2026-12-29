@@ -8,9 +8,28 @@ import ua.corvus.dock.gesture.GesturePreferences
 data class AppearanceSettings(
     val diameterDp: Float = DEFAULT_DIAMETER_DP,
     val skinId: String = SkinId.CROW_WING.id,
+    val primaryColor: Int = DEFAULT_PRIMARY_COLOR,
+    val accentColor: Int = DEFAULT_ACCENT_COLOR,
+    val opacity: Float = 1f,
+    val shape: DockShape = DockShape.CIRCLE,
+    val bevel: Float = 0.5f,
+    val depth: Float = 0.5f,
+    val shadowRadius: Float = 0.5f,
+    val shadowOffset: Float = 0.5f,
+    val shadowStrength: Float = 0.5f,
+    val highlight: Float = 0.5f,
+    val emblem: EmblemKind = EmblemKind.DOT,
+    val emblemSize: Float = 0.5f,
+    val emblemColor: Int = DEFAULT_EMBLEM_COLOR,
+    val customEmblemUri: String? = null,
+    val useMaterialYou: Boolean = false,
+    val recentColors: List<Int> = emptyList(),
 ) {
     companion object {
         const val DEFAULT_DIAMETER_DP = 34f
+        val DEFAULT_PRIMARY_COLOR: Int = 0xFF0E1016.toInt()
+        val DEFAULT_ACCENT_COLOR: Int = 0xFF8A5FC4.toInt()
+        val DEFAULT_EMBLEM_COLOR: Int = 0xFFE9EAF2.toInt()
     }
 }
 

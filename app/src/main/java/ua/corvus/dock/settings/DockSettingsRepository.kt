@@ -59,11 +59,25 @@ class DockSettingsRepository private constructor(context: Context) {
 
     suspend fun setAppearance(appearance: AppearanceSettings) {
         if (!appearance.diameterDp.isFinite() || appearance.diameterDp <= 0f) return
-        val normalizedSkin = SkinId.fromId(appearance.skinId)?.id ?: SkinId.CROW_WING.id
+        val normalized = SettingsCodec.decodeAppearance(SettingsCodec.encodeAppearance(appearance))
         dataStore.edit { preferences ->
             preferences.ensureSchemaVersion()
-            preferences[floatPreferencesKey(SettingsKeys.APPEARANCE_DIAMETER_DP)] = appearance.diameterDp
-            preferences[stringPreferencesKey(SettingsKeys.APPEARANCE_SKIN_ID)] = normalizedSkin
+            for ((name, value) in SettingsCodec.encodeAppearance(normalized)) {
+                preferences.putRaw(name, value)
+            }
+        }
+    }
+
+    suspend fun updateAppearance(transform: (AppearanceSettings) -> AppearanceSettings) {
+        dataStore.edit { preferences ->
+            preferences.ensureSchemaVersion()
+            val current = SettingsCodec.decode(preferences.asRawMap()).appearance
+            val updated = SettingsCodec.decodeAppearance(
+                SettingsCodec.encodeAppearance(transform(current)),
+            )
+            for ((name, value) in SettingsCodec.encodeAppearance(updated)) {
+                preferences.putRaw(name, value)
+            }
         }
     }
 
@@ -208,7 +222,7 @@ class DockSettingsRepository private constructor(context: Context) {
 
     private fun MutablePreferences.putRaw(name: String, value: Any?) {
         when (value) {
-            null -> Unit
+            null -> remove(stringPreferencesKey(name))
             is Boolean -> this[booleanPreferencesKey(name)] = value
             is Int -> this[intPreferencesKey(name)] = value
             is Long -> this[longPreferencesKey(name)] = value

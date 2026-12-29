@@ -64,7 +64,7 @@ object FeatureHooks {
         for (feature in features) {
             val hook = feature.appearance ?: continue
             try {
-                val renderer = hook.renderer(settings)
+                val renderer = hook.renderer(context, settings)
                 if (renderer != null) return renderer
             } catch (throwable: Throwable) {
                 LocalLog.error(feature.id, "appearance.renderer", throwable)

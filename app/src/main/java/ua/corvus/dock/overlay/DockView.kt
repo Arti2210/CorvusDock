@@ -257,6 +257,7 @@ class DockView(
     fun updatePresentation(renderer: DockRenderer?) {
         this.renderer = renderer
         notifyRendererSize()
+        updateTouchableRegion()
         invalidate()
     }
 
@@ -290,11 +291,14 @@ class DockView(
         state.dragging = isDragging
         val activeRenderer = renderer
         if (activeRenderer != null) {
+            val saveCount = canvas.save()
             val handled = try {
                 activeRenderer.draw(canvas, state)
             } catch (throwable: Throwable) {
                 LocalLog.error(activeRenderer.ownerId, "renderer.draw", throwable)
                 false
+            } finally {
+                canvas.restoreToCount(saveCount)
             }
             if (handled) return
         }
@@ -332,7 +336,7 @@ class DockView(
         if (
             !applyTouchableRegion &&
             event.actionMasked == MotionEvent.ACTION_DOWN &&
-            !isInsideCircle(event.x, event.y)
+            !isInsideDockShape(event.x, event.y)
         ) {
             return false
         }
@@ -453,9 +457,17 @@ class DockView(
         if (!applyTouchableRegion) return
         if (width <= 0 || height <= 0) return
         val radius = min(width.toFloat(), height.toFloat()) / 2f - shadowMarginPx
-        val region = Region()
-        for (band in CircleTouchRegion.bands(width, height, radius)) {
-            region.union(Rect(band.left, band.top, band.right, band.bottom))
+        val active = renderer
+        val customRegion = try {
+            active?.touchableRegion(width, height, radius)
+        } catch (throwable: Throwable) {
+            LocalLog.error(active?.ownerId ?: "dock", "renderer.touchableRegion", throwable)
+            null
+        }
+        val region = customRegion ?: Region().apply {
+            for (band in CircleTouchRegion.bands(width, height, radius)) {
+                union(Rect(band.left, band.top, band.right, band.bottom))
+            }
         }
         rootSurfaceControl?.setTouchableRegion(region)
     }
@@ -463,6 +475,21 @@ class DockView(
     fun clearTouchableRegion() {
         if (!applyTouchableRegion) return
         rootSurfaceControl?.setTouchableRegion(Region())
+    }
+
+    private fun isInsideDockShape(x: Float, y: Float): Boolean {
+        if (circleRadius <= 0f) return false
+        val active = renderer
+        if (active != null) {
+            val result = try {
+                active.hitTest(x, y, centerX, centerY, circleRadius)
+            } catch (throwable: Throwable) {
+                LocalLog.error(active.ownerId, "renderer.hitTest", throwable)
+                null
+            }
+            if (result != null) return result
+        }
+        return isInsideCircle(x, y)
     }
 
     private fun isInsideCircle(x: Float, y: Float): Boolean {
