@@ -75,6 +75,7 @@ class DockService : AccessibilityService(), DockServiceHost {
     private var cornerRadiusPx = 0
     private var keyboardTopPx = 0
     private var opacityConfig = DockOpacityConfig()
+    private var alphaMultiplier = 1f
     private var pos = Pos(0, 0)
     private var dragStartPos = Pos(0, 0)
 
@@ -319,10 +320,22 @@ class DockService : AccessibilityService(), DockServiceHost {
 
     override fun setDockOpacityConfig(config: DockOpacityConfig) {
         opacityConfig = config
-        dockView?.setOpacityConfig(
-            idle = config.idleOpacity,
-            active = config.activeOpacity,
-            delayMs = config.fadeDelayMs,
+        applyOpacityConfig(dockView)
+    }
+
+    override fun setDockAlphaMultiplier(alpha: Float) {
+        val normalized = if (alpha.isFinite()) alpha.coerceIn(0f, 1f) else 1f
+        if (normalized == alphaMultiplier) return
+        alphaMultiplier = normalized
+        applyOpacityConfig(dockView)
+    }
+
+    private fun applyOpacityConfig(view: DockView?) {
+        if (view == null) return
+        view.setOpacityConfig(
+            idle = (opacityConfig.idleOpacity * alphaMultiplier).coerceIn(0f, 1f),
+            active = (opacityConfig.activeOpacity * alphaMultiplier).coerceIn(0f, 1f),
+            delayMs = opacityConfig.fadeDelayMs,
         )
     }
 
@@ -484,11 +497,7 @@ class DockService : AccessibilityService(), DockServiceHost {
         )
         view.onGestureEvent = { event -> handleGesture(event) }
         applyGestureRecognizer(view)
-        view.setOpacityConfig(
-            idle = opacityConfig.idleOpacity,
-            active = opacityConfig.activeOpacity,
-            delayMs = opacityConfig.fadeDelayMs,
-        )
+        applyOpacityConfig(view)
         applyFeedbackConfig(view)
         view.updatePresentation(FeatureHooks.renderer(this, features, settings))
         return view

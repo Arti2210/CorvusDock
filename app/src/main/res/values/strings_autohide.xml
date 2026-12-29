@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autohide_settings_section">Автоховання й профілі</string>
+    <string name="autohide_keyword_fullscreen">повний екран відео гра ландшафт</string>
+    <string name="autohide_keyword_profiles">профілі програми жести прозорість</string>
+    <string name="autohide_fullscreen_title">Повноекранні відео й ігри</string>
+    <string name="autohide_fullscreen_show">Показувати</string>
+    <string name="autohide_fullscreen_half_hide">Напівховати за край</string>
+    <string name="autohide_fullscreen_hide">Ховати</string>
+    <string name="autohide_landscape_title">Ховати в ландшафті</string>
+    <string name="autohide_lockscreen_title">Ховати на екрані блокування</string>
+    <string name="autohide_home_title">Ховати на домашньому екрані</string>
+    <string name="autohide_selected_apps_title">Вибрані програми</string>
+    <string name="autohide_selected_apps_empty">Програм ще немає. Додайте програму зі списку нижче.</string>
+    <string name="autohide_add_section_title">Додати програму</string>
+    <string name="autohide_search_hint">Пошук програм</string>
+    <string name="autohide_add_button">Додати</string>
+    <string name="autohide_remove_button">Прибрати програму</string>
+    <string name="autohide_mode_title">Режим у програмі</string>
+    <string name="autohide_mode_hide">Ховати</string>
+    <string name="autohide_mode_half_hide">Напівховати</string>
+    <string name="autohide_mode_transparent">Прозорість</string>
+    <string name="autohide_alpha_title">Прозорість у програмі: %1$d%%</string>
+    <string name="autohide_gestures_title">Жести у програмі</string>
+    <string name="autohide_gesture_default">Як загалом</string>
+    <string name="autohide_gesture_tap">Тап</string>
+    <string name="autohide_gesture_double_tap">Подвійний тап</string>
+    <string name="autohide_gesture_triple_tap">Потрійний тап</string>
+    <string name="autohide_gesture_hold_release">Утримати й відпустити</string>
+    <string name="autohide_gesture_hold_left">Утримати + вліво</string>
+    <string name="autohide_gesture_hold_right">Утримати + вправо</string>
+    <string name="autohide_gesture_hold_up">Утримати + вгору</string>
+    <string name="autohide_gesture_hold_down">Утримати + вниз</string>
+    <string name="autohide_gesture_swipe_up">Свайп угору</string>
+    <string name="autohide_gesture_swipe_down">Свайп униз</string>
+    <string name="autohide_gesture_swipe_left">Свайп вліво</string>
+    <string name="autohide_gesture_swipe_right">Свайп вправо</string>
+    <string name="autohide_gesture_long_swipe_up">Довгий свайп угору</string>
+    <string name="autohide_gesture_long_swipe_down">Довгий свайп униз</string>
+    <string name="autohide_gesture_long_swipe_left">Довгий свайп вліво</string>
+    <string name="autohide_gesture_long_swipe_right">Довгий свайп вправо</string>
+    <string name="autohide_action_picker_title">Дія для жесту: %1$s</string>
+    <string name="autohide_close_button">Закрити</string>
+    <string name="autohide_no_matches">Нічого не знайдено</string>
+</resources>
