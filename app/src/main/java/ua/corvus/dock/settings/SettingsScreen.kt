@@ -18,7 +18,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
@@ -31,31 +33,65 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import ua.corvus.dock.Features
 import ua.corvus.dock.R
+import ua.corvus.dock.core.AppPalette
 import ua.corvus.dock.core.DockMetrics
 import ua.corvus.dock.core.FeatureHooks
 import ua.corvus.dock.core.SettingsSection
 import ua.corvus.dock.overlay.DockView
 
 @Composable
-fun CorvusDockTheme(content: @Composable () -> Unit) {
+fun CorvusDockTheme(
+    palette: AppPalette = AppPalette.default(),
+    content: @Composable () -> Unit,
+) {
     MaterialTheme(
-        colorScheme = CorvusDockColors,
+        colorScheme = palette.toColorScheme(),
         content = content,
     )
 }
 
-private val CorvusDockColors = darkColorScheme(
-    primary = Color(0xFF8E9AE0),
-    onPrimary = Color(0xFF0E1016),
-    secondary = Color(0xFFA98BD8),
-    onSecondary = Color(0xFF0E1016),
-    background = Color(0xFF0E1016),
-    onBackground = Color(0xFFE9EAF2),
-    surface = Color(0xFF171A24),
-    onSurface = Color(0xFFE9EAF2),
-    surfaceVariant = Color(0xFF171A24),
-    onSurfaceVariant = Color(0xFFE9EAF2),
-)
+private fun AppPalette.toColorScheme(): ColorScheme {
+    val primaryColor = Color(primary)
+    val onPrimaryColor = Color(onPrimary)
+    val secondaryColor = Color(secondary)
+    val onSecondaryColor = Color(onSecondary)
+    val backgroundColor = Color(background)
+    val onBackgroundColor = Color(onBackground)
+    val surfaceColor = Color(surface)
+    val onSurfaceColor = Color(onSurface)
+    val surfaceVariantColor = Color(surfaceVariant)
+    val onSurfaceVariantColor = Color(onSurfaceVariant)
+    val outlineColor = Color(outline)
+    return if (dark) {
+        darkColorScheme(
+            primary = primaryColor,
+            onPrimary = onPrimaryColor,
+            secondary = secondaryColor,
+            onSecondary = onSecondaryColor,
+            background = backgroundColor,
+            onBackground = onBackgroundColor,
+            surface = surfaceColor,
+            onSurface = onSurfaceColor,
+            surfaceVariant = surfaceVariantColor,
+            onSurfaceVariant = onSurfaceVariantColor,
+            outline = outlineColor,
+        )
+    } else {
+        lightColorScheme(
+            primary = primaryColor,
+            onPrimary = onPrimaryColor,
+            secondary = secondaryColor,
+            onSecondary = onSecondaryColor,
+            background = backgroundColor,
+            onBackground = onBackgroundColor,
+            surface = surfaceColor,
+            onSurface = onSurfaceColor,
+            surfaceVariant = surfaceVariantColor,
+            onSurfaceVariant = onSurfaceVariantColor,
+            outline = outlineColor,
+        )
+    }
+}
 
 @Composable
 fun SettingsScreen(

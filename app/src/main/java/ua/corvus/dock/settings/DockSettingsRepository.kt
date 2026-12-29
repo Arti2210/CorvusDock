@@ -78,6 +78,20 @@ class DockSettingsRepository private constructor(context: Context) {
         }
     }
 
+    suspend fun setThemeId(themeId: String) {
+        val normalized = themeId.trim()
+        if (
+            normalized.isEmpty() || normalized.length > 40 ||
+            normalized.any { it !in 'a'..'z' && it !in '0'..'9' && it != '_' }
+        ) {
+            return
+        }
+        dataStore.edit { preferences ->
+            preferences.ensureSchemaVersion()
+            preferences[stringPreferencesKey(SettingsKeys.UI_THEME_ID)] = normalized
+        }
+    }
+
     suspend fun setGestureAction(gesture: GestureId, action: ActionId) {
         dataStore.edit { preferences ->
             preferences.ensureSchemaVersion()

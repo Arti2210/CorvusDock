@@ -78,6 +78,22 @@ object FeatureHooks {
         }
     }
 
+    fun uiPalette(
+        context: Context,
+        features: List<DockFeature>,
+        settings: DockSettings,
+    ): AppPalette {
+        for (feature in features) {
+            val hook = feature.theme ?: continue
+            try {
+                return hook.palette(context, settings)
+            } catch (throwable: Throwable) {
+                LocalLog.error(feature.id, "theme.palette", throwable)
+            }
+        }
+        return AppPalette.default()
+    }
+
     fun settingsSections(features: List<DockFeature>): List<SettingsSection> {
         return collect(features, "settings.sections") { feature ->
             feature.settings?.sections()

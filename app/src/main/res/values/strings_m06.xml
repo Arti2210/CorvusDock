@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="m06_section_title">Теми й мова</string>
+    <string name="m06_theme_group_title">Тема застосунку</string>
+    <string name="m06_theme_crow_dark">Крило ворона</string>
+    <string name="m06_theme_crow_dark_desc">Темна, за замовчуванням</string>
+    <string name="m06_theme_light">Світла</string>
+    <string name="m06_theme_light_desc">Світлий фон і темний текст</string>
+    <string name="m06_theme_black">Чорна</string>
+    <string name="m06_theme_black_desc">Чистий чорний фон для OLED</string>
+    <string name="m06_theme_amber">Янтарна</string>
+    <string name="m06_theme_amber_desc">Тепле янтарне скло</string>
+    <string name="m06_theme_tactical">Тактична</string>
+    <string name="m06_theme_tactical_desc">Матовий оливовий відтінок</string>
+    <string name="m06_theme_wallpaper">Зі шпалер</string>
+    <string name="m06_theme_wallpaper_desc">Кольори Material You зі шпалер</string>
+    <string name="m06_theme_system">Як у телефоні</string>
+    <string name="m06_theme_system_desc">Світла чи темна за системою</string>
+    <string name="m06_language_group_title">Мова</string>
+    <string name="m06_language_ukrainian">Українська</string>
+    <string name="m06_language_hint">Поки доступна лише українська. Інші мови з’являться пізніше.</string>
+    <string name="m06_language_apply_failed">Не вдалося змінити мову застосунку</string>
+</resources>
