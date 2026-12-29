@@ -206,7 +206,7 @@
 
 ## 15. Збірка й встановлення
 
-- Gradle Kotlin DSL + wrapper. Збирати на x86_64 VPS або в GitHub Actions, не в Termux.
+- Gradle Kotlin DSL + wrapper. Збирати в GitHub Actions або локально, не в Termux.
 - Release, підписаний **власним keystore**. Keystore і паролі не комітити, зробити копію: без нього не оновити APK без видалення.
 - Віддати: `CorvusDock-<версія>.apk`, SHA-256, README.
 
@@ -214,8 +214,8 @@
 
 ```bash
 pkg install android-tools
-adb pair 127.0.0.1:PAIR_PORT
-adb connect 127.0.0.1:PORT
+adb pair <адреса>:PAIR_PORT
+adb connect <адреса>:<порт>
 adb install -r CorvusDock.apk
 adb shell pm grant ua.corvus.dock android.permission.WRITE_SECURE_SETTINGS
 ```

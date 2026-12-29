@@ -1,7 +1,7 @@
 # Критика брифу 0.2
 
 - Об'єкт: `docs/BRIEF_0_2.md` (73 рядки)
-- Контекст: `docs/TZ.md`, код фази 1 у `app/src`, Android SDK 37 у `/opt/android-sdk`
+- Контекст: `docs/TZ.md`, код фази 1 у `app/src`, Android SDK 37 у середовищі Android SDK
 - Вердикт: **ПОТРІБНІ ПРАВКИ**
 
 ## CRITICAL/HIGH

@@ -6,7 +6,7 @@
 перевірив на Xiaomi/HyperOS: не зламати.
 
 ## Загальні правила (для кожного модуля)
-- Писати лише в /root/CorvusDock. Без заглушок і TODO: кожен пункт меню працює або його немає.
+- Писати лише в цей репозиторій. Без заглушок і TODO: кожен пункт меню працює або його немає.
 - Без INTERNET. Єдиний manifest-allowlist у M00: REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, POST_NOTIFICATIONS, VIBRATE, WRITE_SETTINGS, WRITE_SECURE_SETTINGS (M07 показує статус/інструкції для всіх). exported: тільки служба, плитка, launcher-activity (плюс окрема preferences-activity плитки під BIND_QUICK_SETTINGS_TILE, якщо потрібна).
 - Рядки лише в res/values/ (українською). Release з ключем не збирати, keystore не чіпати, git push нема куди.
 - Недокументовані інтенти MIUI: resolveActivity + try/catch + fallback.
@@ -29,7 +29,7 @@
 - Виняток у модулі ловиться на межі гачка: служба не падає, модуль пише в локальний лог.
 - Один модуль = коміт(и) з префіксом «[Mxx]» і git-тег mxx (анотований) на останньому. docs/modules/Mxx.md: файли,
   що робить, як переробити чи вимкнути, що не перевірено, нумерований чекліст для телефона (Mxx.1, Mxx.2 ...).
-- Після кожного модуля зелені: ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug . ANDROID_HOME=/opt/android-sdk.
+- Після кожного модуля зелені: ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug . ANDROID_HOME (середовище Android SDK).
 
 ## Модулі (по порядку)
 M00 Основа. Інтерфейс DockFeature з гачками й спільні core-моделі, Features.kt поза core, єдиний manifest-allowlist

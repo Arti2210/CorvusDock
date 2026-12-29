@@ -1,19 +1,18 @@
 # Бриф: CorvusDock, фаза 1 (редакція 2, після критика)
 
-Виконавець: otm (opencode). Куратор: Claude. Дата: 29.12.2026.
-Проєкт: `/root/CorvusDock` (власний git). Повне ТЗ: `docs/TZ.md`. Дизайн: `docs/design.py`,
+Дата: 29.12.2026.
+Проєкт: цей репозиторій (власний git). Повне ТЗ: `docs/TZ.md`. Дизайн: `docs/design.py`,
 `docs/corvusdock-design.png`: береться варіант «А. Перо» (функція `feather()`), лише він.
 Коментарі в коді й рядки інтерфейсу українською. Жодних TODO, заглушок і кнопок, що нічого не роблять.
 
 ## Межі
-- Писати ЛИШЕ всередині `/root/CorvusDock`. Журнал задач і сигнали веде куратор, тобі їх писати не треба.
+- Писати ЛИШЕ всередині цього репозиторію. Журнал задач і сигнали веде куратор, тобі їх писати не треба.
 - Інші репозиторії, сервіси systemd, ключі підпису не чіпати. Нічого не пушити. Коміти в цьому репо дозволені й потрібні.
 - Залежності: Kotlin, `androidx.activity:activity-compose`, Compose BOM + `material3` + `ui`, JUnit 4. Більше нічого.
   DataStore/Flow з ТЗ §2 у фазі 1 не потрібні (прийдуть у фазі 2 зі збереженням позиції).
 
 ## Середовище і версії
-`export ANDROID_HOME=/opt/android-sdk`, JDK 21, `GRADLE_USER_HOME=/root/.gradle`, Gradle wrapper 9.7.1 (дистрибутив є,
-залежності завантажаться з мережі). `gradle/libs.versions.toml`, точні версії: AGP `9.5.3`, Kotlin `2.4.21`,
+`export ANDROID_HOME`, JDK 21, `GRADLE_USER_HOME` (локальне середовище), Gradle wrapper 9.7.1. `gradle/libs.versions.toml`, точні версії: AGP `9.5.3`, Kotlin `2.4.21`,
 compose-bom `2026.12.00`, activity-compose `1.13.1`, junit `4.13.2`.
 AGP 9 має вбудований Kotlin: `org.jetbrains.kotlin.android` НЕ підключати; версію Kotlin піднімати через
 `buildscript { dependencies { classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.21") } }` у кореневому

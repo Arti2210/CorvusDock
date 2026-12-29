@@ -1,6 +1,6 @@
 # Повторний аудит: `BRIEF_PHASE1.md` (редакція 2)
 
-- Об'єкт: `/root/CorvusDock/docs/BRIEF_PHASE1.md` (163 рядки)
+- Об'єкт: `docs/BRIEF_PHASE1.md` (163 рядки)
 - Порівняння: `docs/CRITIC_BRIEF.md`, `docs/TZ.md`, `docs/PLAN.md`, `docs/design.py`, Android SDK 37
 - Вердикт: **ПОТРІБНІ ПРАВКИ**
 
