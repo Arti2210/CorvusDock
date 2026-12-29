@@ -2,11 +2,18 @@ package ua.corvus.dock.gesture
 
 import kotlin.math.abs
 
+enum class HoldDirection {
+    LEFT,
+    RIGHT,
+    UP,
+    DOWN,
+}
+
 sealed interface GestureEvent {
-    data object Back : GestureEvent
-    data object Home : GestureEvent
-    data object Recents : GestureEvent
+    data object Tap : GestureEvent
     data object HoldStarted : GestureEvent
+    data object HoldRelease : GestureEvent
+    data class HoldSwipe(val direction: HoldDirection) : GestureEvent
     data object DragStart : GestureEvent
     data class DragBy(val dx: Float, val dy: Float) : GestureEvent
     data object DragEnd : GestureEvent
@@ -77,15 +84,15 @@ class GestureClassifier(
             State.PRESSED -> {
                 state = State.IDLE
                 if (timeMs - downTimeMs < holdMs) {
-                    listOf(GestureEvent.Back)
+                    listOf(GestureEvent.Tap)
                 } else {
-                    listOf(GestureEvent.Home)
+                    listOf(GestureEvent.HoldRelease)
                 }
             }
 
             State.HELD -> {
                 state = State.IDLE
-                listOf(GestureEvent.Home)
+                listOf(GestureEvent.HoldRelease)
             }
 
             State.DRAGGING -> {
@@ -136,9 +143,12 @@ class GestureClassifier(
         val absDy = abs(dy)
         if (absDx > slopPx && absDx > absDy) {
             state = State.DONE
-            events += GestureEvent.Recents
+            val direction = if (dx < 0f) HoldDirection.LEFT else HoldDirection.RIGHT
+            events += GestureEvent.HoldSwipe(direction)
         } else if (absDy > slopPx && absDy >= absDx) {
             state = State.DONE
+            val direction = if (dy < 0f) HoldDirection.UP else HoldDirection.DOWN
+            events += GestureEvent.HoldSwipe(direction)
         }
     }
 }

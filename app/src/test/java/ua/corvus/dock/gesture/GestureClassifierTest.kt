@@ -25,7 +25,7 @@ class GestureClassifierTest {
         )
 
         assertTrue(c.onDown(200f, 200f, 150L).isEmpty())
-        assertEquals(listOf(GestureEvent.Back), c.onUp(200L))
+        assertEquals(listOf(GestureEvent.Tap), c.onUp(200L))
     }
 
     @Test
@@ -45,7 +45,7 @@ class GestureClassifierTest {
         c.onDown(100f, 100f, 0L)
 
         assertEquals(
-            listOf(GestureEvent.HoldStarted, GestureEvent.Recents),
+            listOf(GestureEvent.HoldStarted, GestureEvent.HoldSwipe(HoldDirection.RIGHT)),
             c.onMove(130f, 100f, 350L),
         )
         assertTrue(c.onUp(400L).isEmpty())
@@ -57,7 +57,7 @@ class GestureClassifierTest {
         c.onDown(100f, 100f, 0L)
 
         assertEquals(
-            listOf(GestureEvent.HoldStarted),
+            listOf(GestureEvent.HoldStarted, GestureEvent.HoldSwipe(HoldDirection.DOWN)),
             c.onMove(100f, 140f, 400L),
         )
         assertTrue(c.onUp(450L).isEmpty())
@@ -69,7 +69,7 @@ class GestureClassifierTest {
         c.onDown(100f, 100f, 0L)
 
         assertEquals(listOf(GestureEvent.HoldStarted), c.onHoldTimeout())
-        assertEquals(listOf(GestureEvent.Home), c.onUp(350L))
+        assertEquals(listOf(GestureEvent.HoldRelease), c.onUp(350L))
     }
 
     @Test
@@ -77,7 +77,7 @@ class GestureClassifierTest {
         val c = classifier()
         c.onDown(100f, 100f, 0L)
 
-        assertEquals(listOf(GestureEvent.Back), c.onUp(349L))
+        assertEquals(listOf(GestureEvent.Tap), c.onUp(349L))
         assertTrue(c.onUp(350L).isEmpty())
     }
 
@@ -86,7 +86,7 @@ class GestureClassifierTest {
         val c = classifier()
         c.onDown(100f, 100f, 0L)
 
-        assertEquals(listOf(GestureEvent.Home), c.onUp(350L))
+        assertEquals(listOf(GestureEvent.HoldRelease), c.onUp(350L))
     }
 
     @Test
@@ -95,17 +95,20 @@ class GestureClassifierTest {
         c.onDown(100f, 100f, 0L)
         c.onHoldTimeout()
 
-        assertEquals(listOf(GestureEvent.Recents), c.onMove(40f, 110f, 400L))
+        assertEquals(listOf(GestureEvent.HoldSwipe(HoldDirection.LEFT)), c.onMove(40f, 110f, 400L))
         assertTrue(c.onUp(450L).isEmpty())
     }
 
     @Test
-    fun heldOnMoveVertical_emitsNothingAndDone() {
+    fun heldOnMoveVertical_emitsHoldSwipeDownAndDone() {
         val c = classifier()
         c.onDown(100f, 100f, 0L)
         c.onHoldTimeout()
 
-        assertTrue(c.onMove(110f, 160f, 400L).isEmpty())
+        assertEquals(
+            listOf(GestureEvent.HoldSwipe(HoldDirection.DOWN)),
+            c.onMove(110f, 160f, 400L),
+        )
         assertTrue(c.onUp(450L).isEmpty())
     }
 
@@ -115,7 +118,7 @@ class GestureClassifierTest {
         c.onDown(100f, 100f, 0L)
         c.onHoldTimeout()
 
-        assertEquals(listOf(GestureEvent.Home), c.onUp(400L))
+        assertEquals(listOf(GestureEvent.HoldRelease), c.onUp(400L))
     }
 
     @Test
@@ -192,7 +195,7 @@ class GestureClassifierTest {
     fun onHoldTimeout_afterUp_isIgnored() {
         val c = classifier()
         c.onDown(100f, 100f, 0L)
-        assertEquals(listOf(GestureEvent.Back), c.onUp(100L))
+        assertEquals(listOf(GestureEvent.Tap), c.onUp(100L))
 
         assertTrue(c.onHoldTimeout().isEmpty())
         assertTrue(c.onUp(200L).isEmpty())
@@ -235,16 +238,19 @@ class GestureClassifierTest {
         c.onDown(100f, 100f, 0L)
 
         assertTrue(c.onMove(120f, 100f, 100L).isEmpty())
-        assertEquals(listOf(GestureEvent.Back), c.onUp(100L))
+        assertEquals(listOf(GestureEvent.Tap), c.onUp(100L))
     }
 
     @Test
-    fun heldMoveWithEqualAbsDxAndAbsDy_doesNothingAndFinishes() {
+    fun heldMoveWithEqualAbsDxAndAbsDy_emitsVerticalSwipeAndFinishes() {
         val c = classifier()
         c.onDown(100f, 100f, 0L)
         c.onHoldTimeout()
 
-        assertTrue(c.onMove(150f, 150f, 400L).isEmpty())
+        assertEquals(
+            listOf(GestureEvent.HoldSwipe(HoldDirection.DOWN)),
+            c.onMove(150f, 150f, 400L),
+        )
         assertTrue(c.onUp(450L).isEmpty())
     }
 
@@ -253,7 +259,7 @@ class GestureClassifierTest {
         val c = classifier()
         c.onDown(100f, 100f, 1000L)
 
-        assertEquals(listOf(GestureEvent.Home), c.onUp(1350L))
+        assertEquals(listOf(GestureEvent.HoldRelease), c.onUp(1350L))
     }
 
     @Test
@@ -262,7 +268,7 @@ class GestureClassifierTest {
         c.onDown(100f, 100f, 1000L)
 
         assertEquals(
-            listOf(GestureEvent.HoldStarted, GestureEvent.Recents),
+            listOf(GestureEvent.HoldStarted, GestureEvent.HoldSwipe(HoldDirection.RIGHT)),
             c.onMove(140f, 100f, 1350L),
         )
     }
@@ -272,9 +278,47 @@ class GestureClassifierTest {
         val c = classifier()
         c.onDown(100f, 100f, 0L)
         c.onHoldTimeout()
-        assertEquals(listOf(GestureEvent.Recents), c.onMove(40f, 100f, 400L))
+        assertEquals(listOf(GestureEvent.HoldSwipe(HoldDirection.LEFT)), c.onMove(40f, 100f, 400L))
 
         assertTrue(c.onDown(300f, 300f, 500L).isEmpty())
-        assertEquals(listOf(GestureEvent.Back), c.onUp(600L))
+        assertEquals(listOf(GestureEvent.Tap), c.onUp(600L))
+    }
+
+    @Test
+    fun heldOnMoveVerticalUp_emitsHoldSwipeUp() {
+        val c = classifier()
+        c.onDown(100f, 100f, 0L)
+        c.onHoldTimeout()
+
+        assertEquals(
+            listOf(GestureEvent.HoldSwipe(HoldDirection.UP)),
+            c.onMove(110f, 40f, 400L),
+        )
+        assertTrue(c.onUp(450L).isEmpty())
+    }
+
+    @Test
+    fun heldOnMoveRight_emitsHoldSwipeRight() {
+        val c = classifier()
+        c.onDown(100f, 100f, 0L)
+        c.onHoldTimeout()
+
+        assertEquals(
+            listOf(GestureEvent.HoldSwipe(HoldDirection.RIGHT)),
+            c.onMove(180f, 100f, 400L),
+        )
+        assertTrue(c.onUp(450L).isEmpty())
+    }
+
+    @Test
+    fun pressedOnMoveAfterHoldVertical_emitsHoldStartedAndHoldSwipeDown() {
+        val c = classifier()
+        c.onDown(100f, 100f, 0L)
+
+        assertEquals(
+            listOf(GestureEvent.HoldStarted, GestureEvent.HoldSwipe(HoldDirection.UP)),
+            c.onMove(100f, 40f, 400L),
+        )
+        assertTrue(c.onUp(450L).isEmpty())
     }
 }

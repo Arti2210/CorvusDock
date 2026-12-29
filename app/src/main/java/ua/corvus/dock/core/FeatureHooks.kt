@@ -112,6 +112,12 @@ object FeatureHooks {
         }
     }
 
+    fun notifySystemActionsChanged(features: List<DockFeature>, host: DockServiceHost) {
+        each(features, "service.onSystemActionsChanged") { feature ->
+            feature.service?.onSystemActionsChanged(host)
+        }
+    }
+
     fun notifyWindowEvent(features: List<DockFeature>, host: DockServiceHost, event: DockWindowEvent) {
         each(features, "service.onWindowEvent") { feature ->
             feature.service?.onWindowEvent(host, event)

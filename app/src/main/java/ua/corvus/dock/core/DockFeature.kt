@@ -110,6 +110,8 @@ interface ServiceHook {
 
     fun onServiceDestroyed(host: DockServiceHost) = Unit
 
+    fun onSystemActionsChanged(host: DockServiceHost) = Unit
+
     fun onWindowEvent(host: DockServiceHost, event: DockWindowEvent) = Unit
 
     fun onConfigurationChanged(host: DockServiceHost, newConfig: Configuration) = Unit

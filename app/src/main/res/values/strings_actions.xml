@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_section_gestures">Жести</string>
+    <string name="gesture_tap">Тап</string>
+    <string name="gesture_double_tap">Подвійний тап</string>
+    <string name="gesture_hold_release">Утримати й відпустити</string>
+    <string name="gesture_hold_left">Утримати + вліво</string>
+    <string name="gesture_hold_right">Утримати + вправо</string>
+    <string name="gesture_hold_up">Утримати + вгору</string>
+    <string name="gesture_hold_down">Утримати + вниз</string>
+    <string name="gesture_drag_label">Перетягування</string>
+    <string name="gesture_drag_hint">Переміщення кружечка (не призначається)</string>
+    <string name="gesture_row_format">%1$s — %2$s</string>
+    <string name="gesture_reset_defaults">Повернути стандартні жести</string>
+    <string name="actions_group_navigation">Навігація</string>
+    <string name="actions_group_system">Система</string>
+    <string name="actions_group_media">Медіа</string>
+    <string name="actions_group_other">Інше</string>
+    <string name="action_dialog_title">Дія для жесту: %1$s</string>
+    <string name="action_cancel">Скасувати</string>
+</resources>
