@@ -8,6 +8,8 @@ import android.widget.Toast
 import ua.corvus.dock.R
 
 object SettingsNavigation {
+    const val EXTRA_INITIAL_SECTION = "ua.corvus.dock.initial_section"
+
     fun accessibilitySettingsIntent(): Intent {
         return Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
     }

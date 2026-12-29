@@ -66,6 +66,7 @@ class MainActivity : ComponentActivity() {
                         serviceEnabled = serviceEnabled.value,
                         settings = settings,
                         sections = sections,
+                        initialSectionId = intent?.getStringExtra(SettingsNavigation.EXTRA_INITIAL_SECTION),
                         onOpenAccessibilitySettings = {
                             launchIntent(
                                 SettingsNavigation.accessibilitySettingsIntent(),

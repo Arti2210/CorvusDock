@@ -140,11 +140,14 @@ fun SettingsScreen(
     sections: List<SettingsSection>,
     onOpenAccessibilitySettings: () -> Unit,
     onOpenAppDetails: () -> Unit,
+    initialSectionId: String? = null,
 ) {
     val context = LocalContext.current
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var drawerQuery by rememberSaveable { mutableStateOf("") }
-    var currentSectionId by rememberSaveable { mutableStateOf<String?>(null) }
+    var currentSectionId by rememberSaveable(initialSectionId) {
+        mutableStateOf(initialSectionId)
+    }
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
 
