@@ -109,6 +109,9 @@ fun ImprovementsSettingsContent() {
                 onValueChange = {
                     persist(settings.copy(touchZoneExtraDp = it))
                 },
+                onReset = {
+                    persist(settings.copy(touchZoneExtraDp = ImprovementsSettings.DEFAULT_TOUCH_EXTRA_DP))
+                },
             )
         }
 
@@ -146,7 +149,13 @@ fun ImprovementsSettingsContent() {
                 onClick = {
                     guardState = crashGuardStore.reset()
                     ImprovementsRuntime.crashGuardResetRequested = true
-                    persist(settings)
+                    scope.launch {
+                        try {
+                            repository.requestCrashGuardReset()
+                        } catch (throwable: Throwable) {
+                            LocalLog.error(FEATURE_ID, "resetCrashGuard", throwable)
+                        }
+                    }
                 },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -180,6 +189,13 @@ fun ImprovementsSettingsContent() {
                     TimerLogic.MAX_INTERVAL_SEC.toFloat(),
                 onValueChange = {
                     persist(settings.copy(timerIntervalSec = it.roundToInt()))
+                },
+                onReset = {
+                    persist(
+                        settings.copy(
+                            timerIntervalSec = ImprovementsSettings.DEFAULT_TIMER_INTERVAL_SEC,
+                        ),
+                    )
                 },
             )
             if (timers.isEmpty()) {
@@ -293,6 +309,13 @@ fun ImprovementsSettingsContent() {
                     onValueChange = {
                         persist(settings.copy(nightStartMinute = it.roundToInt()))
                     },
+                    onReset = {
+                        persist(
+                            settings.copy(
+                                nightStartMinute = ImprovementsSettings.DEFAULT_NIGHT_START_MINUTE,
+                            ),
+                        )
+                    },
                 )
                 LabeledSlider(
                     label = stringResource(R.string.improvements_night_end_label),
@@ -301,6 +324,13 @@ fun ImprovementsSettingsContent() {
                     valueRange = 0f..(ImprovementsSettings.MINUTES_PER_DAY - 1).toFloat(),
                     onValueChange = {
                         persist(settings.copy(nightEndMinute = it.roundToInt()))
+                    },
+                    onReset = {
+                        persist(
+                            settings.copy(
+                                nightEndMinute = ImprovementsSettings.DEFAULT_NIGHT_END_MINUTE,
+                            ),
+                        )
                     },
                 )
             }
@@ -384,6 +414,7 @@ private fun LabeledSlider(
     value: Float,
     valueRange: ClosedFloatingPointRange<Float>,
     onValueChange: (Float) -> Unit,
+    onReset: (() -> Unit)? = null,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
@@ -409,6 +440,14 @@ private fun LabeledSlider(
                 .fillMaxWidth()
                 .heightIn(min = 48.dp),
         )
+        if (onReset != null) {
+            TextButton(
+                onClick = onReset,
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
+                Text(stringResource(R.string.improvements_default))
+            }
+        }
     }
 }
 

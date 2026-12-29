@@ -33,6 +33,13 @@ class ImprovementsRepository private constructor(context: Context) {
             }
         }
 
+    suspend fun requestCrashGuardReset() {
+        dataStore.edit { preferences ->
+            val current = preferences[GUARD_RESET_KEY] ?: 0L
+            preferences[GUARD_RESET_KEY] = current + 1L
+        }
+    }
+
     suspend fun save(settings: ImprovementsSettings) {
         val normalized = settings.normalized()
         ImprovementsRuntime.settings = normalized
@@ -63,6 +70,8 @@ class ImprovementsRepository private constructor(context: Context) {
     }
 
     companion object {
+        private val GUARD_RESET_KEY = longPreferencesKey("corvus.improvements.guard_reset_seq")
+
         @Volatile
         private var instance: ImprovementsRepository? = null
 

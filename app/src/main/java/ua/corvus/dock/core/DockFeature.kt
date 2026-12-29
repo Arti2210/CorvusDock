@@ -159,6 +159,8 @@ interface DockServiceHost {
     fun setDockPosition(position: Pos) = Unit
 
     fun setDockOpacityConfig(config: DockOpacityConfig) = Unit
+
+    fun invalidateDock() = Unit
 }
 
 interface ServiceHook {

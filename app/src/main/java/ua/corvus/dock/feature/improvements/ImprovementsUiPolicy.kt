@@ -27,6 +27,10 @@ object ImprovementsUiPolicy {
             shouldRunUiTicker(visibility, screenAllowed(screenOn, reasons))
     }
 
+    fun tickIntervalMs(settings: ImprovementsSettings): Long {
+        return if (settings.timersEnabled) TIMER_TICK_MS else MINUTE_TICK_MS
+    }
+
     fun needsPeriodicRefresh(
         settings: ImprovementsSettings,
         visibility: VisibilityState,
@@ -37,4 +41,7 @@ object ImprovementsUiPolicy {
         if (settings.timersEnabled) return true
         return settings.nightEnabled && settings.nightTrigger == NightTrigger.SCHEDULE
     }
+
+    private const val TIMER_TICK_MS = 1_000L
+    private const val MINUTE_TICK_MS = 60_000L
 }

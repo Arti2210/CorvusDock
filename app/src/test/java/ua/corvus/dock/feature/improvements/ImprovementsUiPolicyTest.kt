@@ -16,6 +16,18 @@ class ImprovementsUiPolicyTest {
     }
 
     @Test
+    fun tickInterval_isOneSecondForTimersAndMinuteOtherwise() {
+        assertTrue(
+            ImprovementsUiPolicy.tickIntervalMs(ImprovementsSettings(timersEnabled = true)) ==
+                1_000L,
+        )
+        assertTrue(
+            ImprovementsUiPolicy.tickIntervalMs(ImprovementsSettings(timersEnabled = false)) ==
+                60_000L,
+        )
+    }
+
+    @Test
     fun timersUi_respectsSwitchVisibilityAndScreenReason() {
         val enabled = ImprovementsSettings(timersEnabled = true)
         assertTrue(

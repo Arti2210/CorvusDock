@@ -1,11 +1,13 @@
 package ua.corvus.dock.feature.improvements
 
+import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.Region
 import android.graphics.RegionIterator
+import java.util.Locale
 import kotlin.math.min
 import kotlin.math.roundToInt
 import ua.corvus.dock.actions.ActionId
@@ -16,6 +18,7 @@ import ua.corvus.dock.gesture.GestureId
 import ua.corvus.dock.overlay.CircleTouchRegion
 
 class ImprovementsRenderer(
+    private val context: Context,
     private val actions: Map<GestureId, ActionId>,
     fallbackDensity: Float,
     private val delegateProvider: () -> DockRenderer?,
@@ -45,6 +48,11 @@ class ImprovementsRenderer(
         style = Paint.Style.FILL
     }
     private val hintPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    private val hintTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textAlign = Paint.Align.CENTER
+        isFakeBoldText = true
+        style = Paint.Style.FILL
+    }
 
     override fun onSizeChanged(width: Int, height: Int, density: Float, radius: Float) {
         viewWidth = width
@@ -239,6 +247,19 @@ class ImprovementsRenderer(
             hintPaint.strokeWidth = strokeWidth
             val marker = if (centerHint) markerRadius * 1.15f else markerRadius
             canvas.drawCircle(point.x, point.y, marker, hintPaint)
+            val glyph = hintGlyph(hint.action)
+            if (glyph.isNotEmpty()) {
+                hintTextPaint.color = palette?.rimColor ?: HINT_COLOR
+                hintTextPaint.alpha = if (centerHint) alpha else 0xFF
+                hintTextPaint.textSize = marker * 1.25f
+                if (!centerHint) {
+                    hintTextPaint.color = HINT_GLYPH_COLOR
+                    hintTextPaint.alpha = alpha
+                }
+                val metrics = hintTextPaint.fontMetrics
+                val baseline = point.y - (metrics.ascent + metrics.descent) / 2f
+                canvas.drawText(glyph, point.x, baseline, hintTextPaint)
+            }
         }
     }
 
@@ -296,8 +317,20 @@ class ImprovementsRenderer(
         return result
     }
 
+    private fun hintGlyph(action: ActionId): String {
+        val label = try {
+            context.getString(action.labelRes)
+        } catch (throwable: Throwable) {
+            return ""
+        }
+        val trimmed = label.trim()
+        if (trimmed.isEmpty()) return ""
+        return trimmed.substring(0, 1).uppercase(Locale.getDefault())
+    }
+
     private companion object {
         const val MIN_ALPHA = 0.001f
+        const val HINT_GLYPH_COLOR = 0xFF07080C.toInt()
         const val DEFAULT_SYMBOL_COLOR = 0xFFE9EAF2.toInt()
         const val TIMER_BACKDROP_COLOR = 0xFF07080C.toInt()
         const val HINT_COLOR = 0xFFE9EAF2.toInt()

@@ -10,6 +10,7 @@
     <string name="improvements_touch_hint">Невидима зона навколо кружечка, щоб легше влучити.</string>
     <string name="improvements_touch_slider_label">Додаткова зона</string>
     <string name="improvements_touch_slider_value">%1$.0f dp</string>
+    <string name="improvements_default">За замовчуванням</string>
 
     <string name="improvements_guard_switch">Запобіжник від крашів</string>
     <string name="improvements_guard_hint">Після 3 аварійних зупинок поспіль кружечок вимикається.</string>

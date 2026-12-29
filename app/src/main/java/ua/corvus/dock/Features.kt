@@ -16,11 +16,11 @@ import ua.corvus.dock.feature.theme.AppThemeFeature
 
 object Features {
     val all: List<DockFeature> = listOf(
+        ImprovementsFeature(),
         SizeFeature(),
         AppearanceFeature(),
         GestureActionsFeature(),
         GesturesFeature(),
-        ImprovementsFeature(),
         AppThemeFeature(),
         PermissionWizardFeature(),
         M08Feature(),

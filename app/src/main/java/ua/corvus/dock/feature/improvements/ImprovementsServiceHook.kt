@@ -59,6 +59,7 @@ class ImprovementsServiceHook : ServiceHook {
                     ImprovementsRuntime.timers,
                     System.currentTimeMillis(),
                 )
+                host.invalidateDock()
                 refreshUiTicker(host)
             }
         }
@@ -67,6 +68,8 @@ class ImprovementsServiceHook : ServiceHook {
                 val restored = TimerLogic.restoreAfterReboot(timers, System.currentTimeMillis())
                 ImprovementsRuntime.timers = restored
                 TimerAlarmScheduler(context).schedule(restored, System.currentTimeMillis())
+                host.invalidateDock()
+                refreshUiTicker(host)
             }
         }
     }
@@ -79,20 +82,42 @@ class ImprovementsServiceHook : ServiceHook {
         crashStore = null
         scope?.cancel()
         scope = null
+        ImprovementsRuntime.holdHintsActive = false
         this.host = null
         TimerAlarmScheduler(context).schedule(emptyList(), System.currentTimeMillis())
     }
 
     override fun onGesture(host: DockServiceHost, event: GestureEvent): Boolean {
         val settings = ImprovementsRuntime.settings
-        if (
-            event == GestureEvent.HoldStarted &&
-            settings.nightEnabled &&
-            settings.nightTrigger == NightTrigger.GESTURE
-        ) {
-            ImprovementsRuntime.nightGestureActive =
-                NightModePolicy.gestureToggled(ImprovementsRuntime.nightGestureActive)
+        var changed = false
+        when (event) {
+            GestureEvent.HoldStarted -> {
+                if (settings.holdHintsEnabled && !ImprovementsRuntime.holdHintsActive) {
+                    ImprovementsRuntime.holdHintsActive = true
+                    changed = true
+                }
+                if (settings.nightEnabled && settings.nightTrigger == NightTrigger.GESTURE) {
+                    ImprovementsRuntime.nightGestureActive =
+                        NightModePolicy.gestureToggled(ImprovementsRuntime.nightGestureActive)
+                    changed = true
+                }
+            }
+
+            GestureEvent.HoldRelease,
+            GestureEvent.DragStart,
+            GestureEvent.DragEnd,
+            is GestureEvent.DragBy,
+            GestureEvent.Tap,
+            is GestureEvent.HoldSwipe,
+            is GestureEvent.Recognized,
+            -> {
+                if (ImprovementsRuntime.holdHintsActive) {
+                    ImprovementsRuntime.holdHintsActive = false
+                    changed = true
+                }
+            }
         }
+        if (changed) host.invalidateDock()
         return false
     }
 
@@ -103,10 +128,14 @@ class ImprovementsServiceHook : ServiceHook {
     ) {
         lastVisibility = state
         lastReasons = reasons
+        if (state != VisibilityState.VISIBLE) {
+            ImprovementsRuntime.holdHintsActive = false
+        }
         refreshUiTicker(host)
     }
 
     override fun onSettingsChanged(host: DockServiceHost, settings: DockSettings) {
+        host.invalidateDock()
         refreshUiTicker(host)
     }
 
@@ -119,8 +148,9 @@ class ImprovementsServiceHook : ServiceHook {
         host.cancelScheduled(TAG_UI_TICK)
         val screenOn = VisibilityReason.SCREEN_OFF !in lastReasons &&
             VisibilityReason.ALWAYS_ON_DISPLAY !in lastReasons
-        val allowed = ImprovementsUiPolicy.shouldShowTimers(
-            settings = ImprovementsRuntime.settings,
+        val settings = ImprovementsRuntime.settings
+        val allowed = ImprovementsUiPolicy.needsPeriodicRefresh(
+            settings = settings,
             visibility = lastVisibility,
             screenOn = screenOn,
             reasons = lastReasons,
@@ -128,10 +158,11 @@ class ImprovementsServiceHook : ServiceHook {
         if (!allowed) return
         host.schedule(
             TAG_UI_TICK,
-            UI_TICK_MS,
+            ImprovementsUiPolicy.tickIntervalMs(settings),
             Runnable {
                 val currentHost = this.host
                 if (currentHost != null) {
+                    currentHost.invalidateDock()
                     refreshUiTicker(currentHost)
                 }
             },
@@ -176,6 +207,7 @@ class ImprovementsServiceHook : ServiceHook {
         val updated = TimerLogic.advanceDueReminders(timers, nowWallMs)
         ImprovementsRuntime.timers = updated
         TimerAlarmScheduler(context).schedule(updated, nowWallMs)
+        host?.invalidateDock()
         val currentScope = scope ?: return
         currentScope.launch {
             try {
@@ -202,8 +234,7 @@ class ImprovementsServiceHook : ServiceHook {
 
     private companion object {
         const val FEATURE_ID = "m13-improvements"
-        const val TAG_UI_TICK = "extras.ui_tick"
-        const val UI_TICK_MS = 60_000L
+        const val TAG_UI_TICK = "improvements.ui_tick"
         const val REMINDER_VIBRATION_MS = 450L
     }
 }
