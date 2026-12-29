@@ -29,6 +29,16 @@ class AutoHideSettingsRepository private constructor(context: Context) {
         .catch { emit(emptyPreferences()) }
         .map { preferences -> AutoHideSettingsCodec.decode(preferences.asRawMap()) }
 
+    suspend fun reset() {
+        val defaults = AutoHideSettings().normalized()
+        dataStore.edit { preferences ->
+            preferences.clear()
+            for ((name, value) in AutoHideSettingsCodec.encode(defaults)) {
+                preferences.putRaw(name, value)
+            }
+        }
+    }
+
     suspend fun update(transform: (AutoHideSettings) -> AutoHideSettings) {
         dataStore.edit { preferences ->
             val current = AutoHideSettingsCodec.decode(preferences.asRawMap())
