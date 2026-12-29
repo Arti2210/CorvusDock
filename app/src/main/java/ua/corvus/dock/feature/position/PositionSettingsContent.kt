@@ -53,9 +53,12 @@ fun PositionSettingsContent() {
     val scope = rememberCoroutineScope()
 
     var draft by remember { mutableStateOf(savedBehavior) }
+    var dragging by remember { mutableStateOf(false) }
 
     LaunchedEffect(savedBehavior) {
-        draft = savedBehavior
+        if (!dragging) {
+            draft = savedBehavior
+        }
     }
 
     fun persist(next: PositionBehaviorSettings) {
@@ -144,7 +147,11 @@ fun PositionSettingsContent() {
             value = draft.edgeInsetDp,
             valueRange = PositionBehaviorSettings.MIN_EDGE_INSET_DP..
                 PositionBehaviorSettings.MAX_EDGE_INSET_DP,
-            onValueChange = { persist(draft.copy(edgeInsetDp = it)) },
+            onValueChange = {
+                dragging = true
+                persist(draft.copy(edgeInsetDp = it))
+            },
+            onValueChangeFinished = { dragging = false },
         )
         LabeledSlider(
             label = stringResource(R.string.position_idle_opacity_label),
@@ -155,7 +162,11 @@ fun PositionSettingsContent() {
             value = draft.idleOpacity,
             valueRange = PositionBehaviorSettings.MIN_OPACITY..
                 PositionBehaviorSettings.MAX_OPACITY,
-            onValueChange = { persist(draft.copy(idleOpacity = it)) },
+            onValueChange = {
+                dragging = true
+                persist(draft.copy(idleOpacity = it))
+            },
+            onValueChangeFinished = { dragging = false },
         )
         LabeledSlider(
             label = stringResource(R.string.position_active_opacity_label),
@@ -166,7 +177,11 @@ fun PositionSettingsContent() {
             value = draft.activeOpacity,
             valueRange = PositionBehaviorSettings.MIN_OPACITY..
                 PositionBehaviorSettings.MAX_OPACITY,
-            onValueChange = { persist(draft.copy(activeOpacity = it)) },
+            onValueChange = {
+                dragging = true
+                persist(draft.copy(activeOpacity = it))
+            },
+            onValueChangeFinished = { dragging = false },
         )
         LabeledSlider(
             label = stringResource(R.string.position_fade_delay_label),
@@ -178,8 +193,10 @@ fun PositionSettingsContent() {
             valueRange = PositionBehaviorSettings.MIN_FADE_DELAY_MS / 1000f..
                 PositionBehaviorSettings.MAX_FADE_DELAY_MS / 1000f,
             onValueChange = {
+                dragging = true
                 persist(draft.copy(fadeDelayMs = (it * 1000f).roundToLong()))
             },
+            onValueChangeFinished = { dragging = false },
         )
 
         SwitchRow(
@@ -199,8 +216,10 @@ fun PositionSettingsContent() {
                 valueRange = PositionBehaviorSettings.MIN_HALF_HIDE_DELAY_MS / 1000f..
                     PositionBehaviorSettings.MAX_HALF_HIDE_DELAY_MS / 1000f,
                 onValueChange = {
+                    dragging = true
                     persist(draft.copy(halfHideDelayMs = (it * 1000f).roundToLong()))
                 },
+                onValueChangeFinished = { dragging = false },
             )
         }
 
@@ -305,6 +324,7 @@ private fun LabeledSlider(
     value: Float,
     valueRange: ClosedFloatingPointRange<Float>,
     onValueChange: (Float) -> Unit,
+    onValueChangeFinished: () -> Unit = {},
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
@@ -325,6 +345,7 @@ private fun LabeledSlider(
         Slider(
             value = value.coerceIn(valueRange.start, valueRange.endInclusive),
             onValueChange = onValueChange,
+            onValueChangeFinished = onValueChangeFinished,
             valueRange = valueRange,
         )
     }

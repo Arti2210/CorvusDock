@@ -83,6 +83,8 @@ class PositionBehaviorController {
         basePosition = null
         visibility = VisibilityState.VISIBLE
         reasons = emptySet()
+        dragging = false
+        active = false
     }
 
     fun onSettingsChanged(host: DockServiceHost, settings: DockSettings) {
@@ -100,6 +102,7 @@ class PositionBehaviorController {
         if (this.host !== host) return
         cancelSpring(host)
         if (dragging) finishDragWithoutSave(host)
+        active = false
         val state = host.layoutState()
         basePosition = computeBasePosition(host, state)
         applyVisual(host, animate = false)
@@ -109,7 +112,14 @@ class PositionBehaviorController {
 
     fun onKeyboardChanged(host: DockServiceHost, keyboardTopPx: Int) {
         if (this.host !== host) return
-        if (dragging) return
+        if (dragging) {
+            if (keyboardTopPx > 0) {
+                cancelIdleHalfHide(host)
+            } else {
+                resetIdleTimers(host, schedule = true)
+            }
+            return
+        }
         applyVisual(host, animate = true)
         if (keyboardTopPx > 0) {
             cancelIdleHalfHide(host)
@@ -136,7 +146,7 @@ class PositionBehaviorController {
             if (VisibilityReason.IDLE_HALF_HIDE in reasons) {
                 host.setVisibilityReason(VisibilityReason.IDLE_HALF_HIDE, false)
             }
-            if (VisibilityReason.USER_DISABLED in reasons) {
+            if (reasons.any { it.state == VisibilityState.HIDDEN }) {
                 cancelIdleTimers(host)
             }
             return
@@ -210,13 +220,13 @@ class PositionBehaviorController {
             wakeFromHalfHide(host)
             return true
         }
-        cancelSpring(host)
-        wakeFromHalfHide(host)
         active = true
         dragging = true
         cancelIdleTimers(host)
         resetBurn(host, animate = false)
-        val origin = computeBasePosition(host, state)
+        cancelSpring(host)
+        wakeFromHalfHide(host)
+        val origin = visualBasePosition(host, state)
         basePosition = origin
         dragOrigin = origin
         dragCurrent = origin
@@ -408,6 +418,32 @@ class PositionBehaviorController {
         resetIdleTimers(host, schedule = true)
     }
 
+    private fun visualBasePosition(host: DockServiceHost, state: DockLayoutState): Pos {
+        val base = basePosition ?: computeBasePosition(host, state)
+        val viewport = viewport(state)
+        val windowPx = state.windowSizePx
+        if (windowPx <= 0 || state.displayWidth <= 0 || state.displayHeight <= 0) {
+            return base
+        }
+        val insetPx = dpToPx(state, behavior.edgeInsetDp)
+        val adjusted = PositionGeometry.keyboardAdjustment(
+            basePosition = base,
+            keyboardTopPx = state.keyboardTopPx,
+            viewport = viewport,
+            windowW = windowPx,
+            windowH = windowPx,
+            edgeInsetPx = insetPx,
+            avoidKeyboard = behavior.avoidKeyboard,
+        )
+        return PositionGeometry.clamp(
+            adjusted.visualPosition,
+            viewport,
+            windowPx,
+            windowPx,
+            insetPx,
+        )
+    }
+
     private fun computeBasePosition(
         host: DockServiceHost,
         state: DockLayoutState,
@@ -493,7 +529,7 @@ class PositionBehaviorController {
             windowW = windowPx,
             windowH = windowPx,
             edgeInsetPx = insetPx,
-            avoidKeyboard = behavior.avoidKeyboard && !dragging,
+            avoidKeyboard = behavior.avoidKeyboard,
         )
         val clamped = PositionGeometry.clamp(
             adjusted.visualPosition,
@@ -564,6 +600,10 @@ class PositionBehaviorController {
 
     private fun stepSpring(host: DockServiceHost) {
         if (!springRunning || this.host !== host) return
+        if (dragging) {
+            cancelSpring(host)
+            return
+        }
         val state = host.layoutState()
         val target = springTarget ?: run {
             springRunning = false
