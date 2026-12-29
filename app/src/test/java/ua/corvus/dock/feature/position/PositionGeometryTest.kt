@@ -335,4 +335,101 @@ class PositionGeometryTest {
             ),
         )
     }
+    @Test
+    fun edgeTuckShift_accountsMarginAndDesiredOverlap() {
+        assertTrue(
+            PositionGeometry.EDGE_OVERLAP_FRACTION in 0.05f..0.10f,
+        )
+        assertEquals(
+            112,
+            PositionGeometry.edgeTuckShiftPx(marginPx = 85, diameterPx = 340),
+        )
+        assertEquals(0, PositionGeometry.edgeTuckShiftPx(marginPx = 85, diameterPx = 0))
+        assertEquals(
+            EdgeTuck(marginPx = 50, diameterPx = 100),
+            EdgeTuck.fromWindow(windowPx = 200, marginPx = 50),
+        )
+        assertEquals(null, EdgeTuck.fromWindow(windowPx = 100, marginPx = 60))
+        assertEquals(null, EdgeTuck.fromWindow(windowPx = 0, marginPx = 10))
+    }
+
+    @Test
+    fun tuckToEdge_movesOnlyPinnedSideEdgesBehindScreenEdge() {
+        val flush = PositionViewport(
+            width = 1080,
+            height = 2400,
+            insets = Insets4(left = 0, top = 100, right = 0, bottom = 80),
+        )
+        val tuck = EdgeTuck(marginPx = 50, diameterPx = 100)
+        val shift = PositionGeometry.edgeTuckShiftPx(50, 100)
+
+        val left = PositionGeometry.tuckToEdge(
+            Pos(0, 1000), flush, windowW, windowH, 0, tuck,
+        )
+        assertEquals(Pos(-shift, 1000), left)
+        assertEquals(-8, left.x + 50)
+
+        val right = PositionGeometry.tuckToEdge(
+            Pos(880, 1000), flush, windowW, windowH, 0, tuck,
+        )
+        assertEquals(Pos(880 + shift, 1000), right)
+
+        val middle = Pos(440, 1000)
+        assertEquals(
+            middle,
+            PositionGeometry.tuckToEdge(middle, flush, windowW, windowH, 0, tuck),
+        )
+        assertEquals(
+            Pos(0, 1000),
+            PositionGeometry.tuckToEdge(Pos(0, 1000), flush, windowW, windowH, 0, null),
+        )
+    }
+
+    @Test
+    fun tuckToEdge_disabledByEdgeInsetOrSideSystemInsetAndCorners() {
+        val flush = PositionViewport(
+            width = 1080,
+            height = 2400,
+            insets = Insets4(left = 0, top = 100, right = 0, bottom = 80),
+        )
+        val tuck = EdgeTuck(marginPx = 50, diameterPx = 100)
+
+        assertEquals(
+            Pos(12, 1000),
+            PositionGeometry.tuckToEdge(
+                Pos(12, 1000), flush, windowW, windowH, 12, tuck,
+            ),
+        )
+
+        val sideInsets = PositionViewport(
+            width = 1080,
+            height = 2400,
+            insets = Insets4(left = 20, top = 100, right = 30, bottom = 80),
+        )
+        assertEquals(
+            Pos(20, 1000),
+            PositionGeometry.tuckToEdge(
+                Pos(20, 1000), sideInsets, windowW, windowH, 0, tuck,
+            ),
+        )
+        assertEquals(
+            Pos(850, 1000),
+            PositionGeometry.tuckToEdge(
+                Pos(850, 1000), sideInsets, windowW, windowH, 0, tuck,
+            ),
+        )
+
+        val rounded = PositionViewport(
+            width = 1080,
+            height = 2400,
+            insets = Insets4(left = 0, top = 0, right = 0, bottom = 0),
+            cornerRadiusPx = 120,
+        )
+        val corner = PositionGeometry.tuckToEdge(
+            Pos(0, 0), rounded, windowW, windowH, 0, tuck,
+        )
+        assertTrue(corner.x >= 0)
+        assertTrue(corner.y >= 0)
+    }
+
 }
