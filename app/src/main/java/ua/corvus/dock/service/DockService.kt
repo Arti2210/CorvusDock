@@ -8,13 +8,16 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.res.Configuration
 import android.graphics.PixelFormat
+import android.graphics.Rect
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.view.Gravity
+import android.view.RoundedCorner
 import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityWindowInfo
 import android.widget.Toast
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
@@ -26,7 +29,9 @@ import ua.corvus.dock.Features
 import ua.corvus.dock.R
 import ua.corvus.dock.actions.ActionId
 import ua.corvus.dock.core.DockFeature
+import ua.corvus.dock.core.DockLayoutState
 import ua.corvus.dock.core.DockMetrics
+import ua.corvus.dock.core.DockOpacityConfig
 import ua.corvus.dock.core.DockServiceHost
 import ua.corvus.dock.core.DockWindowEvent
 import ua.corvus.dock.core.FeatureHooks
@@ -66,6 +71,9 @@ class DockService : AccessibilityService(), DockServiceHost {
     private var displayW = 0
     private var displayH = 0
     private var insets = Insets4(0, 0, 0, 0)
+    private var cornerRadiusPx = 0
+    private var keyboardTopPx = 0
+    private var opacityConfig = DockOpacityConfig()
     private var pos = Pos(0, 0)
     private var dragStartPos = Pos(0, 0)
 
@@ -120,6 +128,7 @@ class DockService : AccessibilityService(), DockServiceHost {
         initialized = true
         registerScreenReceiver()
         updateMetrics()
+        updateKeyboardTop()
         metrics = FeatureHooks.metrics(features, settings)
         windowSizePx = windowPx(metrics)
         pos = DockPosition.initial(displayW, displayH, windowSizePx, windowSizePx, insets)
@@ -141,6 +150,7 @@ class DockService : AccessibilityService(), DockServiceHost {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event == null || !initialized) return
+        updateKeyboardTop()
         FeatureHooks.notifyWindowEvent(
             features,
             this,
@@ -172,6 +182,7 @@ class DockService : AccessibilityService(), DockServiceHost {
 
         dockView?.cancelGesture()
         updateMetrics()
+        updateKeyboardTop()
         val newDensity = newConfig.densityDpi / 160f
         val densityChanged = newDensity != oldDensity
         density = newDensity
@@ -283,6 +294,36 @@ class DockService : AccessibilityService(), DockServiceHost {
         return performed
     }
 
+    override fun layoutState(): DockLayoutState {
+        return DockLayoutState(
+            position = pos,
+            displayWidth = displayW,
+            displayHeight = displayH,
+            windowSizePx = windowSizePx,
+            density = density,
+            insets = insets,
+            cornerRadiusPx = cornerRadiusPx,
+            keyboardTopPx = keyboardTopPx,
+            landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE,
+            screenOn = screenOn,
+        )
+    }
+
+    override fun setDockPosition(position: Pos) {
+        if (!initialized) return
+        pos = position
+        applyLayout()
+    }
+
+    override fun setDockOpacityConfig(config: DockOpacityConfig) {
+        opacityConfig = config
+        dockView?.setOpacityConfig(
+            idle = config.idleOpacity,
+            active = config.activeOpacity,
+            delayMs = config.fadeDelayMs,
+        )
+    }
+
     private fun onSettingsUpdated(newSettings: DockSettings) {
         if (!initialized) {
             settings = newSettings
@@ -292,7 +333,6 @@ class DockService : AccessibilityService(), DockServiceHost {
         settings = newSettings
 
         FeatureHooks.notifyAppearanceSettings(features, settings)
-        FeatureHooks.notifySettingsChanged(features, this, settings)
 
         metrics = FeatureHooks.metrics(features, settings)
         val newWindow = windowPx(metrics)
@@ -312,6 +352,7 @@ class DockService : AccessibilityService(), DockServiceHost {
 
         dockView?.setShadowMarginDp(metrics.marginDp)
         applyLayout()
+        FeatureHooks.notifySettingsChanged(features, this, settings)
         applyFeedbackConfig(dockView)
         dockView?.updatePresentation(FeatureHooks.renderer(this, features, settings))
     }
@@ -433,6 +474,11 @@ class DockService : AccessibilityService(), DockServiceHost {
             shadowMarginDp = metrics.marginDp,
         )
         view.onGestureEvent = { event -> handleGesture(event) }
+        view.setOpacityConfig(
+            idle = opacityConfig.idleOpacity,
+            active = opacityConfig.activeOpacity,
+            delayMs = opacityConfig.fadeDelayMs,
+        )
         applyFeedbackConfig(view)
         view.updatePresentation(FeatureHooks.renderer(this, features, settings))
         return view
@@ -527,9 +573,58 @@ class DockService : AccessibilityService(), DockServiceHost {
         val rawInsets = currentMetrics.windowInsets.getInsetsIgnoringVisibility(
             WindowInsets.Type.systemBars() or
                 WindowInsets.Type.displayCutout() or
-                WindowInsets.Type.mandatorySystemGestures(),
+                WindowInsets.Type.mandatorySystemGestures() or
+                WindowInsets.Type.systemGestures(),
         )
         insets = Insets4(rawInsets.left, rawInsets.top, rawInsets.right, rawInsets.bottom)
+        cornerRadiusPx = readCornerRadius(currentMetrics.windowInsets)
+    }
+
+    private fun readCornerRadius(insets: WindowInsets): Int {
+        return try {
+            listOf(
+                RoundedCorner.POSITION_TOP_LEFT,
+                RoundedCorner.POSITION_TOP_RIGHT,
+                RoundedCorner.POSITION_BOTTOM_LEFT,
+                RoundedCorner.POSITION_BOTTOM_RIGHT,
+            ).maxOfOrNull { position ->
+                insets.getRoundedCorner(position)?.radius ?: 0
+            }?.coerceAtLeast(0) ?: 0
+        } catch (throwable: Throwable) {
+            LocalLog.error("service", "cornerRadius", throwable)
+            0
+        }
+    }
+
+    private fun updateKeyboardTop() {
+        if (!initialized) return
+        val next = readKeyboardTop()
+        if (next == keyboardTopPx) return
+        keyboardTopPx = next
+        FeatureHooks.notifyKeyboardChanged(features, this, keyboardTopPx)
+    }
+
+    private fun readKeyboardTop(): Int {
+        val fromInsets = try {
+            val metrics = windowManager.currentWindowMetrics
+            val ime = metrics.windowInsets.getInsets(WindowInsets.Type.ime())
+            if (ime.bottom > 0) (displayH - ime.bottom).coerceAtLeast(0) else 0
+        } catch (throwable: Throwable) {
+            LocalLog.error("service", "imeInsets", throwable)
+            0
+        }
+        if (fromInsets > 0) return fromInsets
+        return try {
+            val imeWindow = windows?.firstOrNull { window ->
+                window.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD
+            } ?: return 0
+            val bounds = Rect()
+            imeWindow.getBoundsInScreen(bounds)
+            if (bounds.height() <= 0) 0 else bounds.top.coerceIn(0, displayH)
+        } catch (throwable: Throwable) {
+            LocalLog.error("service", "imeWindow", throwable)
+            0
+        }
     }
 
     private companion object {

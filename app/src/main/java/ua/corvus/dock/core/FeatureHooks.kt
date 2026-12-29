@@ -204,4 +204,14 @@ object FeatureHooks {
             feature.service?.onSettingsChanged(host, settings)
         }
     }
+
+    fun notifyKeyboardChanged(
+        features: List<DockFeature>,
+        host: DockServiceHost,
+        keyboardTopPx: Int,
+    ) {
+        each(features, "service.onKeyboardChanged") { feature ->
+            feature.service?.onKeyboardChanged(host, keyboardTopPx)
+        }
+    }
 }

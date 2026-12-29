@@ -13,6 +13,7 @@ enum class VisibilityReason(val state: VisibilityState) {
     USER_DISABLED(VisibilityState.HIDDEN),
     TEMPORARY_HIDE(VisibilityState.HIDDEN),
     SCREENSHOT(VisibilityState.HIDDEN),
+    IDLE_HALF_HIDE(VisibilityState.HALF_HIDDEN),
     FULLSCREEN_HALF(VisibilityState.HALF_HIDDEN),
     FULLSCREEN_HIDE(VisibilityState.HIDDEN),
     LANDSCAPE_HIDE(VisibilityState.HIDDEN),

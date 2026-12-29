@@ -8,8 +8,29 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import ua.corvus.dock.actions.ActionId
 import ua.corvus.dock.gesture.GestureEvent
+import ua.corvus.dock.overlay.Insets4
+import ua.corvus.dock.overlay.Pos
 import ua.corvus.dock.settings.DockSettings
 import ua.corvus.dock.settings.FeedbackSettings
+
+data class DockLayoutState(
+    val position: Pos = Pos(0, 0),
+    val displayWidth: Int = 0,
+    val displayHeight: Int = 0,
+    val windowSizePx: Int = 0,
+    val density: Float = 1f,
+    val insets: Insets4 = Insets4(0, 0, 0, 0),
+    val cornerRadiusPx: Int = 0,
+    val keyboardTopPx: Int = 0,
+    val landscape: Boolean = false,
+    val screenOn: Boolean = true,
+)
+
+data class DockOpacityConfig(
+    val idleOpacity: Float = 0.55f,
+    val activeOpacity: Float = 1f,
+    val fadeDelayMs: Long = 2000L,
+)
 
 enum class FeedbackCue {
     TAP,
@@ -118,6 +139,18 @@ interface DockServiceHost {
     fun showToast(@StringRes messageRes: Int, vararg args: Any)
 
     fun dispatchAction(action: ActionId): Boolean
+
+    fun layoutState(): DockLayoutState {
+        val config = service.resources.configuration
+        return DockLayoutState(
+            density = service.resources.displayMetrics.density,
+            landscape = config.orientation == Configuration.ORIENTATION_LANDSCAPE,
+        )
+    }
+
+    fun setDockPosition(position: Pos) = Unit
+
+    fun setDockOpacityConfig(config: DockOpacityConfig) = Unit
 }
 
 interface ServiceHook {
@@ -140,4 +173,6 @@ interface ServiceHook {
     ) = Unit
 
     fun onSettingsChanged(host: DockServiceHost, settings: DockSettings) = Unit
+
+    fun onKeyboardChanged(host: DockServiceHost, keyboardTopPx: Int) = Unit
 }
