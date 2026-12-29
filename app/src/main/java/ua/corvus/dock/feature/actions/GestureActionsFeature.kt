@@ -128,6 +128,8 @@ class GestureActionsFeature : DockFeature {
                     executeGesture(host, GestureMappings.gestureFor(event.direction))
                     true
                 }
+
+                is GestureEvent.Recognized -> false
             }
         }
     }

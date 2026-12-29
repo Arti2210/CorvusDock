@@ -29,6 +29,7 @@ interface DockFeature {
     val actions: ActionHook? get() = null
     val settings: SettingsHook? get() = null
     val theme: ThemeHook? get() = null
+    val gesture: GestureRecognitionHook? get() = null
     val service: ServiceHook? get() = null
     val feedback: FeedbackHook? get() = null
 }

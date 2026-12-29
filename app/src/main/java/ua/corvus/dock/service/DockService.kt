@@ -35,6 +35,7 @@ import ua.corvus.dock.core.ScreenVisibilityPolicy
 import ua.corvus.dock.core.VisibilityArbiter
 import ua.corvus.dock.core.VisibilityReason
 import ua.corvus.dock.core.VisibilityState
+import ua.corvus.dock.gesture.DefaultGestureActions
 import ua.corvus.dock.gesture.GestureEvent
 import ua.corvus.dock.gesture.HoldDirection
 import ua.corvus.dock.overlay.DockPosition
@@ -203,6 +204,7 @@ class DockService : AccessibilityService(), DockServiceHost {
             dockView = null
             syncWindowVisibility()
         } else {
+            applyGestureRecognizer(dockView)
             applyLayout()
         }
 
@@ -311,6 +313,7 @@ class DockService : AccessibilityService(), DockServiceHost {
         }
 
         dockView?.setShadowMarginDp(metrics.marginDp)
+        applyGestureRecognizer(dockView)
         applyLayout()
         applyFeedbackConfig(dockView)
         dockView?.updatePresentation(FeatureHooks.renderer(this, features, settings))
@@ -324,6 +327,12 @@ class DockService : AccessibilityService(), DockServiceHost {
             is GestureEvent.HoldSwipe -> when (event.direction) {
                 HoldDirection.LEFT, HoldDirection.RIGHT -> dispatchAction(ActionId.RECENTS)
                 HoldDirection.UP, HoldDirection.DOWN -> Unit
+            }
+
+            is GestureEvent.Recognized -> {
+                val action = settings.actions[event.gesture]
+                    ?: DefaultGestureActions.actionFor(event.gesture)
+                dispatchAction(action)
             }
 
             GestureEvent.HoldStarted, GestureEvent.DragEnd -> Unit
@@ -433,9 +442,16 @@ class DockService : AccessibilityService(), DockServiceHost {
             shadowMarginDp = metrics.marginDp,
         )
         view.onGestureEvent = { event -> handleGesture(event) }
+        applyGestureRecognizer(view)
         applyFeedbackConfig(view)
         view.updatePresentation(FeatureHooks.renderer(this, features, settings))
         return view
+    }
+
+    private fun applyGestureRecognizer(view: DockView?) {
+        if (view == null) return
+        val recognizer = FeatureHooks.gestureRecognizer(features, settings, density)
+        view.setGestureRecognizer(recognizer)
     }
 
     private fun applyFeedbackConfig(view: DockView?) {

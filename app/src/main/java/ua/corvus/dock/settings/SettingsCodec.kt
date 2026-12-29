@@ -4,6 +4,7 @@ import ua.corvus.dock.actions.ActionId
 import ua.corvus.dock.actions.ActionRegistry
 import ua.corvus.dock.gesture.DefaultGestureActions
 import ua.corvus.dock.gesture.GestureId
+import ua.corvus.dock.gesture.GestureSettingsCodec
 
 object SettingsCodec {
     fun decode(raw: Map<String, Any?>): DockSettings {
@@ -85,6 +86,8 @@ object SettingsCodec {
                     ?: feedbackDefaults.respectRemoveAnimations,
         )
 
+        val gestures = GestureSettingsCodec.decode(raw)
+
         val version = (raw[SettingsKeys.SCHEMA_VERSION] as? Number)?.toInt()
             ?.takeIf { it >= 0 }
             ?: SettingsSchema.CURRENT_VERSION
@@ -93,6 +96,7 @@ object SettingsCodec {
             appearance = AppearanceSettings(diameterDp = diameterDp, skinId = skinId),
             position = PositionSettings(portrait = portrait, landscape = landscape),
             actions = actions,
+            gestures = gestures,
             themeId = themeId,
             feedback = feedback,
             schemaVersion = version,
@@ -112,6 +116,7 @@ object SettingsCodec {
         for ((gesture, action) in settings.actions) {
             result[SettingsKeys.gesture(gesture)] = action.id
         }
+        result.putAll(GestureSettingsCodec.encode(settings.gestures))
         val feedback = settings.feedback
         result[SettingsKeys.FEEDBACK_HAPTICS_ENABLED] = feedback.hapticsEnabled
         result[SettingsKeys.FEEDBACK_TAP_STRENGTH] = feedback.tapStrength

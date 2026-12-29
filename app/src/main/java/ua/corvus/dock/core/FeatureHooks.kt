@@ -111,6 +111,23 @@ object FeatureHooks {
         return AppPalette.default()
     }
 
+    fun gestureRecognizer(
+        features: List<DockFeature>,
+        settings: DockSettings,
+        density: Float,
+    ): DockGestureRecognizer? {
+        for (feature in features) {
+            val hook = feature.gesture ?: continue
+            try {
+                val recognizer = hook.recognizer(settings, density)
+                if (recognizer != null) return recognizer
+            } catch (throwable: Throwable) {
+                LocalLog.error(feature.id, "gesture.recognizer", throwable)
+            }
+        }
+        return null
+    }
+
     fun settingsSections(features: List<DockFeature>): List<SettingsSection> {
         return collect(features, "settings.sections") { feature ->
             feature.settings?.sections()

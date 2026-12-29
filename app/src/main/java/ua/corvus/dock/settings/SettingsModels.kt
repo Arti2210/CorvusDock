@@ -3,6 +3,7 @@ package ua.corvus.dock.settings
 import ua.corvus.dock.actions.ActionId
 import ua.corvus.dock.gesture.DefaultGestureActions
 import ua.corvus.dock.gesture.GestureId
+import ua.corvus.dock.gesture.GesturePreferences
 
 data class AppearanceSettings(
     val diameterDp: Float = DEFAULT_DIAMETER_DP,
@@ -65,6 +66,7 @@ data class DockSettings(
     val appearance: AppearanceSettings = AppearanceSettings(),
     val position: PositionSettings = PositionSettings(),
     val actions: Map<GestureId, ActionId> = DefaultGestureActions.map(),
+    val gestures: GesturePreferences = GesturePreferences(),
     val themeId: String = DEFAULT_THEME_ID,
     val feedback: FeedbackSettings = FeedbackSettings(),
     val schemaVersion: Int = SettingsSchema.CURRENT_VERSION,
