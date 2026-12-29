@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permissions_section_title">Майстер дозволів</string>
+    <string name="permissions_next_step">Наступний крок: %1$s</string>
+    <string name="permissions_next_optional_step">За бажанням: %1$s</string>
+    <string name="permissions_all_steps_done">Основні кроки виконано</string>
+    <string name="permissions_progress">Обов’язкові кроки: %1$d з %2$d</string>
+    <string name="permissions_action_fix">Виправити</string>
+    <string name="permissions_action_open">Відкрити</string>
+    <string name="permissions_action_close">Закрити</string>
+    <string name="permissions_action_app_details">Сторінка застосунку</string>
+    <string name="permissions_action_instruction">Інструкція</string>
+    <string name="permissions_action_settings">Налаштування</string>
+    <string name="permissions_action_grant">Дати дозвіл</string>
+    <string name="permissions_action_copy_adb">Скопіювати команду ADB</string>
+    <string name="permissions_action_mark_done">Позначити зробленим</string>
+    <string name="permissions_action_undo">Скасувати позначку</string>
+    <string name="permissions_open_diagnostics">Відкрити діагностику</string>
+    <string name="permissions_diagnostics_title">Діагностика</string>
+    <string name="permissions_diagnostics_subtitle">Зелений — усе гаразд, червоний — потрібна дія. Статус оновлюється після повернення.</string>
+    <string name="permissions_status_granted">Надано</string>
+    <string name="permissions_status_missing">Немає</string>
+    <string name="permissions_status_done">Зроблено</string>
+    <string name="permissions_status_not_marked">Не позначено</string>
+    <string name="permissions_adb_copied">Команду скопійовано</string>
+    <string name="permissions_adb_copy_failed">Не вдалося скопіювати команду</string>
+    <string name="permissions_intent_failed">Не вдалося відкрити потрібний екран</string>
+
+    <string name="permissions_title_accessibility">Служба доступності</string>
+    <string name="permissions_desc_accessibility">Ядро застосунку: без служби кружечок не працює. Відкрийте список і увімкніть CorvusDock.</string>
+    <string name="permissions_title_restricted">Обмежені налаштування</string>
+    <string name="permissions_desc_restricted">Потрібно для APK не з магазину. На сторінці застосунку: ⋮ → Дозволити обмежені налаштування.</string>
+    <string name="permissions_title_battery">Без обмежень батареї</string>
+    <string name="permissions_desc_battery">Щоб система не вбивала службу у фоні. На HyperOS відкриється сторінка енергозбереження.</string>
+    <string name="permissions_title_autostart">Автозапуск (HyperOS)</string>
+    <string name="permissions_desc_autostart">Щоб служба піднімалася після перезавантаження. Увімкніть і позначте зробленим.</string>
+    <string name="permissions_title_background">Вікна у фоні (HyperOS)</string>
+    <string name="permissions_desc_background">Щоб запуск програм жестом працював. У «Інших дозволах» увімкніть показ у фоні й позначте зробленим.</string>
+    <string name="permissions_title_recents">Замок у «Недавніх»</string>
+    <string name="permissions_desc_recents">Щоб системна чистка не закривала CorvusDock. Натисніть «Інструкція».</string>
+    <string name="permissions_recents_title">Замок у «Недавніх»</string>
+    <string name="permissions_recents_dialog_desc">1. Відкрийте «Недавні».\n2. Натисніть і утримайте картку CorvusDock.\n3. Виберіть замок.\n4. Поверніться й позначте «Зроблено».</string>
+    <string name="permissions_title_notifications">Сповіщення</string>
+    <string name="permissions_desc_notifications">Необов’язково: попередити, якщо служба злетіла.</string>
+    <string name="permissions_title_vibrate">Вібрація</string>
+    <string name="permissions_desc_vibrate">Звичайний дозвіл, надається під час встановлення. Потрібен для відгуку й нагадувань.</string>
+    <string name="permissions_title_write_settings">Зміна системних налаштувань</string>
+    <string name="permissions_desc_write_settings">Потрібно для яскравості й повороту екрана; запитується в момент вибору дії.</string>
+    <string name="permissions_title_write_secure">WRITE_SECURE_SETTINGS (ADB)</string>
+    <string name="permissions_desc_write_secure">Лише через ADB: повне вимкнення й відновлення служби одним тапом. З екрана не надається.</string>
+</resources>
