@@ -35,6 +35,7 @@ data class PermissionFacts(
     val writeSettingsGranted: Boolean = false,
     val writeSecureSettingsGranted: Boolean = false,
     val manualDone: Set<PermissionKey> = emptySet(),
+    val advancedProtection: Boolean? = null,
 )
 
 data class WizardProgress(

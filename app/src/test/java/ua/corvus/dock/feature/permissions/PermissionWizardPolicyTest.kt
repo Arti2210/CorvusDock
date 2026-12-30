@@ -310,4 +310,47 @@ class PermissionWizardPolicyTest {
             PermissionWizardPolicy.adbGrantCommand("com.example.app"),
         )
     }
+
+    @Test
+    fun advancedProtectionIsNotAWizardKey() {
+        assertFalse(PermissionKey.entries.any { it.name.contains("ADVANCED") })
+        assertFalse(PermissionWizardPolicy.wizardOrder.any { it.name.contains("ADVANCED") })
+    }
+
+    @Test
+    fun advancedProtectionFactDoesNotAffectProgressOrNextStep() {
+        val base = PermissionFacts(
+            accessibilityEnabled = true,
+            batteryUnrestricted = false,
+            vibrateGranted = true,
+        )
+        val unknown = base.copy(advancedProtection = null)
+        val disabled = base.copy(advancedProtection = false)
+        val enabled = base.copy(advancedProtection = true)
+        val expectedOrder = listOf(
+            PermissionWizardPolicy.requiredProgress(base),
+            PermissionWizardPolicy.requiredProgress(unknown),
+            PermissionWizardPolicy.requiredProgress(disabled),
+            PermissionWizardPolicy.requiredProgress(enabled),
+        )
+        assertEquals(1, expectedOrder.toSet().size)
+        assertEquals(
+            PermissionWizardPolicy.nextStep(base),
+            PermissionWizardPolicy.nextStep(unknown),
+        )
+        assertEquals(
+            PermissionWizardPolicy.nextStep(base),
+            PermissionWizardPolicy.nextStep(disabled),
+        )
+        assertEquals(
+            PermissionWizardPolicy.nextStep(base),
+            PermissionWizardPolicy.nextStep(enabled),
+        )
+        assertEquals(PermissionKey.BATTERY_OPTIMIZATION, PermissionWizardPolicy.nextStep(enabled))
+    }
+
+    @Test
+    fun advancedProtectionDefaultsToUnknown() {
+        assertNull(PermissionFacts().advancedProtection)
+    }
 }

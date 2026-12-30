@@ -23,6 +23,7 @@ class PermissionStatusReader(context: Context) {
             writeSettingsGranted = canWriteSettings(),
             writeSecureSettingsGranted = hasPermission(Manifest.permission.WRITE_SECURE_SETTINGS),
             manualDone = manualStore.load(),
+            advancedProtection = AdvancedProtectionEffect.readEnabled(appContext),
         )
     }
 

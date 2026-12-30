@@ -7,6 +7,7 @@ import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.widget.Toast
@@ -34,47 +35,23 @@ object PermissionActions {
 
     @SuppressLint("BatteryLife")
     fun openBatteryOptimization(context: Context): Boolean {
-        val label = runCatching {
-            context.applicationInfo.loadLabel(context.packageManager).toString()
-        }.getOrDefault(context.packageName)
-        val miui = Intent().setComponent(
-            ComponentName(
-                "com.miui.powerkeeper",
-                "com.miui.powerkeeper.ui.HiddenAppsConfigActivity",
-            ),
-        ).apply {
-            putExtra("package_name", context.packageName)
-            putExtra("package_label", label)
-        }
-        val systemDialog = Intent(
-            Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-            "package:${context.packageName}".toUri(),
-        )
-        val settingsList = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
-        return launchFirst(
-            context,
-            miui,
-            systemDialog,
-            settingsList,
-            appDetailsIntent(context),
-        )
+        val guide = deviceGuide(context)
+        return launchFlow(context, guide.battery)
     }
 
     fun openAutostart(context: Context): Boolean {
-        val miui = Intent().setComponent(
-            ComponentName(
-                "com.miui.securitycenter",
-                "com.miui.permcenter.autostart.AutoStartManagementActivity",
-            ),
-        )
-        return launchFirst(context, miui, appDetailsIntent(context))
+        val guide = deviceGuide(context)
+        return launchFlow(context, guide.autostart)
     }
 
     fun openBackgroundWindows(context: Context): Boolean {
-        val miui = Intent("miui.intent.action.APP_PERM_EDITOR")
-            .setPackage("com.miui.securitycenter")
-            .putExtra("extra_pkgname", context.packageName)
-        return launchFirst(context, miui, appDetailsIntent(context))
+        val guide = deviceGuide(context)
+        return launchFlow(context, guide.background)
+    }
+
+    fun openDeveloperOptions(context: Context): Boolean {
+        val developer = Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
+        return launchFirst(context, developer, appDetailsIntent(context))
     }
 
     fun openWriteSettings(context: Context): Boolean {
@@ -106,6 +83,70 @@ object PermissionActions {
             Toast.makeText(context, R.string.permissions_adb_copy_failed, Toast.LENGTH_SHORT).show()
             false
         }
+    }
+
+    private fun deviceGuide(context: Context): OemGuide {
+        return OemPermissionGuide.guideForDevice(Build.MANUFACTURER, Build.BRAND)
+    }
+
+    private fun launchFlow(context: Context, flow: OemFlowGuide): Boolean {
+        val intents = ArrayList<Intent>()
+        for (target in flow.targets) {
+            intentFrom(context, target)?.let { intents += it }
+        }
+        intents += fallbackIntents(context, flow.fallback)
+        return launchFirst(context, *intents.toTypedArray())
+    }
+
+    private fun intentFrom(context: Context, target: OemIntentSpec): Intent? {
+        val intent = when {
+            target.packageName != null && target.className != null -> {
+                Intent().setComponent(ComponentName(target.packageName, target.className))
+            }
+
+            target.action != null && target.packageName != null -> {
+                Intent(target.action).setPackage(target.packageName)
+            }
+
+            target.action != null -> Intent(target.action)
+            else -> return null
+        }
+        if (target.dataPackageUri) {
+            intent.data = "package:${context.packageName}".toUri()
+        }
+        target.extraPackageNameKey?.let { key ->
+            intent.putExtra(key, context.packageName)
+        }
+        target.extraPackageLabelKey?.let { key ->
+            intent.putExtra(key, appLabel(context))
+        }
+        return intent
+    }
+
+    @SuppressLint("BatteryLife")
+    private fun fallbackIntents(context: Context, fallback: OemFallback): List<Intent> {
+        return when (fallback) {
+            OemFallback.BATTERY_REQUEST -> listOf(
+                Intent(
+                    Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                    "package:${context.packageName}".toUri(),
+                ),
+                Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
+                appDetailsIntent(context),
+            )
+
+            OemFallback.APP_DETAILS -> listOf(appDetailsIntent(context))
+            OemFallback.DEVELOPER_OPTIONS -> listOf(
+                Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS),
+                appDetailsIntent(context),
+            )
+        }
+    }
+
+    private fun appLabel(context: Context): String {
+        return runCatching {
+            context.applicationInfo.loadLabel(context.packageManager).toString()
+        }.getOrDefault(context.packageName)
     }
 
     private fun appDetailsIntent(context: Context): Intent {
