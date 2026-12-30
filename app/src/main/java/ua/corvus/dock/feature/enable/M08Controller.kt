@@ -102,13 +102,44 @@ object M08Controller {
             LocalLog.error(TAG, "registerReceiver", throwable)
         }
         host.setVisibilityReason(VisibilityReason.M08_DISABLED, !isEnabled(context))
+        syncAlert(context)
         requestTileUpdate(context)
     }
 
     fun onServiceDestroyed(host: DockServiceHost) {
         serviceConnected = false
         unregisterCommandReceiver()
-        requestTileUpdate(host.service.applicationContext)
+        val context = host.service.applicationContext
+        syncAlert(context)
+        requestTileUpdate(context)
+    }
+
+    fun syncAlert(context: Context) {
+        try {
+            val app = context.applicationContext
+            val prefs = prefs(app)
+            val previous = ServiceAlertPolicy.parsePersisted(
+                prefs.getString(ServiceAlertPolicy.KEY_LAST_ACCESSIBILITY_ENABLED, null),
+            )
+            val currentEnabled = isAccessibilityEnabled(app)
+            val notificationsAllowed = ServiceNotification.areNotificationsEnabled(app)
+            when (ServiceAlertPolicy.decide(previous, currentEnabled, notificationsAllowed)) {
+                ServiceAlertAction.SHOW -> ServiceNotification.show(app)
+                ServiceAlertAction.CANCEL -> ServiceNotification.cancel(app)
+                ServiceAlertAction.NONE -> Unit
+            }
+            val next = ServiceAlertPolicy.stateFor(currentEnabled)
+            if (next != previous) {
+                prefs.edit()
+                    .putString(
+                        ServiceAlertPolicy.KEY_LAST_ACCESSIBILITY_ENABLED,
+                        ServiceAlertPolicy.serialize(next),
+                    )
+                    .apply()
+            }
+        } catch (throwable: Throwable) {
+            LocalLog.error(TAG, "syncAlert", throwable)
+        }
     }
 
     fun fullDisable(context: Context): M08FullDisableResult {

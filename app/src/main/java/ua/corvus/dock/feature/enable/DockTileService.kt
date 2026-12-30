@@ -15,6 +15,7 @@ class DockTileService : TileService() {
     override fun onStartListening() {
         super.onStartListening()
         refreshTile()
+        M08Controller.syncAlert(this)
     }
 
     override fun onClick() {
