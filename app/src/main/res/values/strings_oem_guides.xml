@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="oem_quick_start_title">Швидкий старт для вашої оболонки</string>
+    <string name="oem_quick_start_subtitle">Виконайте кроки для фону й автозапуску. Якщо рідний екран недоступний, відкриється запасний системний екран.</string>
+
+    <string name="oem_action_battery">Відкрити енергозбереження</string>
+    <string name="oem_action_autostart">Відкрити автозапуск</string>
+    <string name="oem_action_background">Відкрити фонові вікна</string>
+    <string name="oem_action_app_details">Відкрити сторінку застосунку</string>
+
+    <string name="oem_xiaomi_title">Xiaomi (HyperOS / MIUI)</string>
+    <string name="oem_xiaomi_step_battery">Енергозбереження: увімкніть «Без обмежень батареї» для CorvusDock.</string>
+    <string name="oem_xiaomi_step_autostart">Автозапуск: увімкніть автозапуск для CorvusDock.</string>
+    <string name="oem_xiaomi_step_background">Фонові вікна: у «Інших дозволах» увімкніть показ у фоні.</string>
+
+    <string name="oem_samsung_title">Samsung (One UI)</string>
+    <string name="oem_samsung_step_battery">Догляд за пристроєм → Батарея: виберіть «Без обмежень» для CorvusDock.</string>
+    <string name="oem_samsung_step_autostart">Там само відкрийте «Обмеження використання у фоні» й приберіть CorvusDock зі списку обмежень.</string>
+    <string name="oem_samsung_step_fallback">Якщо пункту немає, відкрийте сторінку застосунку → Батарея.</string>
+
+    <string name="oem_google_title">Google Pixel (Android)</string>
+    <string name="oem_google_step_battery">Налаштування → Додатки → CorvusDock → Батарея → «Без обмежень».</string>
+    <string name="oem_google_step_autostart">Окремого автозапуску на Pixel немає; достатньо дозволити роботу у фоні.</string>
+    <string name="oem_google_step_fallback">За потреби вимкніть оптимізацію батареї в загальному списку.</string>
+
+    <string name="oem_oppo_title">OPPO (ColorOS)</string>
+    <string name="oem_oppo_step_battery">Енергозбереження: дозвольте CorvusDock працювати у фоні без обмежень.</string>
+    <string name="oem_oppo_step_autostart">Автозапуск: увімкніть CorvusDock у списку автозапуску.</string>
+    <string name="oem_oppo_step_background">Додатково вимкніть оптимізацію в «Налаштування → Батарея → Оптимізація».</string>
+
+    <string name="oem_vivo_title">vivo (OriginOS / Funtouch OS)</string>
+    <string name="oem_vivo_step_battery">Батарея: виберіть «Без обмежень» для CorvusDock.</string>
+    <string name="oem_vivo_step_autostart">Автозапуск: увімкніть CorvusDock у списку дозволених.</string>
+    <string name="oem_vivo_step_background">Фонові вікна: дозвольте роботу у фоні в налаштуваннях дозволів.</string>
+
+    <string name="oem_honor_title">Honor (MagicOS)</string>
+    <string name="oem_honor_step_battery">Батарея: відкрийте «Запуск програм» або «Керування енергоспоживанням» і дозвольте CorvusDock.</string>
+    <string name="oem_honor_step_autostart">Автозапуск: увімкніть CorvusDock у списку автозапуску.</string>
+    <string name="oem_honor_step_fallback">За потреби вимкніть «Оптимізацію» для CorvusDock.</string>
+
+    <string name="oem_huawei_title">Huawei (EMUI / HarmonyOS)</string>
+    <string name="oem_huawei_step_battery">Батарея: відкрийте «Запуск програм» і дозвольте CorvusDock працювати у фоні.</string>
+    <string name="oem_huawei_step_autostart">Автозапуск: увімкніть CorvusDock у «Керуванні автозапуском».</string>
+    <string name="oem_huawei_step_background">Додатково вимкніть «Оптимізацію» на сторінці батареї.</string>
+
+    <string name="oem_motorola_title">Motorola (My UX)</string>
+    <string name="oem_motorola_step_battery">Налаштування → Додатки → CorvusDock → Батарея → «Без обмежень».</string>
+    <string name="oem_motorola_step_autostart">Окремого автозапуску на My UX немає; дозвольте роботу у фоні.</string>
+    <string name="oem_motorola_step_background">Якщо є пункт «Фонова активність», увімкніть його.</string>
+
+    <string name="oem_generic_title">Інша оболонка</string>
+    <string name="oem_generic_step_battery">Відкрийте налаштування батареї й виберіть «Без обмежень» для CorvusDock.</string>
+    <string name="oem_generic_step_autostart">Якщо в системі є автозапуск, увімкніть CorvusDock у відповідному списку.</string>
+    <string name="oem_generic_step_background">За потреби дозвольте фонову активність на сторінці застосунку.</string>
+</resources>

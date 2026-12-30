@@ -70,6 +70,10 @@ object PermissionActions {
         return launchFirst(context, settingsIntent, appDetailsIntent(context))
     }
 
+    fun openFirstWorking(context: Context, intents: List<Intent>): Boolean {
+        return launchFirst(context, *(intents + appDetailsIntent(context)).toTypedArray())
+    }
+
     fun copyWriteSecureSettingsCommand(context: Context): Boolean {
         val command = PermissionWizardPolicy.adbGrantCommand(context.packageName)
         return runCatching {

@@ -19,6 +19,8 @@ import ua.corvus.dock.feature.gestures.GesturesFeature
 import ua.corvus.dock.feature.improvements.ImprovementsFeature
 import ua.corvus.dock.feature.menu.DockMenuFeature
 import ua.corvus.dock.feature.menu.MenuSettingsRepository
+import ua.corvus.dock.feature.onboarding.OemQuickStartPanel
+import ua.corvus.dock.feature.permissions.PermissionActions
 import ua.corvus.dock.feature.permissions.PermissionWizardFeature
 import ua.corvus.dock.feature.position.PositionBehaviorRepository
 import ua.corvus.dock.feature.position.PositionFeature
@@ -42,7 +44,13 @@ object Features {
         GestureActionsFeature(),
         GesturesFeature(),
         AppThemeFeature(),
-        PermissionWizardFeature(),
+        PermissionWizardFeature(
+            quickStart = {
+                OemQuickStartPanel { context, intents ->
+                    PermissionActions.openFirstWorking(context, intents)
+                }
+            },
+        ),
         M08Feature(),
         ClearBackgroundFeature(),
         FeedbackSystemFeature(),

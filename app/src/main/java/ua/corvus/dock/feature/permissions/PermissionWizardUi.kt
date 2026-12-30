@@ -82,7 +82,9 @@ private class PermissionUiActions(
 )
 
 @Composable
-fun PermissionWizardSectionContent() {
+fun PermissionWizardSectionContent(
+    quickStart: @Composable () -> Unit = {},
+) {
     val context = LocalContext.current
     val controller = rememberPermissionController()
     var showDiagnostics by remember { mutableStateOf(false) }
@@ -181,6 +183,8 @@ fun PermissionWizardSectionContent() {
                 ),
             )
         }
+
+        quickStart()
 
         for (key in PermissionWizardPolicy.wizardOrder) {
             val status = PermissionWizardPolicy.status(key, facts)
