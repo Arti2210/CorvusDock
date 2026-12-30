@@ -12,6 +12,7 @@ import android.graphics.Rect
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
+import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -29,6 +30,7 @@ import ua.corvus.dock.gesture.DefaultGestureActions
 import ua.corvus.dock.gesture.GestureEvent
 import ua.corvus.dock.gesture.GestureId
 import ua.corvus.dock.gesture.HoldDirection
+import ua.corvus.dock.overlay.WindowCompat
 import ua.corvus.dock.settings.DockSettings
 
 class AutoHideServiceHook : ServiceHook {
@@ -308,18 +310,21 @@ class AutoHideServiceHook : ServiceHook {
     }
 
     private fun displaySize(service: AccessibilityService): Pair<Int, Int> {
-        val bounds = try {
-            service.getSystemService(WindowManager::class.java)
-                ?.currentWindowMetrics
-                ?.bounds
+        val metrics = try {
+            val windowManager = service.getSystemService(WindowManager::class.java)
+            if (windowManager != null) {
+                WindowCompat.readScreenMetrics(service, windowManager)
+            } else {
+                null
+            }
         } catch (throwable: Throwable) {
             null
         }
-        if (bounds != null && bounds.width() > 0 && bounds.height() > 0) {
-            return bounds.width() to bounds.height()
+        if (metrics != null && metrics.widthPx > 0 && metrics.heightPx > 0) {
+            return metrics.widthPx to metrics.heightPx
         }
-        val metrics = service.resources.displayMetrics
-        return metrics.widthPixels to metrics.heightPixels
+        val displayMetrics = service.resources.displayMetrics
+        return displayMetrics.widthPixels to displayMetrics.heightPixels
     }
 
     private fun readWindowPackage(window: AccessibilityWindowInfo): String? = try {
@@ -352,7 +357,12 @@ class AutoHideServiceHook : ServiceHook {
             addAction(Intent.ACTION_USER_PRESENT)
         }
         try {
-            context.registerReceiver(newReceiver, filter, Context.RECEIVER_EXPORTED)
+            ContextCompat.registerReceiver(
+                context,
+                newReceiver,
+                filter,
+                ContextCompat.RECEIVER_EXPORTED,
+            )
             receiver = newReceiver
         } catch (throwable: Throwable) {
             LocalLog.error(ID, "registerReceiver", throwable)

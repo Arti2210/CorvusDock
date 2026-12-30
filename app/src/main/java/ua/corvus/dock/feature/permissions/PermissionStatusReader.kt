@@ -4,10 +4,12 @@ import android.Manifest
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import android.view.accessibility.AccessibilityManager
 import androidx.core.content.edit
+import ua.corvus.dock.core.PlatformCompat
 import ua.corvus.dock.service.DockService
 
 class PermissionStatusReader(context: Context) {
@@ -18,7 +20,13 @@ class PermissionStatusReader(context: Context) {
         return PermissionFacts(
             accessibilityEnabled = isAccessibilityServiceEnabled(),
             batteryUnrestricted = isIgnoringBatteryOptimizations(),
-            postNotificationsGranted = hasPermission(Manifest.permission.POST_NOTIFICATIONS),
+            postNotificationsGranted = if (
+                PlatformCompat.notificationsGrantedByDefault(Build.VERSION.SDK_INT)
+            ) {
+                true
+            } else {
+                hasPermission(Manifest.permission.POST_NOTIFICATIONS)
+            },
             vibrateGranted = hasPermission(Manifest.permission.VIBRATE),
             writeSettingsGranted = canWriteSettings(),
             writeSecureSettingsGranted = hasPermission(Manifest.permission.WRITE_SECURE_SETTINGS),

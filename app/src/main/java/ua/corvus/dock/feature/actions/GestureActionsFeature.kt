@@ -3,6 +3,7 @@ package ua.corvus.dock.feature.actions
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent
 import android.media.AudioManager
+import android.os.Build
 import android.os.SystemClock
 import android.view.KeyEvent
 import androidx.compose.runtime.getValue
@@ -173,6 +174,7 @@ class GestureActionsFeature : DockFeature {
     }
 
     private fun detectSplitScreen(service: AccessibilityService): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return false
         return try {
             service.getSystemActions().any { action ->
                 action.id == AccessibilityService.GLOBAL_ACTION_TOGGLE_SPLIT_SCREEN

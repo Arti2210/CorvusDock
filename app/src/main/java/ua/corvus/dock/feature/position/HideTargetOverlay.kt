@@ -13,6 +13,7 @@ import kotlin.math.roundToInt
 import ua.corvus.dock.R
 import ua.corvus.dock.core.DockServiceHost
 import ua.corvus.dock.core.LocalLog
+import ua.corvus.dock.overlay.WindowCompat
 
 class HideTargetOverlay(context: Context) : View(context) {
     private var highlighted = false
@@ -54,9 +55,7 @@ class HideTargetOverlay(context: Context) : View(context) {
             gravity = Gravity.TOP or Gravity.START
             this.x = x
             this.y = y
-            layoutInDisplayCutoutMode =
-                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
-            fitInsetsTypes = 0
+            WindowCompat.applyCutoutAndFit(this)
         }
         return try {
             val windowManager = context.getSystemService(WindowManager::class.java)

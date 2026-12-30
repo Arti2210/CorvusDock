@@ -72,6 +72,7 @@ import ua.corvus.dock.core.DiagnosticsFacts
 import ua.corvus.dock.core.DiagnosticsPermission
 import ua.corvus.dock.core.DiagnosticsReport
 import ua.corvus.dock.core.LocalLog
+import ua.corvus.dock.core.PlatformCompat
 import ua.corvus.dock.service.DockService
 
 private val GrantedColor = Color(0xFF6FCF97)
@@ -198,7 +199,7 @@ fun PermissionWizardSectionContent(
 
         quickStart()
 
-        for (key in PermissionWizardPolicy.wizardOrder) {
+        for (key in PermissionWizardPolicy.wizardOrderForSdk(Build.VERSION.SDK_INT)) {
             val status = PermissionWizardPolicy.status(key, facts)
             PermissionRow(
                 key = key,
@@ -320,7 +321,9 @@ private fun rememberPermissionActions(
                 PermissionKey.BACKGROUND_WINDOWS -> PermissionActions.openBackgroundWindows(context)
                 PermissionKey.RECENTS_LOCK -> onShowRecentsHint()
                 PermissionKey.POST_NOTIFICATIONS -> {
-                    if (controller.facts.postNotificationsGranted) {
+                    if (!PlatformCompat.requiresNotificationPermission(Build.VERSION.SDK_INT)) {
+                        PermissionActions.openNotificationSettings(context)
+                    } else if (controller.facts.postNotificationsGranted) {
                         PermissionActions.openNotificationSettings(context)
                     } else {
                         notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -512,7 +515,7 @@ private fun DiagnosticsDialog(
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    for (key in PermissionWizardPolicy.wizardOrder) {
+                    for (key in PermissionWizardPolicy.wizardOrderForSdk(Build.VERSION.SDK_INT)) {
                         DiagnosticRow(
                             key = key,
                             status = PermissionWizardPolicy.status(key, facts),
@@ -1036,11 +1039,9 @@ private tailrec fun Context.findActivity(): Activity? = when (this) {
 
 private fun buildDiagnosticsFacts(context: Context, facts: PermissionFacts): DiagnosticsFacts {
     val appContext = context.applicationContext ?: context
+    @Suppress("DEPRECATION")
     val packageInfo = runCatching {
-        appContext.packageManager.getPackageInfo(
-            appContext.packageName,
-            PackageManager.PackageInfoFlags.of(0),
-        )
+        appContext.packageManager.getPackageInfo(appContext.packageName, 0)
     }.getOrNull()
     val notificationsEnabled = runCatching {
         appContext.getSystemService(NotificationManager::class.java)
@@ -1052,7 +1053,7 @@ private fun buildDiagnosticsFacts(context: Context, facts: PermissionFacts): Dia
     val serviceToggleEnabled = runCatching {
         Features.isDockEnabled(appContext)
     }.getOrDefault(false)
-    val permissions = PermissionWizardPolicy.wizardOrder.map { key ->
+    val permissions = PermissionWizardPolicy.wizardOrderForSdk(Build.VERSION.SDK_INT).map { key ->
         DiagnosticsPermission(
             title = context.getString(key.titleRes()),
             granted = PermissionWizardPolicy.isComplete(key, facts),

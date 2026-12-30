@@ -21,6 +21,7 @@ import ua.corvus.dock.core.LocalLog
 import ua.corvus.dock.core.ServiceHook
 import ua.corvus.dock.core.SettingsHook
 import ua.corvus.dock.core.SettingsSection
+import ua.corvus.dock.overlay.WindowCompat
 
 class ClearBackgroundFeature : DockFeature, ActionHook, ServiceHook, SettingsHook {
 
@@ -469,10 +470,12 @@ class ClearBackgroundFeature : DockFeature, ActionHook, ServiceHook, SettingsHoo
 
     private fun displaySize(service: AccessibilityService): Pair<Int, Int> {
         return try {
-            val bounds = service.getSystemService(WindowManager::class.java)
-                ?.currentWindowMetrics?.bounds
-            if (bounds != null) {
-                bounds.width() to bounds.height()
+            val windowManager = service.getSystemService(WindowManager::class.java)
+            val metrics = windowManager?.let {
+                WindowCompat.readScreenMetrics(service, it)
+            }
+            if (metrics != null && metrics.widthPx > 0 && metrics.heightPx > 0) {
+                metrics.widthPx to metrics.heightPx
             } else {
                 val dm = service.resources.displayMetrics
                 dm.widthPixels to dm.heightPixels

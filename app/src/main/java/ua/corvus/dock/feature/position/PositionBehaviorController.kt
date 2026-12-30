@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.SystemClock
+import androidx.core.content.ContextCompat
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -817,10 +818,11 @@ class PositionBehaviorController {
             }
         }
         try {
-            context.registerReceiver(
+            ContextCompat.registerReceiver(
+                context,
                 receiver,
                 IntentFilter(PositionFeature.ACTION_SHOW_DOCK),
-                Context.RECEIVER_NOT_EXPORTED,
+                ContextCompat.RECEIVER_NOT_EXPORTED,
             )
             this.receiver = receiver
         } catch (throwable: Throwable) {

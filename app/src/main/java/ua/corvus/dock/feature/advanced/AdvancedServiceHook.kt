@@ -7,6 +7,7 @@ import android.content.IntentFilter
 import android.content.res.Configuration
 import android.os.BatteryManager
 import android.view.accessibility.AccessibilityEvent
+import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -262,7 +263,12 @@ class AdvancedServiceHook : ServiceHook {
         }
         val filter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
         try {
-            val sticky = context.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
+            val sticky = ContextCompat.registerReceiver(
+                context,
+                receiver,
+                filter,
+                ContextCompat.RECEIVER_EXPORTED,
+            )
             batteryReceiver = receiver
             if (sticky != null) handleBatteryIntent(sticky)
         } catch (throwable: Throwable) {
