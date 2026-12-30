@@ -171,4 +171,125 @@ class ClearBackgroundLogicTest {
         assertNull(onlyLandscape.forOrientation(false))
         assertEquals(CalPoint(0.4f, 0.6f), onlyLandscape.forOrientation(true))
     }
+
+    @Test
+    fun matchPrioritizesUkrainianThenEnglishThenRussianThenExisting() {
+        val uk = ClearBackgroundLogic.match("Очистити все")
+        val en = ClearBackgroundLogic.match("Clear all")
+        val ru = ClearBackgroundLogic.match("Очистить все")
+        val zh = ClearBackgroundLogic.match("清理全部")
+        assertNotNull(uk)
+        assertNotNull(en)
+        assertNotNull(ru)
+        assertNotNull(zh)
+        assertEquals(MatchPriority.UK, uk!!.priority)
+        assertEquals(MatchPriority.EN, en!!.priority)
+        assertEquals(MatchPriority.RU, ru!!.priority)
+        assertEquals(MatchPriority.EXISTING, zh!!.priority)
+        assertTrue(uk.exact)
+        assertTrue(en.exact)
+        assertTrue(ru.exact)
+        assertFalse(zh.exact)
+        assertTrue(uk.score < en.score)
+        assertTrue(en.score < ru.score)
+        assertTrue(ru.score < zh.score)
+    }
+
+    @Test
+    fun matchAcceptsRussianDescriptionsExceptStandaloneVerbs() {
+        assertNotNull(ClearBackgroundLogic.match("Очистить все"))
+        assertNotNull(ClearBackgroundLogic.match("Закрыть все"))
+        assertNotNull(ClearBackgroundLogic.match("Очистить память"))
+        assertNotNull(ClearBackgroundLogic.match("Очистить оперативную память"))
+        assertNull(ClearBackgroundLogic.match("Очистить"))
+        assertNull(ClearBackgroundLogic.match("Закрыть"))
+        assertNull(ClearBackgroundLogic.match("Очистить кэш"))
+        assertNull(ClearBackgroundLogic.match("очистить  кэш"))
+        assertNull(ClearBackgroundLogic.match("Закрыть вкладку"))
+    }
+
+    @Test
+    fun matchNormalizesDashesWhitespaceAndApostrophes() {
+        assertNotNull(ClearBackgroundLogic.match("  Очистить — все  "))
+        assertNotNull(ClearBackgroundLogic.match("Очистити–все"))
+        assertNotNull(ClearBackgroundLogic.match("CLEAR\tALL"))
+        assertNotNull(ClearBackgroundLogic.match("clear\n\rall"))
+        assertNotNull(ClearBackgroundLogic.match("clear\u00A0all"))
+        assertNotNull(ClearBackgroundLogic.match("Очистити — пам’ять"))
+        assertNotNull(ClearBackgroundLogic.match("clear - all"))
+        assertNull(ClearBackgroundLogic.match("Очистить — кэш"))
+        assertEquals("очистить все", ClearBackgroundLogic.normalizeDescription("  Очистить —  ВСЕ "))
+        assertEquals("", ClearBackgroundLogic.normalizeDescription(null))
+        assertEquals("", ClearBackgroundLogic.normalizeDescription(" \t\n "))
+    }
+
+    @Test
+    fun matchReturnsNullForStandaloneAndUnrelatedDescriptions() {
+        assertNull(ClearBackgroundLogic.match(null))
+        assertNull(ClearBackgroundLogic.match(""))
+        assertNull(ClearBackgroundLogic.match("   "))
+        assertNull(ClearBackgroundLogic.match("clear"))
+        assertNull(ClearBackgroundLogic.match("clean"))
+        assertNull(ClearBackgroundLogic.match("close"))
+        assertNull(ClearBackgroundLogic.match("закрити"))
+        assertNull(ClearBackgroundLogic.match("очистить кэш"))
+        assertNull(ClearBackgroundLogic.match("закрыть"))
+        assertNotNull(ClearBackgroundLogic.match("清理"))
+    }
+
+    @Test
+    fun selectBestChoosesSingleBestAndRejectsTies() {
+        val uk = ClearBackgroundLogic.match("Очистити все")
+        val en = ClearBackgroundLogic.match("Clear all")
+        val ru = ClearBackgroundLogic.match("Очистить все")
+        assertNotNull(uk)
+        assertNotNull(en)
+        assertNotNull(ru)
+        assertEquals(uk, ClearBackgroundLogic.selectBest(listOf(en!!, uk!!, ru!!)))
+        assertEquals(en, ClearBackgroundLogic.selectBest(listOf(en, ru)))
+        assertNull(
+            ClearBackgroundLogic.selectBest(
+                listOf(en, ClearBackgroundLogic.match("Close all")!!),
+            ),
+        )
+        assertNull(ClearBackgroundLogic.selectBest(emptyList()))
+        assertEquals(uk.score, ClearBackgroundLogic.bestScore(listOf(en, uk, ru)))
+        assertNull(ClearBackgroundLogic.bestScore(emptyList()))
+    }
+
+    @Test
+    fun exactDescriptionBeatsPartialEvenWithLowerLanguagePriority() {
+        val ukPartial = ClearBackgroundLogic.match("Очистити все кнопка")
+        val enExact = ClearBackgroundLogic.match("Clear all")
+        assertNotNull(ukPartial)
+        assertNotNull(enExact)
+        assertFalse(ukPartial!!.exact)
+        assertTrue(enExact!!.exact)
+        assertEquals(MatchPriority.UK, ukPartial.priority)
+        assertTrue(enExact.score < ukPartial.score)
+        assertEquals(enExact, ClearBackgroundLogic.selectBest(listOf(ukPartial, enExact)))
+    }
+
+    @Test
+    fun isClearButtonDescriptionRemainsWrapperAroundMatch() {
+        assertTrue(ClearBackgroundLogic.isClearButtonDescription("Очистить все"))
+        assertFalse(ClearBackgroundLogic.isClearButtonDescription("Очистить"))
+        assertFalse(ClearBackgroundLogic.isClearButtonDescription("Закрыть"))
+        assertFalse(ClearBackgroundLogic.isClearButtonDescription("очистить кэш"))
+        assertTrue(ClearBackgroundLogic.isClearButtonDescription("Очистити — все"))
+        assertEquals(
+            ClearBackgroundLogic.match("Clear all") != null,
+            ClearBackgroundLogic.isClearButtonDescription("Clear all"),
+        )
+    }
+
+    @Test
+    fun viewIdCandidatesCoverExtendedLauncherIds() {
+        val candidates = ClearBackgroundLogic.viewIdCandidates("com.android.launcher3")
+        assertTrue(candidates.contains("com.android.launcher3:id/recents_clear_all"))
+        assertTrue(candidates.contains("com.android.launcher3:id/close_all_button"))
+        assertTrue(candidates.contains("com.android.launcher3:id/clear_all_recents"))
+        assertTrue(candidates.all { it.startsWith("com.android.launcher3:id/") })
+        assertEquals(candidates.size, candidates.distinct().size)
+    }
 }
