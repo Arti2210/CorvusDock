@@ -101,6 +101,24 @@ object MenuTargets {
             Uri.fromParts("package", context.packageName, null),
         )
     }
+
+    fun openWriteSettings(context: Context): Boolean {
+        for (target in MenuSettingsFallback.ORDER) {
+            val intent = when (target) {
+                MenuSettingsTarget.WRITE_SETTINGS -> writeSettingsIntent(context)
+                MenuSettingsTarget.DISPLAY_SETTINGS -> Intent(Settings.ACTION_DISPLAY_SETTINGS)
+            }
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            try {
+                if (intent.resolveActivity(context.packageManager) == null) continue
+                context.startActivity(intent)
+                return true
+            } catch (throwable: Throwable) {
+                LocalLog.error("m10-menu", "openWriteSettings:${target.name}", throwable)
+            }
+        }
+        return false
+    }
 }
 
 class MenuActionExecutor {
@@ -145,8 +163,11 @@ class MenuActionExecutor {
     }
 
     fun cycleBrightness(host: DockServiceHost): Boolean {
-        if (!MenuTargets.canWriteSettings(host.service)) {
-            host.showToast(R.string.menu_toast_write_settings_needed)
+        val decision = MenuTargetDecision.forWritePermission(
+            MenuTargets.canWriteSettings(host.service),
+        )
+        if (decision == MenuTargetDecision.OPEN_SETTINGS) {
+            openWriteSettings(host)
             return false
         }
         return try {
@@ -167,22 +188,26 @@ class MenuActionExecutor {
                 Settings.System.SCREEN_BRIGHTNESS,
                 next,
             )
-            if (modeSet && valueSet) {
+            val decision = MenuTargetDecision.afterWriteResult(modeSet && valueSet)
+            if (decision == MenuTargetDecision.TOGGLE) {
                 true
             } else {
-                reject(host, ActionId.BRIGHTNESS)
+                openWriteSettings(host)
                 false
             }
         } catch (throwable: Throwable) {
             LocalLog.error(FEATURE_ID, "cycleBrightness", throwable)
-            reject(host, ActionId.BRIGHTNESS)
+            openWriteSettings(host)
             false
         }
     }
 
     fun toggleRotation(host: DockServiceHost): Boolean {
-        if (!MenuTargets.canWriteSettings(host.service)) {
-            host.showToast(R.string.menu_toast_write_settings_needed)
+        val decision = MenuTargetDecision.forWritePermission(
+            MenuTargets.canWriteSettings(host.service),
+        )
+        if (decision == MenuTargetDecision.OPEN_SETTINGS) {
+            openWriteSettings(host)
             return false
         }
         return try {
@@ -198,7 +223,8 @@ class MenuActionExecutor {
                 Settings.System.ACCELEROMETER_ROTATION,
                 next,
             )
-            if (ok) {
+            val decision = MenuTargetDecision.afterWriteResult(ok)
+            if (decision == MenuTargetDecision.TOGGLE) {
                 host.showToast(
                     if (next == 1) {
                         R.string.menu_toast_rotation_on
@@ -207,12 +233,12 @@ class MenuActionExecutor {
                     },
                 )
             } else {
-                reject(host, ActionId.ROTATION)
+                openWriteSettings(host)
             }
             ok
         } catch (throwable: Throwable) {
             LocalLog.error(FEATURE_ID, "toggleRotation", throwable)
-            reject(host, ActionId.ROTATION)
+            openWriteSettings(host)
             false
         }
     }
@@ -247,6 +273,11 @@ class MenuActionExecutor {
             host.showToast(R.string.menu_toast_launch_failed, label)
             false
         }
+    }
+
+    private fun openWriteSettings(host: DockServiceHost) {
+        if (MenuTargets.openWriteSettings(host.service)) return
+        host.showToast(R.string.menu_toast_write_settings_needed)
     }
 
     private fun reject(host: DockServiceHost, action: ActionId) {
