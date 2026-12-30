@@ -88,6 +88,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         serviceEnabled.value = isServiceEnabled()
+        ua.corvus.dock.feature.enable.M08Controller.syncAlert(this)
     }
 
     private fun isServiceEnabled(): Boolean = runCatching {

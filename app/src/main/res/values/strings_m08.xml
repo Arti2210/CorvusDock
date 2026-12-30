@@ -24,4 +24,8 @@
     <string name="m08_toast_tile_unsupported">Система не підтримує додавання плитки — додайте вручну</string>
     <string name="m08_toast_tile_failed">Не вдалося додати плитку</string>
     <string name="m08_screen_accessibility_settings">налаштування доступності</string>
+    <string name="m08_alert_channel_name">Стан служби доступності</string>
+    <string name="m08_alert_channel_description">Попередження, коли службу доступності CorvusDock вимкнено</string>
+    <string name="m08_alert_title">Службу доступності вимкнено</string>
+    <string name="m08_alert_text">Натисніть, щоб відкрити налаштування доступності й увімкнути CorvusDock.</string>
 </resources>
