@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import ua.corvus.dock.R
 import ua.corvus.dock.actions.ActionId
+import ua.corvus.dock.core.ActionAvailability
 import ua.corvus.dock.gesture.GestureId
 
 @Composable
@@ -273,7 +274,10 @@ private fun ActionPickerDialog(
     onDismiss: () -> Unit,
     onPick: (ActionId) -> Unit,
 ) {
-    val actions = remember { ActionId.entries.filter { it != ActionId.NOTHING } }
+    val splitScreenAvailable = ActionAvailability.splitScreen
+    val actions = remember(splitScreenAvailable) {
+        MacroModel.pickerActions(splitScreenAvailable)
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {

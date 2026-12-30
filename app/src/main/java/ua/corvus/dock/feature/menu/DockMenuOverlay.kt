@@ -33,7 +33,11 @@ class DockMenuOverlay(
         val slots = MenuSlots.visibleSlots(config.slots, splitScreenAvailable)
         if (slots.isEmpty()) return false
 
-        val metrics = WindowCompat.readScreenMetrics(host.service, wm)
+        val metrics = WindowCompat.readScreenMetrics(
+            context = host.service,
+            windowManager = wm,
+            includeSystemGestures = false,
+        )
         val displayWidth = metrics.widthPx
         val displayHeight = metrics.heightPx
         val rawInsets = metrics.insets

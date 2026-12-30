@@ -70,6 +70,16 @@ class AutoHideModelsTest {
     }
 
     @Test
+    fun profileOverrideActionsHideSplitScreenWhenUnavailable() {
+        val withoutSplit = profileOverrideActions(splitScreenAvailable = false)
+        assertFalse(withoutSplit.contains(ActionId.SPLIT_SCREEN))
+        assertTrue(withoutSplit.contains(ActionId.BACK))
+
+        val withSplit = profileOverrideActions(splitScreenAvailable = true)
+        assertTrue(withSplit.contains(ActionId.SPLIT_SCREEN))
+    }
+
+    @Test
     fun autoHideSettings_withAndWithoutProfile() {
         val settings = AutoHideSettings()
         assertTrue(settings.profiles.isEmpty())

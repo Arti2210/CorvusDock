@@ -35,6 +35,7 @@ import ua.corvus.dock.core.DockRenderState
 import ua.corvus.dock.core.DockRenderer
 import ua.corvus.dock.core.LegacyDockGestureRecognizer
 import ua.corvus.dock.core.LocalLog
+import ua.corvus.dock.core.PlatformCompat
 import ua.corvus.dock.gesture.GestureClassifier
 import ua.corvus.dock.gesture.GestureEvent
 import ua.corvus.dock.gesture.GestureId
@@ -337,7 +338,7 @@ class DockView(
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (
-            !applyTouchableRegion &&
+            PlatformCompat.requiresShapeHitTest(applyTouchableRegion, Build.VERSION.SDK_INT) &&
             event.actionMasked == MotionEvent.ACTION_DOWN &&
             !isInsideDockShape(event.x, event.y)
         ) {

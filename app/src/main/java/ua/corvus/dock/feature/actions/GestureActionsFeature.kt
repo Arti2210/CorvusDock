@@ -6,11 +6,9 @@ import android.media.AudioManager
 import android.os.Build
 import android.os.SystemClock
 import android.view.KeyEvent
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import ua.corvus.dock.R
 import ua.corvus.dock.actions.ActionId
+import ua.corvus.dock.core.ActionAvailability
 import ua.corvus.dock.core.ActionHook
 import ua.corvus.dock.core.DockFeature
 import ua.corvus.dock.core.DockServiceHost
@@ -25,10 +23,6 @@ import ua.corvus.dock.gesture.GestureEvent
 import ua.corvus.dock.gesture.GestureId
 import ua.corvus.dock.onboarding.MainActivity
 import ua.corvus.dock.settings.DockSettings
-
-object ActionAvailability {
-    var splitScreen by mutableStateOf(false)
-}
 
 class GestureActionsFeature : DockFeature {
     override val id: String = FEATURE_ID

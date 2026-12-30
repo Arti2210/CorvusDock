@@ -115,6 +115,12 @@ data class AutoHideSettings(
     }
 }
 
+fun profileOverrideActions(splitScreenAvailable: Boolean): List<ActionId> {
+    return ActionId.entries.filter { action ->
+        action != ActionId.SPLIT_SCREEN || splitScreenAvailable
+    }
+}
+
 data class AutoHideSignals(
     val foregroundPackage: String? = null,
     val isFullscreen: Boolean = false,

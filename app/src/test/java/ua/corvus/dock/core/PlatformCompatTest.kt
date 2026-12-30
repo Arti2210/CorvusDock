@@ -91,6 +91,45 @@ class PlatformCompatTest {
     }
 
     @Test
+    fun legacyInsetsLandscapeReversePlacesReservedWidthOnLeft() {
+        val insets = PlatformCompat.legacyInsets(
+            widthPx = 2400,
+            heightPx = 1080,
+            usableWidthPx = 2280,
+            usableHeightPx = 1016,
+            statusBarHeightPx = 64,
+            navBarOnLeft = true,
+        )
+        assertEquals(120, insets.left)
+        assertEquals(64, insets.top)
+        assertEquals(0, insets.right)
+        assertEquals(0, insets.bottom)
+    }
+
+    @Test
+    fun legacyInsetsLandscapeKeepsBottomBarOnTablet() {
+        val insets = PlatformCompat.legacyInsets(
+            widthPx = 2560,
+            heightPx = 1600,
+            usableWidthPx = 2560,
+            usableHeightPx = 1536,
+            statusBarHeightPx = 32,
+        )
+        assertEquals(0, insets.left)
+        assertEquals(32, insets.top)
+        assertEquals(0, insets.right)
+        assertEquals(32, insets.bottom)
+    }
+
+    @Test
+    fun shapeHitTestRequiredWhenPlatformRegionUnavailable() {
+        assertFalse(PlatformCompat.requiresShapeHitTest(applyTouchableRegion = true, sdkInt = 33))
+        assertTrue(PlatformCompat.requiresShapeHitTest(applyTouchableRegion = true, sdkInt = 32))
+        assertTrue(PlatformCompat.requiresShapeHitTest(applyTouchableRegion = true, sdkInt = 29))
+        assertTrue(PlatformCompat.requiresShapeHitTest(applyTouchableRegion = false, sdkInt = 33))
+    }
+
+    @Test
     fun legacyInsetsHandlesZeroSizeAndMissingUsableArea() {
         assertEquals(LegacyInsets(0, 0, 0, 0), PlatformCompat.legacyInsets(0, 2400, 0, 2400, 72))
         val insets = PlatformCompat.legacyInsets(1080, 2400, 1080, 2400, 72)

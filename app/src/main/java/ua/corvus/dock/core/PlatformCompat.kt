@@ -41,12 +41,16 @@ object PlatformCompat {
     fun supportsStartActivityAndCollapsePendingIntent(sdkInt: Int): Boolean =
         sdkInt >= SDK_UPSIDE_DOWN_CAKE
 
+    fun requiresShapeHitTest(applyTouchableRegion: Boolean, sdkInt: Int): Boolean =
+        !applyTouchableRegion || !supportsRootSurfaceTouchableRegion(sdkInt)
+
     fun legacyInsets(
         widthPx: Int,
         heightPx: Int,
         usableWidthPx: Int,
         usableHeightPx: Int,
         statusBarHeightPx: Int,
+        navBarOnLeft: Boolean = false,
     ): LegacyInsets {
         if (widthPx <= 0 || heightPx <= 0) {
             return LegacyInsets(0, 0, 0, 0)
@@ -54,10 +58,15 @@ object PlatformCompat {
         val horizontal = (widthPx - usableWidthPx).coerceAtLeast(0)
         val vertical = (heightPx - usableHeightPx).coerceAtLeast(0)
         val top = vertical.coerceAtMost(statusBarHeightPx.coerceAtLeast(0))
+        val bottom = (vertical - top).coerceAtLeast(0)
         return if (widthPx > heightPx) {
-            LegacyInsets(left = 0, top = top, right = horizontal, bottom = 0)
+            if (navBarOnLeft) {
+                LegacyInsets(left = horizontal, top = top, right = 0, bottom = bottom)
+            } else {
+                LegacyInsets(left = 0, top = top, right = horizontal, bottom = bottom)
+            }
         } else {
-            LegacyInsets(left = 0, top = top, right = 0, bottom = (vertical - top).coerceAtLeast(0))
+            LegacyInsets(left = 0, top = top, right = 0, bottom = bottom)
         }
     }
 }

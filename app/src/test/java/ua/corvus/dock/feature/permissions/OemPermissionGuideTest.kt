@@ -144,6 +144,22 @@ class OemPermissionGuideTest {
     }
 
     @Test
+    fun oppoBatteryTargetUsesPowerConsumptionNotAutostart() {
+        val oppo = OemPermissionGuide.guideFor(OemManufacturer.OPPO)
+        val battery = oppo.battery.targets.first()
+        assertEquals("com.coloros.safecenter", battery.packageName)
+        assertEquals(
+            "com.coloros.safecenter.powercomsuption.PowerConsumptionActivity",
+            battery.className,
+        )
+        val autostart = oppo.autostart.targets.first()
+        assertEquals(
+            "com.coloros.safecenter.permission.startup.StartupAppListActivity",
+            autostart.className,
+        )
+    }
+
+    @Test
     fun adbWarningsExistForXiaomiAndOppoOnly() {
         assertNotNull(OemPermissionGuide.guideFor(OemManufacturer.XIAOMI).adbWarningRes)
         assertNotNull(OemPermissionGuide.guideFor(OemManufacturer.OPPO).adbWarningRes)

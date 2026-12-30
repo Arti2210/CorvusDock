@@ -46,6 +46,13 @@ object MacroModel {
         return normalized.size == steps.size && normalized.size in MIN_STEPS..MAX_STEPS
     }
 
+    fun pickerActions(splitScreenAvailable: Boolean): List<ActionId> {
+        return ActionId.entries.filter { action ->
+            action != ActionId.NOTHING &&
+                (action != ActionId.SPLIT_SCREEN || splitScreenAvailable)
+        }
+    }
+
     fun defaultSteps(): List<MacroStep> {
         return listOf(
             MacroStep(action = ActionId.BACK, pauseAfterMs = DEFAULT_PAUSE_MS),

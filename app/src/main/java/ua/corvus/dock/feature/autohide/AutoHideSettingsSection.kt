@@ -40,6 +40,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ua.corvus.dock.R
 import ua.corvus.dock.actions.ActionId
+import ua.corvus.dock.core.ActionAvailability
 import ua.corvus.dock.gesture.GestureId
 
 private data class LaunchableApp(
@@ -337,7 +338,11 @@ private fun AppProfileCard(
                             actionPickerGesture = null
                         },
                     )
-                    for (action in ActionId.entries) {
+                    val splitScreenAvailable = ActionAvailability.splitScreen
+                    val actions = remember(splitScreenAvailable) {
+                        profileOverrideActions(splitScreenAvailable)
+                    }
+                    for (action in actions) {
                         ProfileActionRow(
                             label = stringResource(action.labelRes),
                             selected = current == action,

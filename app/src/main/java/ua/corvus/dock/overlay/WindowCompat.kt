@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Build
 import android.util.DisplayMetrics
 import android.view.RoundedCorner
+import android.view.Surface
 import android.view.WindowInsets
 import android.view.WindowManager
 import androidx.annotation.RequiresApi
@@ -21,9 +22,10 @@ object WindowCompat {
     fun readScreenMetrics(
         context: Context,
         windowManager: WindowManager,
+        includeSystemGestures: Boolean = true,
     ): ScreenMetricsCompat {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            readScreenMetricsApi30(context, windowManager)
+            readScreenMetricsApi30(context, windowManager, includeSystemGestures)
         } else {
             readScreenMetricsLegacy(context, windowManager)
         }
@@ -33,16 +35,18 @@ object WindowCompat {
     private fun readScreenMetricsApi30(
         context: Context,
         windowManager: WindowManager,
+        includeSystemGestures: Boolean,
     ): ScreenMetricsCompat {
         return try {
             val metrics = windowManager.currentWindowMetrics
             val bounds = metrics.bounds
-            val rawInsets = metrics.windowInsets.getInsetsIgnoringVisibility(
-                WindowInsets.Type.systemBars() or
-                    WindowInsets.Type.displayCutout() or
+            var types = WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
+            if (includeSystemGestures) {
+                types = types or
                     WindowInsets.Type.mandatorySystemGestures() or
-                    WindowInsets.Type.systemGestures(),
-            )
+                    WindowInsets.Type.systemGestures()
+            }
+            val rawInsets = metrics.windowInsets.getInsetsIgnoringVisibility(types)
             val cornerRadius = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 readCornerRadiusApi31(metrics.windowInsets)
             } else {
@@ -99,6 +103,7 @@ object WindowCompat {
                 usableWidthPx = usable.widthPixels,
                 usableHeightPx = usable.heightPixels,
                 statusBarHeightPx = dimenPx(context, "status_bar_height"),
+                navBarOnLeft = display.rotation == Surface.ROTATION_270,
             )
             ScreenMetricsCompat(
                 widthPx = real.widthPixels,

@@ -172,7 +172,7 @@ object OemPermissionGuide {
             targets = listOf(
                 component(
                     packageName = "com.coloros.safecenter",
-                    className = "com.coloros.safecenter.permission.startup.StartupAppListActivity",
+                    className = "com.coloros.safecenter.powercomsuption.PowerConsumptionActivity",
                 ),
             ),
             fallback = OemFallback.BATTERY_REQUEST,

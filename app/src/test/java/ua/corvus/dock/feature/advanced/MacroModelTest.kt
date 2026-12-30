@@ -68,6 +68,17 @@ class MacroModelTest {
     }
 
     @Test
+    fun pickerActionsHideSplitScreenWhenUnavailable() {
+        val withoutSplit = MacroModel.pickerActions(splitScreenAvailable = false)
+        assertFalse(withoutSplit.contains(ActionId.SPLIT_SCREEN))
+        assertFalse(withoutSplit.contains(ActionId.NOTHING))
+        assertTrue(withoutSplit.contains(ActionId.BACK))
+
+        val withSplit = MacroModel.pickerActions(splitScreenAvailable = true)
+        assertTrue(withSplit.contains(ActionId.SPLIT_SCREEN))
+    }
+
+    @Test
     fun defaultSteps_areValid() {
         assertTrue(MacroModel.isValid(MacroModel.defaultSteps()))
         assertEquals(2, MacroModel.defaultSteps().size)

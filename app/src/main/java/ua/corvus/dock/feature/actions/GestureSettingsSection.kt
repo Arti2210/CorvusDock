@@ -33,6 +33,7 @@ import kotlinx.coroutines.launch
 import ua.corvus.dock.R
 import ua.corvus.dock.actions.ActionGroup
 import ua.corvus.dock.actions.ActionId
+import ua.corvus.dock.core.ActionAvailability
 import ua.corvus.dock.gesture.DefaultGestureActions
 import ua.corvus.dock.gesture.GestureId
 import ua.corvus.dock.settings.DockSettings
