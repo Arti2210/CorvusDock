@@ -1,0 +1,33 @@
+name: Feature request / Пропозиція
+description: Suggest an improvement for CorvusDock / Запропонувати покращення для CorvusDock
+title: "[Feature] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the problem and the expected behavior. Features must work without the INTERNET permission.
+        Опишіть проблему й бажану поведінку. Функції мають працювати без дозволу INTERNET.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or need / Проблема або потреба
+      description: What is missing or inconvenient now? / Що зараз бракує або незручно?
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution / Бажане рішення
+      description: How should it behave? / Як це має працювати?
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context / Додатковий контекст
+      description: "Optional notes, device, Android version or shell / Необов'язково: пристрій, версія Android чи оболонка"
+    validations:
+      required: false
