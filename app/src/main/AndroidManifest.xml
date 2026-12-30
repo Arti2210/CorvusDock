@@ -9,6 +9,7 @@
     <uses-permission
         android:name="android.permission.WRITE_SECURE_SETTINGS"
         tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.QUERY_ADVANCED_PROTECTION_MODE" />
 
     <queries>
         <intent>
@@ -17,6 +18,11 @@
         </intent>
         <package android:name="com.miui.powerkeeper" />
         <package android:name="com.miui.securitycenter" />
+        <package android:name="com.samsung.android.lool" />
+        <package android:name="com.coloros.safecenter" />
+        <package android:name="com.iqoo.secure" />
+        <package android:name="com.hihonor.systemmanager" />
+        <package android:name="com.huawei.systemmanager" />
     </queries>
 
     <application

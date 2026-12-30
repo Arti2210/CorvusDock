@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -86,10 +87,17 @@ fun PermissionWizardSectionContent() {
     val controller = rememberPermissionController()
     var showDiagnostics by remember { mutableStateOf(false) }
     var showRecentsHint by remember { mutableStateOf(false) }
+    var showRestrictedHint by remember { mutableStateOf(false) }
+    var showAdvancedProtectionHint by remember { mutableStateOf(false) }
+    var showOemGuide by remember { mutableStateOf(false) }
+    val oemGuide = remember {
+        OemPermissionGuide.guideForDevice(Build.MANUFACTURER, Build.BRAND)
+    }
     val actions = rememberPermissionActions(
         context = context,
         controller = controller,
         onShowRecentsHint = { showRecentsHint = true },
+        onShowRestrictedHint = { showRestrictedHint = true },
     )
 
     val facts = controller.facts
@@ -149,6 +157,31 @@ fun PermissionWizardSectionContent() {
             }
         }
 
+        if (AdvancedProtectionPolicy.shouldShowBanner(
+                Build.VERSION.SDK_INT,
+                facts.advancedProtection,
+            )
+        ) {
+            AdvancedProtectionBanner(
+                onOpenSettings = { AdvancedProtectionEffect.openSettings(context) },
+                onShowInstruction = { showAdvancedProtectionHint = true },
+            )
+        }
+
+        OutlinedButton(
+            onClick = { showOemGuide = true },
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp),
+        ) {
+            Text(
+                stringResource(
+                    R.string.permissions_oem_guide_button,
+                    stringResource(oemGuide.nameRes),
+                ),
+            )
+        }
+
         for (key in PermissionWizardPolicy.wizardOrder) {
             val status = PermissionWizardPolicy.status(key, facts)
             PermissionRow(
@@ -193,6 +226,34 @@ fun PermissionWizardSectionContent() {
             },
         )
     }
+
+    if (showRestrictedHint) {
+        RestrictedSettingsHintDialog(
+            onDismiss = { showRestrictedHint = false },
+            onOpenAppDetails = {
+                PermissionActions.openAppDetails(context)
+                showRestrictedHint = false
+            },
+        )
+    }
+
+    if (showAdvancedProtectionHint) {
+        AdvancedProtectionHintDialog(
+            onDismiss = { showAdvancedProtectionHint = false },
+            onOpenSettings = {
+                AdvancedProtectionEffect.openSettings(context)
+                showAdvancedProtectionHint = false
+            },
+        )
+    }
+
+    if (showOemGuide) {
+        OemGuideDialog(
+            guide = oemGuide,
+            context = context,
+            onDismiss = { showOemGuide = false },
+        )
+    }
 }
 
 @Composable
@@ -226,6 +287,7 @@ private fun rememberPermissionActions(
     context: Context,
     controller: PermissionController,
     onShowRecentsHint: () -> Unit,
+    onShowRestrictedHint: () -> Unit,
 ): PermissionUiActions {
     val notificationLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
@@ -269,6 +331,10 @@ private fun rememberPermissionActions(
                 PermissionKey.POST_NOTIFICATIONS -> {
                     PermissionActions.openNotificationSettings(context)
                 }
+
+                PermissionKey.RESTRICTED_SETTINGS -> onShowRestrictedHint()
+                PermissionKey.WRITE_SECURE_SETTINGS ->
+                    PermissionActions.openDeveloperOptions(context)
 
                 else -> Unit
             }
@@ -330,6 +396,16 @@ private fun PermissionRow(
                 fontFamily = FontFamily.Monospace,
                 color = MaterialTheme.colorScheme.primary,
             )
+            val adbWarningRes = remember {
+                OemPermissionGuide.guideForDevice(Build.MANUFACTURER, Build.BRAND).adbWarningRes
+            }
+            if (adbWarningRes != null) {
+                Text(
+                    text = stringResource(adbWarningRes),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(
@@ -498,6 +574,264 @@ private fun DiagnosticRow(
 }
 
 @Composable
+private fun AdvancedProtectionBanner(
+    onOpenSettings: () -> Unit,
+    onShowInstruction: () -> Unit,
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.errorContainer,
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.permissions_advanced_protection_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onErrorContainer,
+            )
+            Text(
+                text = stringResource(R.string.permissions_advanced_protection_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onErrorContainer,
+            )
+            Button(
+                onClick = onOpenSettings,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
+            ) {
+                Text(stringResource(R.string.permissions_advanced_protection_action))
+            }
+            OutlinedButton(
+                onClick = onShowInstruction,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
+            ) {
+                Text(stringResource(R.string.permissions_action_instruction))
+            }
+        }
+    }
+}
+
+@Composable
+private fun AdvancedProtectionHintDialog(
+    onDismiss: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.permissions_advanced_protection_title)) },
+        text = { Text(stringResource(R.string.permissions_advanced_protection_steps)) },
+        confirmButton = {
+            TextButton(
+                onClick = onOpenSettings,
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
+                Text(stringResource(R.string.permissions_advanced_protection_action))
+            }
+        },
+        dismissButton = {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
+                Text(stringResource(R.string.permissions_action_close))
+            }
+        },
+    )
+}
+
+@Composable
+private fun RestrictedSettingsHintDialog(
+    onDismiss: () -> Unit,
+    onOpenAppDetails: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.permissions_restricted_hint_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.permissions_restricted_step_open_app))
+                Text(stringResource(R.string.permissions_restricted_step_menu))
+                Text(stringResource(R.string.permissions_restricted_step_allow))
+                Text(stringResource(R.string.permissions_restricted_hint_sideload))
+                Text(stringResource(R.string.permissions_restricted_hint_play_protect))
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = onOpenAppDetails,
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
+                Text(stringResource(R.string.permissions_action_app_details))
+            }
+        },
+        dismissButton = {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
+                Text(stringResource(R.string.permissions_action_close))
+            }
+        },
+    )
+}
+
+@Composable
+private fun OemGuideDialog(
+    guide: OemGuide,
+    context: Context,
+    onDismiss: () -> Unit,
+) {
+    BackHandler(onBack = onDismiss)
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .safeDrawingPadding()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(
+                            R.string.permissions_oem_guide_title,
+                            stringResource(guide.nameRes),
+                        ),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.weight(1f),
+                    )
+                    OutlinedButton(
+                        onClick = onDismiss,
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    ) {
+                        Text(stringResource(R.string.permissions_action_close))
+                    }
+                }
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    OemFlowSection(
+                        titleRes = R.string.permissions_oem_guide_battery_title,
+                        flow = guide.battery,
+                        onOpen = { PermissionActions.openBatteryOptimization(context) },
+                    )
+                    OemFlowSection(
+                        titleRes = R.string.permissions_oem_guide_autostart_title,
+                        flow = guide.autostart,
+                        onOpen = { PermissionActions.openAutostart(context) },
+                    )
+                    OemFlowSection(
+                        titleRes = R.string.permissions_oem_guide_background_title,
+                        flow = guide.background,
+                        onOpen = { PermissionActions.openBackgroundWindows(context) },
+                    )
+                    val adbWarningRes = guide.adbWarningRes
+                    if (adbWarningRes != null) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.surface,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(
+                                        R.string.permissions_oem_guide_adb_title,
+                                    ),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                                for (stepRes in OemPermissionGuide.adbSteps(guide)) {
+                                    Text(
+                                        text = "• " + stringResource(stepRes),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    )
+                                }
+                                OutlinedButton(
+                                    onClick = { PermissionActions.openDeveloperOptions(context) },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 48.dp),
+                                ) {
+                                    Text(
+                                        stringResource(
+                                            R.string.permissions_action_developer_options,
+                                        ),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun OemFlowSection(
+    titleRes: Int,
+    flow: OemFlowGuide,
+    onOpen: () -> Unit,
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = stringResource(titleRes),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            for (stepRes in flow.stepsRes) {
+                Text(
+                    text = "• " + stringResource(stepRes),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+            OutlinedButton(
+                onClick = onOpen,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
+            ) {
+                Text(stringResource(R.string.permissions_action_open))
+            }
+        }
+    }
+}
+
+@Composable
 private fun RecentsHintDialog(
     onDismiss: () -> Unit,
     onMarkDone: () -> Unit,
@@ -620,12 +954,20 @@ private fun secondaryLabelRes(key: PermissionKey, status: PermissionStatus): Str
         key == PermissionKey.POST_NOTIFICATIONS && status == PermissionStatus.MISSING ->
             stringResource(R.string.permissions_action_settings)
 
+        key == PermissionKey.RESTRICTED_SETTINGS ->
+            stringResource(R.string.permissions_action_instruction)
+
+        key == PermissionKey.WRITE_SECURE_SETTINGS ->
+            stringResource(R.string.permissions_action_developer_options)
+
         else -> null
     }
 }
 
 private fun hasSecondary(key: PermissionKey, status: PermissionStatus): Boolean {
     return key.isManual ||
+        key == PermissionKey.RESTRICTED_SETTINGS ||
+        key == PermissionKey.WRITE_SECURE_SETTINGS ||
         (key == PermissionKey.POST_NOTIFICATIONS && status == PermissionStatus.MISSING)
 }
 
