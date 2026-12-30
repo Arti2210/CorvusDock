@@ -33,14 +33,6 @@ jobs:
           java-version: "21"
           cache: gradle
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK packages
-        run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager --install "platforms;android-37" "build-tools;37.0.0"
-
       - name: Unit tests, debug build and lint
         run: ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
 
