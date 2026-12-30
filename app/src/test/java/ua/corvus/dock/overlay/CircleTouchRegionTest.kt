@@ -53,4 +53,37 @@ class CircleTouchRegionTest {
         assertEquals(45, bands.last().bottom)
         assertTrue(bands.all { (it.left + it.right) == 51 })
     }
+
+    @Test
+    fun bands_tinyWindowReturnsSingleClampedBand() {
+        val bands = CircleTouchRegion.bands(1, 1, 1f)
+        assertEquals(listOf(TouchBand(0, 0, 1, 1)), bands)
+    }
+
+    @Test
+    fun bands_shorterThanDiameterClampToAllRows() {
+        val bands = CircleTouchRegion.bands(10, 5, 40f)
+        assertEquals(5, bands.size)
+        assertEquals(0, bands.first().top)
+        assertEquals(5, bands.last().bottom)
+        assertTrue(bands.all { it.left == 0 && it.right == 10 })
+    }
+
+    @Test
+    fun bands_rowsAreContiguousUniqueAndWithinBounds() {
+        val bands = CircleTouchRegion.bands(51, 37, 12.5f)
+        assertTrue(bands.isNotEmpty())
+        assertTrue(bands.all { it.left >= 0 && it.right <= 51 && it.top >= 0 && it.bottom <= 37 })
+        assertTrue(bands.all { it.right > it.left && it.bottom > it.top })
+        assertEquals(bands.size, bands.map { it.top }.distinct().size)
+        for (index in 1 until bands.size) {
+            assertEquals(bands[index - 1].bottom, bands[index].top)
+        }
+    }
+
+    @Test
+    fun bands_evenWindowRowsAreSymmetric() {
+        val bands = CircleTouchRegion.bands(100, 100, 40f)
+        assertTrue(bands.all { (it.left + it.right) == 100 })
+    }
 }

@@ -257,4 +257,169 @@ class MenuLogicTest {
         assertEquals(MenuCloseReason.SLOT_INVOKED, session.onSlot())
         assertNotNull(session.lastCloseReason)
     }
+
+    @Test
+    fun normalizePreservesOrderForValidShortList() {
+        val slots = listOf(
+            ActionId.TORCH,
+            ActionId.BACK,
+            ActionId.LAUNCH_APP,
+            ActionId.HOME,
+        )
+        assertEquals(slots, MenuSlots.normalize(slots))
+    }
+
+    @Test
+    fun addExistingOrForbiddenIsNoOpAndShortListIsPadded() {
+        assertEquals(MenuSlots.DEFAULT, MenuSlots.add(MenuSlots.DEFAULT, ActionId.BACK))
+        assertEquals(
+            MenuSlots.DEFAULT,
+            MenuSlots.add(MenuSlots.DEFAULT, ActionId.NOTHING),
+        )
+        val short = listOf(ActionId.BACK, ActionId.HOME)
+        val padded = MenuSlots.add(short, ActionId.TORCH)
+        assertEquals(MenuSlots.MIN, padded.size)
+        assertEquals(listOf(ActionId.BACK, ActionId.HOME, ActionId.TORCH), padded.take(3))
+        assertEquals(padded.size, padded.distinct().size)
+    }
+
+    @Test
+    fun removeAtInvalidIndexIsNoOp() {
+        val slots = MenuSlots.DEFAULT
+        assertEquals(slots, MenuSlots.removeAt(slots, -1))
+        assertEquals(slots, MenuSlots.removeAt(slots, slots.size))
+        assertEquals(emptyList<ActionId>(), MenuSlots.removeAt(emptyList(), 0))
+    }
+
+    @Test
+    fun visibleSlotsPadEmptyListAndKeepSplitScreenOnlyWhenAvailable() {
+        val withoutSplit = MenuSlots.visibleSlots(listOf(ActionId.SPLIT_SCREEN), false)
+        assertEquals(MenuSlots.MIN, withoutSplit.size)
+        assertFalse(ActionId.SPLIT_SCREEN in withoutSplit)
+
+        val withSplit = MenuSlots.visibleSlots(listOf(ActionId.SPLIT_SCREEN), true)
+        assertEquals(MenuSlots.MIN, withSplit.size)
+        assertEquals(ActionId.SPLIT_SCREEN, withSplit.first())
+        assertEquals(withSplit.size, withSplit.distinct().size)
+    }
+
+    @Test
+    fun actionAvailabilityRejectsNonModuleActionsAndUnavailableSplit() {
+        assertTrue(MenuActionPolicy.isAvailable(ActionId.LAUNCH_APP, false))
+        assertTrue(MenuActionPolicy.isAvailable(ActionId.DOCK_MENU, false))
+        assertFalse(MenuActionPolicy.isAvailable(ActionId.BACK, true))
+        assertFalse(MenuActionPolicy.isAvailable(ActionId.NOTHING, true))
+        assertFalse(MenuActionPolicy.isAvailable(ActionId.SPLIT_SCREEN, false))
+        assertTrue(MenuActionPolicy.isAvailable(ActionId.SPLIT_SCREEN, true))
+    }
+
+    @Test
+    fun assignableActionsNeverContainForbiddenActions() {
+        for (splitAvailable in listOf(false, true)) {
+            val assignable = MenuActionPolicy.assignableActions(splitAvailable)
+            assertFalse(ActionId.NOTHING in assignable)
+            assertFalse(ActionId.DOCK_MENU in assignable)
+            assertEquals(assignable.size, assignable.distinct().size)
+        }
+    }
+
+    @Test
+    fun brightnessCycleHandlesExactLevelBoundaries() {
+        assertEquals(64, BrightnessCycle.next(0))
+        assertEquals(64, BrightnessCycle.next(63))
+        assertEquals(150, BrightnessCycle.next(64))
+        assertEquals(150, BrightnessCycle.next(149))
+        assertEquals(235, BrightnessCycle.next(150))
+        assertEquals(235, BrightnessCycle.next(234))
+        assertEquals(64, BrightnessCycle.next(235))
+        assertEquals(64, BrightnessCycle.next(255))
+    }
+
+    @Test
+    fun configNormalizedTrimsAllFieldsAndSlots() {
+        val config = MenuConfig(
+            slots = listOf(ActionId.NOTHING, ActionId.BACK),
+            launchPackage = "  ua.example  ",
+            shortcutPackage = "\tua.shortcut\n",
+            shortcutActivity = "  ua.shortcut.Main  ",
+        ).normalized()
+        assertEquals(MenuSlots.normalize(listOf(ActionId.BACK)), config.slots)
+        assertEquals("ua.example", config.launchPackage)
+        assertEquals("ua.shortcut", config.shortcutPackage)
+        assertEquals("ua.shortcut.Main", config.shortcutActivity)
+    }
+
+    @Test
+    fun codecDecodeMissingOrWrongTypesFallsBackToDefaults() {
+        val defaults = MenuConfig()
+        assertEquals(defaults, MenuConfigCodec.decode(emptyMap()))
+        val raw: Map<String, Any?> = mapOf(
+            MenuConfigCodec.SLOTS to 42,
+            MenuConfigCodec.LAUNCH_PACKAGE to 123,
+            MenuConfigCodec.SHORTCUT_PACKAGE to true,
+            MenuConfigCodec.SHORTCUT_ACTIVITY to null,
+        )
+        assertEquals(defaults, MenuConfigCodec.decode(raw))
+        assertEquals(defaults.slots, MenuConfigCodec.decode(mapOf(MenuConfigCodec.SLOTS to "")).slots)
+        assertEquals(defaults.slots, MenuConfigCodec.decode(mapOf(MenuConfigCodec.SLOTS to " , ")).slots)
+    }
+
+    @Test
+    fun codecDecodeSkipsInvalidSlotTokensAndPads() {
+        val decoded = MenuConfigCodec.decode(
+            mapOf(MenuConfigCodec.SLOTS to " back , unknown , , home "),
+        )
+        assertEquals(MenuSlots.MIN, decoded.slots.size)
+        assertEquals(ActionId.BACK, decoded.slots[0])
+        assertEquals(ActionId.HOME, decoded.slots[1])
+        assertEquals(decoded.slots.size, decoded.slots.distinct().size)
+    }
+
+    @Test
+    fun codecEncodeMatchesNormalizedEncoding() {
+        val raw = MenuConfig(
+            slots = listOf(ActionId.NOTHING, ActionId.BACK),
+            launchPackage = "  pkg  ",
+            shortcutPackage = "  sp  ",
+            shortcutActivity = "  act  ",
+        )
+        assertEquals(MenuConfigCodec.encode(raw.normalized()), MenuConfigCodec.encode(raw))
+    }
+
+    @Test
+    fun sessionOpenTwiceDoesNotResetTimeout() {
+        val session = MenuSession(timeoutMs = 1_000L)
+        assertTrue(session.open(nowMs = 0L))
+        assertFalse(session.open(nowMs = 500L))
+        assertEquals(500L, session.remainingMs(nowMs = 500L))
+        assertNull(session.onTimeout(nowMs = 999L))
+        assertEquals(MenuCloseReason.TIMEOUT, session.onTimeout(nowMs = 1_000L))
+    }
+
+    @Test
+    fun sessionCloseWhenClosedIsNoOpAndKeepsLastReason() {
+        val session = MenuSession()
+        assertFalse(session.close(MenuCloseReason.BACK))
+        assertNull(session.lastCloseReason)
+        assertNull(session.onBack())
+
+        assertTrue(session.open(nowMs = 0L))
+        assertTrue(session.close(MenuCloseReason.HIDDEN))
+        assertEquals(MenuCloseReason.HIDDEN, session.lastCloseReason)
+        assertFalse(session.close(MenuCloseReason.BACK))
+        assertEquals(MenuCloseReason.HIDDEN, session.lastCloseReason)
+        assertFalse(session.isOpen)
+    }
+
+    @Test
+    fun sessionReopenClearsPreviousCloseReasonAndRemainingTime() {
+        val session = MenuSession(timeoutMs = 1_000L)
+        assertTrue(session.open(nowMs = 0L))
+        assertEquals(MenuCloseReason.OUTSIDE_TAP, session.onOutsideTap())
+        assertEquals(0L, session.remainingMs(nowMs = 0L))
+
+        assertTrue(session.open(nowMs = 10L))
+        assertNull(session.lastCloseReason)
+        assertEquals(0L, session.remainingMs(nowMs = 2_000L))
+    }
 }
