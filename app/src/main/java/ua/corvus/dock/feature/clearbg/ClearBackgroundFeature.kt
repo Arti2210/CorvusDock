@@ -32,6 +32,9 @@ class ClearBackgroundFeature : DockFeature, ActionHook, ServiceHook, SettingsHoo
     private var hostRef: DockServiceHost? = null
     private var launcherPackage: String? = null
     private var pendingClear = false
+    private var actionIssued = false
+    private var scanRetriesLeft = 0
+    private var retryScheduled = false
     private var calibrationExpectedLandscape = false
     private var calibrationOverlay: ClearCalibrationOverlay? = null
 
@@ -110,6 +113,9 @@ class ClearBackgroundFeature : DockFeature, ActionHook, ServiceHook, SettingsHoo
             return true
         }
         pendingClear = true
+        actionIssued = false
+        scanRetriesLeft = MAX_SCAN_RETRIES
+        retryScheduled = false
         host.schedule(TAG_CLEAR_TIMEOUT, ClearBackgroundLogic.TIMEOUT_MS) {
             onClearTimeout(host)
         }
@@ -137,7 +143,7 @@ class ClearBackgroundFeature : DockFeature, ActionHook, ServiceHook, SettingsHoo
         if (!pendingClear) return
         val pkg = launcherPackage ?: return
         if (event.packageName != null && event.packageName != pkg) return
-        attemptClear(host)
+        attemptClear(host, allowRetry = true)
     }
 
     override fun onConfigurationChanged(host: DockServiceHost, newConfig: Configuration) {
@@ -217,41 +223,70 @@ class ClearBackgroundFeature : DockFeature, ActionHook, ServiceHook, SettingsHoo
 
     private fun cancelPendingClear(host: DockServiceHost) {
         pendingClear = false
+        actionIssued = false
+        retryScheduled = false
         host.cancelScheduled(TAG_CLEAR_TIMEOUT)
+        host.cancelScheduled(TAG_CLEAR_RETRY)
+    }
+
+    private fun finishPending(host: DockServiceHost) {
+        pendingClear = false
+        retryScheduled = false
+        host.cancelScheduled(TAG_CLEAR_TIMEOUT)
+        host.cancelScheduled(TAG_CLEAR_RETRY)
     }
 
     private fun onClearTimeout(host: DockServiceHost) {
         if (!pendingClear) return
-        attemptClear(host)
+        scanRetriesLeft = 0
+        retryScheduled = false
+        host.cancelScheduled(TAG_CLEAR_RETRY)
+        attemptClear(host, allowRetry = false)
     }
 
-    private fun attemptClear(host: DockServiceHost) {
-        if (!pendingClear) return
+    private fun attemptClear(host: DockServiceHost, allowRetry: Boolean) {
+        if (!pendingClear || actionIssued) return
+        if (allowRetry && retryScheduled) return
         val pkg = launcherPackage ?: return
         val roots = launcherRootsIfForeground(host.service, pkg)
         if (roots.isNullOrEmpty()) {
-            pendingClear = false
-            host.cancelScheduled(TAG_CLEAR_TIMEOUT)
-            val point = ensureCalibration(host.service).load()
-                .forOrientation(isLandscape(host.service))
-            if (point == null) {
-                host.showToast(R.string.clearbg_button_not_found)
+            if (allowRetry && canRetry()) {
+                scheduleRetry(host, pkg)
                 return
             }
-            val (width, height) = displaySize(host.service)
-            val pixels = ClearBackgroundLogic.toPixels(point, width, height)
-            if (pixels == null) {
-                host.showToast(R.string.clearbg_dispatch_failed)
-                return
-            }
-            if (!dispatchTap(host.service, pixels.first, pixels.second)) {
-                host.showToast(R.string.clearbg_dispatch_failed)
-            }
+            finishPending(host)
+            tapCalibration(host)
             return
         }
-        pendingClear = false
-        host.cancelScheduled(TAG_CLEAR_TIMEOUT)
-        if (clickByViewId(roots, pkg) || clickByContentDescription(roots)) return
+        if (clickByViewId(roots, pkg) || clickByContentDescription(roots)) {
+            actionIssued = true
+            finishPending(host)
+            return
+        }
+        if (allowRetry && canRetry()) {
+            scheduleRetry(host, pkg)
+            return
+        }
+        finishPending(host)
+        tapCalibration(host)
+    }
+
+    private fun canRetry(): Boolean = scanRetriesLeft > 0 && !retryScheduled
+
+    private fun scheduleRetry(host: DockServiceHost, pkg: String) {
+        scanRetriesLeft--
+        retryScheduled = true
+        host.cancelScheduled(TAG_CLEAR_RETRY)
+        host.schedule(TAG_CLEAR_RETRY, RETRY_DELAY_MS) {
+            retryScheduled = false
+            if (hostRef === host && pendingClear && launcherPackage == pkg) {
+                attemptClear(host, allowRetry = false)
+            }
+        }
+    }
+
+    private fun tapCalibration(host: DockServiceHost) {
+        if (actionIssued) return
         val point = ensureCalibration(host.service).load()
             .forOrientation(isLandscape(host.service))
         if (point == null) {
@@ -264,7 +299,9 @@ class ClearBackgroundFeature : DockFeature, ActionHook, ServiceHook, SettingsHoo
             host.showToast(R.string.clearbg_dispatch_failed)
             return
         }
-        if (!dispatchTap(host.service, pixels.first, pixels.second)) {
+        if (dispatchTap(host.service, pixels.first, pixels.second)) {
+            actionIssued = true
+        } else {
             host.showToast(R.string.clearbg_dispatch_failed)
         }
     }
@@ -331,6 +368,7 @@ class ClearBackgroundFeature : DockFeature, ActionHook, ServiceHook, SettingsHoo
     }
 
     private fun clickByContentDescription(roots: List<AccessibilityNodeInfo>): Boolean {
+        val matches = ArrayList<Pair<AccessibilityNodeInfo, Match>>()
         val queue = ArrayDeque<AccessibilityNodeInfo>()
         roots.forEach { queue.addLast(it) }
         var visited = 0
@@ -342,9 +380,8 @@ class ClearBackgroundFeature : DockFeature, ActionHook, ServiceHook, SettingsHoo
             } catch (throwable: Throwable) {
                 null
             }
-            if (ClearBackgroundLogic.isClearButtonDescription(description) && clickNode(node)) {
-                return true
-            }
+            val match = ClearBackgroundLogic.match(description)
+            if (match != null) matches += node to match
             val childCount = try {
                 node.childCount
             } catch (throwable: Throwable) {
@@ -359,7 +396,11 @@ class ClearBackgroundFeature : DockFeature, ActionHook, ServiceHook, SettingsHoo
                 queue.addLast(child)
             }
         }
-        return false
+        if (matches.isEmpty()) return false
+        val bestScore = ClearBackgroundLogic.bestScore(matches.map { it.second }) ?: return false
+        val best = matches.filter { it.second.score == bestScore }
+        if (best.size != 1) return false
+        return clickNode(best.single().first)
     }
 
     private fun clickNode(node: AccessibilityNodeInfo): Boolean {
@@ -451,6 +492,9 @@ class ClearBackgroundFeature : DockFeature, ActionHook, ServiceHook, SettingsHoo
     private companion object {
         const val ID = "clearbg"
         const val TAG_CLEAR_TIMEOUT = "clearbg.clear.timeout"
+        const val TAG_CLEAR_RETRY = "clearbg.clear.retry"
+        const val RETRY_DELAY_MS = 250L
+        const val MAX_SCAN_RETRIES = 1
         const val TAG_CALIBRATION_SHOW = "clearbg.calibration.show"
         const val TAG_CALIBRATION_TIMEOUT = "clearbg.calibration.timeout"
         const val TAP_DURATION_MS = 60L
