@@ -47,3 +47,10 @@
 - MA: банер лише коли SDK_INT>=36 && facts.advancedProtection == true; QUERY_ADVANCED_PROTECTION_MODE додає в маніфест MA.
 - MF не залежить від MC: стан служби з M08Controller.isAccessibilityEnabled/isEnabled, сповіщення з NotificationManager.areNotificationsEnabled().
 - MG: match(text): Match? з пріоритетом uk->en->ru->наявні; isClearButtonDescription лишити обгорткою; сканувати всі вузли (до MAX_SCANNED_NODES) і клікати лише єдиного найкращого; за рівного пріоритету чи сумніву не клікати; нормалізувати тире й пробіли; поодинокі «Очистить»/«Закрыть» не клікати (негативні тести).
+
+## MH: підтримка з Android 10 (рішення власника 30.12, скасовує minSdk 33 у цьому брифі, PLAN і TZ)
+Робиться ОСТАННІМ. minSdk = 29, targetSdk 36. На Android 13+ поведінка не змінюється.
+- Усі виклики вище API 29 під SDK_INT або через androidx-compat: currentWindowMetrics і WindowInsets.Type (30), VibratorManager (31, нижче Vibrator), requestAddTileService (33, нижче інструкція як додати плитку вручну), POST_NOTIFICATIONS (33, нижче вважати наданим і не показувати крок), registerReceiver з RECEIVER_NOT_EXPORTED (ContextCompat, щоб приймач не став відкритим на 29-32).
+- Це не повний список: пройти lint NewApi (0 помилок, без @SuppressLint замість перевірки) і переглянути ресурси, маніфест, теми, залежності.
+- Функція, яка на старій версії не працює, не показується (кожен пункт меню працює або його немає); записати в docs/modules/MH.md таблицю функція/версія.
+- Чисті тести на розгалуження за версією. README і OWNER_CHECKLIST: мінімум Android 10, живої перевірки на 10-12 не було.
