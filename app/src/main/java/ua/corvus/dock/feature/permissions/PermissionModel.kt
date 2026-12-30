@@ -1,5 +1,7 @@
 package ua.corvus.dock.feature.permissions
 
+import ua.corvus.dock.core.PlatformCompat
+
 enum class PermissionKey {
     ACCESSIBILITY,
     RESTRICTED_SETTINGS,
@@ -78,6 +80,14 @@ object PermissionWizardPolicy {
         if (required != null) return required
         return wizardOrder.firstOrNull { key ->
             key.isOptional && !isComplete(key, facts)
+        }
+    }
+
+    fun wizardOrderForSdk(sdkInt: Int): List<PermissionKey> {
+        return if (PlatformCompat.notificationsGrantedByDefault(sdkInt)) {
+            wizardOrder.filterNot { it == PermissionKey.POST_NOTIFICATIONS }
+        } else {
+            wizardOrder
         }
     }
 

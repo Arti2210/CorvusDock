@@ -3,6 +3,7 @@ package ua.corvus.dock.feature.enable
 import android.app.StatusBarManager
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.Build
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,6 +28,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import ua.corvus.dock.R
+import ua.corvus.dock.core.PlatformCompat
 
 @Composable
 fun M08SettingsContent(
@@ -94,13 +96,21 @@ fun M08SettingsContent(
             )
         }
 
-        Button(
-            onClick = { requestAddTile(context) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp),
-        ) {
-            Text(stringResource(R.string.m08_add_tile_button))
+        if (PlatformCompat.supportsRequestAddTile(Build.VERSION.SDK_INT)) {
+            Button(
+                onClick = { requestAddTile(context) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
+            ) {
+                Text(stringResource(R.string.m08_add_tile_button))
+            }
+        } else {
+            Text(
+                text = stringResource(R.string.m08_add_tile_manual_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
 
         OutlinedButton(

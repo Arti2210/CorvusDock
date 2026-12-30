@@ -13,9 +13,8 @@ import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.view.Gravity
-import android.view.RoundedCorner
-import android.view.WindowInsets
 import android.view.WindowManager
+import androidx.core.content.ContextCompat
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
 import android.widget.Toast
@@ -47,6 +46,7 @@ import ua.corvus.dock.overlay.DockPosition
 import ua.corvus.dock.overlay.DockView
 import ua.corvus.dock.overlay.Insets4
 import ua.corvus.dock.overlay.Pos
+import ua.corvus.dock.overlay.WindowCompat
 import ua.corvus.dock.settings.DockSettings
 import ua.corvus.dock.settings.DockSettingsRepository
 
@@ -554,9 +554,7 @@ class DockService : AccessibilityService(), DockServiceHost {
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            layoutInDisplayCutoutMode =
-                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
-            fitInsetsTypes = 0
+            WindowCompat.applyCutoutAndFit(this)
             x = pos.x
             y = pos.y
         }
@@ -572,7 +570,12 @@ class DockService : AccessibilityService(), DockServiceHost {
             addAction(Intent.ACTION_USER_PRESENT)
         }
         try {
-            registerReceiver(screenReceiver, filter, Context.RECEIVER_EXPORTED)
+            ContextCompat.registerReceiver(
+                this,
+                screenReceiver,
+                filter,
+                ContextCompat.RECEIVER_EXPORTED,
+            )
             receiverRegistered = true
         } catch (throwable: Throwable) {
             LocalLog.error("service", "registerReceiver", throwable)
@@ -616,33 +619,11 @@ class DockService : AccessibilityService(), DockServiceHost {
     }
 
     private fun updateMetrics() {
-        val currentMetrics = windowManager.currentWindowMetrics
-        displayW = currentMetrics.bounds.width()
-        displayH = currentMetrics.bounds.height()
-        val rawInsets = currentMetrics.windowInsets.getInsetsIgnoringVisibility(
-            WindowInsets.Type.systemBars() or
-                WindowInsets.Type.displayCutout() or
-                WindowInsets.Type.mandatorySystemGestures() or
-                WindowInsets.Type.systemGestures(),
-        )
-        insets = Insets4(rawInsets.left, rawInsets.top, rawInsets.right, rawInsets.bottom)
-        cornerRadiusPx = readCornerRadius(currentMetrics.windowInsets)
-    }
-
-    private fun readCornerRadius(insets: WindowInsets): Int {
-        return try {
-            listOf(
-                RoundedCorner.POSITION_TOP_LEFT,
-                RoundedCorner.POSITION_TOP_RIGHT,
-                RoundedCorner.POSITION_BOTTOM_LEFT,
-                RoundedCorner.POSITION_BOTTOM_RIGHT,
-            ).maxOfOrNull { position ->
-                insets.getRoundedCorner(position)?.radius ?: 0
-            }?.coerceAtLeast(0) ?: 0
-        } catch (throwable: Throwable) {
-            LocalLog.error("service", "cornerRadius", throwable)
-            0
-        }
+        val metricsCompat = WindowCompat.readScreenMetrics(this, windowManager)
+        displayW = metricsCompat.widthPx
+        displayH = metricsCompat.heightPx
+        insets = metricsCompat.insets
+        cornerRadiusPx = metricsCompat.cornerRadiusPx
     }
 
     private fun updateKeyboardTop() {
@@ -654,12 +635,10 @@ class DockService : AccessibilityService(), DockServiceHost {
     }
 
     private fun readKeyboardTop(): Int {
-        val fromInsets = try {
-            val metrics = windowManager.currentWindowMetrics
-            val ime = metrics.windowInsets.getInsets(WindowInsets.Type.ime())
-            if (ime.bottom > 0) (displayH - ime.bottom).coerceAtLeast(0) else 0
-        } catch (throwable: Throwable) {
-            LocalLog.error("service", "imeInsets", throwable)
+        val imeBottom = WindowCompat.readImeBottomPx(windowManager)
+        val fromInsets = if (imeBottom > 0) {
+            (displayH - imeBottom).coerceAtLeast(0)
+        } else {
             0
         }
         if (fromInsets > 0) return fromInsets

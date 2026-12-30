@@ -2,6 +2,7 @@ package ua.corvus.dock.feature.theme
 
 import android.content.Context
 import android.content.res.Configuration
+import android.os.Build
 import androidx.annotation.StringRes
 import ua.corvus.dock.R
 import ua.corvus.dock.core.AppPalette
@@ -221,6 +222,7 @@ object AppThemeCatalog {
     }
 
     private fun readTone(context: Context, tone: WallpaperTone): Int {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return fallbackTone(tone)
         val resId = when (tone) {
             WallpaperTone.ACCENT1_0 -> android.R.color.system_accent1_0
             WallpaperTone.ACCENT1_200 -> android.R.color.system_accent1_200

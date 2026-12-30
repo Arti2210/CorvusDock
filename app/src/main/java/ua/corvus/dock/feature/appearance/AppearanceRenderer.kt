@@ -14,6 +14,7 @@ import android.graphics.RectF
 import android.graphics.Region
 import android.graphics.Shader
 import android.net.Uri
+import android.os.Build
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.max
@@ -196,6 +197,7 @@ class SkinRenderer(
     }
 
     private fun readSystemColor(resId: Int, fallback: Int): Int {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return fallback
         return runCatching { context.getColor(resId) }.getOrDefault(fallback)
     }
 

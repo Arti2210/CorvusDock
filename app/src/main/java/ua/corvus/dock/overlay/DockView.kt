@@ -15,6 +15,7 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Region
 import android.graphics.Shader
+import android.os.Build
 import android.os.SystemClock
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
@@ -476,14 +477,18 @@ class DockView(
                 union(Rect(band.left, band.top, band.right, band.bottom))
             }
         }
-        rootSurfaceControl?.setTouchableRegion(region)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            rootSurfaceControl?.setTouchableRegion(region)
+        }
         gestureTouchableBounds = if (region.isEmpty) null else Rect(region.bounds)
         applyGestureExclusion()
     }
 
     fun clearTouchableRegion() {
         if (!applyTouchableRegion) return
-        rootSurfaceControl?.setTouchableRegion(Region())
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            rootSurfaceControl?.setTouchableRegion(Region())
+        }
         gestureTouchableBounds = null
         clearGestureExclusion()
     }

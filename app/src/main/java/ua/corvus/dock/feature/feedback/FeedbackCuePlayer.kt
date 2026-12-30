@@ -6,9 +6,9 @@ import android.media.ToneGenerator
 import android.os.Handler
 import android.os.Looper
 import android.os.VibrationEffect
-import android.os.VibratorManager
 import ua.corvus.dock.core.FeedbackCue
 import ua.corvus.dock.core.LocalLog
+import ua.corvus.dock.core.VibratorCompat
 import ua.corvus.dock.settings.FeedbackSettings
 
 object FeedbackCuePlayer {
@@ -25,9 +25,7 @@ object FeedbackCuePlayer {
             feedback.holdDurationMs
         }
         try {
-            val vibrator = context.getSystemService(VibratorManager::class.java)
-                ?.defaultVibrator
-                ?: return
+            val vibrator = VibratorCompat.systemVibrator(context) ?: return
             if (!vibrator.hasVibrator()) return
             val effect = VibrationEffect.createOneShot(
                 duration.toLong().coerceAtLeast(1L),

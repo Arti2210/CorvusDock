@@ -4,6 +4,7 @@
     <string name="m08_switch_label">Кружечок увімкнено</string>
     <string name="m08_switch_hint">Вимкнення ховає кружечок, але служба доступності лишається запущеною.</string>
     <string name="m08_add_tile_button">Додати в шторку</string>
+    <string name="m08_add_tile_manual_hint">На Android 10–12 плитку додають вручну: Налаштування → Шторка → Редагувати.</string>
     <string name="m08_full_disable_button">Повністю вимкнути службу</string>
     <string name="m08_full_disable_hint">Для банків і застосунків, які не люблять служби доступності. Увімкнути назад можна в налаштуваннях доступності.</string>
     <string name="m08_open_accessibility">Відкрити налаштування доступності</string>

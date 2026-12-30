@@ -3,11 +3,11 @@ package ua.corvus.dock.feature.menu
 import android.graphics.PixelFormat
 import android.os.SystemClock
 import android.view.Gravity
-import android.view.WindowInsets
 import android.view.WindowManager
 import ua.corvus.dock.actions.ActionId
 import ua.corvus.dock.core.DockServiceHost
 import ua.corvus.dock.core.LocalLog
+import ua.corvus.dock.overlay.WindowCompat
 
 class DockMenuOverlay(
     private val host: DockServiceHost,
@@ -33,12 +33,11 @@ class DockMenuOverlay(
         val slots = MenuSlots.visibleSlots(config.slots, splitScreenAvailable)
         if (slots.isEmpty()) return false
 
-        val metrics = wm.currentWindowMetrics
-        val bounds = metrics.bounds
-        val rawInsets = metrics.windowInsets.getInsetsIgnoringVisibility(
-            WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout(),
-        )
-        val landscape = bounds.width() > bounds.height()
+        val metrics = WindowCompat.readScreenMetrics(host.service, wm)
+        val displayWidth = metrics.widthPx
+        val displayHeight = metrics.heightPx
+        val rawInsets = metrics.insets
+        val landscape = displayWidth > displayHeight
         val anchorSettings = if (landscape) {
             host.settings.position.landscape
         } else {
@@ -52,8 +51,8 @@ class DockMenuOverlay(
             fraction = anchorSettings.fraction,
             left = rawInsets.left.toFloat(),
             top = rawInsets.top.toFloat(),
-            right = (bounds.width() - rawInsets.right).toFloat(),
-            bottom = (bounds.height() - rawInsets.bottom).toFloat(),
+            right = (displayWidth - rawInsets.right).toFloat(),
+            bottom = (displayHeight - rawInsets.bottom).toFloat(),
         )
         val points = MenuGeometry.fanPositions(
             edge = edge,
@@ -76,17 +75,15 @@ class DockMenuOverlay(
             onBack = { close(MenuCloseReason.BACK) },
         )
         val params = WindowManager.LayoutParams(
-            bounds.width(),
-            bounds.height(),
+            displayWidth,
+            displayHeight,
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
                 WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            layoutInDisplayCutoutMode =
-                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
-            fitInsetsTypes = 0
+            WindowCompat.applyCutoutAndFit(this)
             x = 0
             y = 0
         }

@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import ua.corvus.dock.R
 import ua.corvus.dock.actions.ActionId
@@ -123,6 +124,7 @@ object MenuTargets {
 
 class MenuActionExecutor {
     fun hasSplitScreen(service: AccessibilityService): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return false
         return try {
             service.getSystemActions().any { action ->
                 action.id == AccessibilityService.GLOBAL_ACTION_TOGGLE_SPLIT_SCREEN

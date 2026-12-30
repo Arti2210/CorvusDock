@@ -10,9 +10,11 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.graphics.drawable.Icon
+import android.os.Build
 import android.provider.Settings
 import android.service.quicksettings.TileService
 import android.view.accessibility.AccessibilityManager
+import androidx.core.content.ContextCompat
 import ua.corvus.dock.R
 import ua.corvus.dock.core.DockServiceHost
 import ua.corvus.dock.core.LocalLog
@@ -94,7 +96,12 @@ object M08Controller {
                 addAction(ACTION_SET_ENABLED)
                 addAction(ACTION_FULL_DISABLE)
             }
-            context.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+            ContextCompat.registerReceiver(
+                context,
+                receiver,
+                filter,
+                ContextCompat.RECEIVER_NOT_EXPORTED,
+            )
             commandReceiver = receiver
             receiverHost = host
             serviceConnected = true
@@ -206,6 +213,10 @@ object M08Controller {
     }
 
     fun requestAddTile(context: Context, onResult: (Int) -> Unit) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            onResult(StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_NOT_ADDED)
+            return
+        }
         val app = context.applicationContext
         try {
             val statusBar = app.getSystemService(StatusBarManager::class.java)

@@ -5,7 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.VibrationEffect
-import android.os.VibratorManager
+import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 import ua.corvus.dock.core.DockServiceHost
 import ua.corvus.dock.core.LocalLog
 import ua.corvus.dock.core.ServiceHook
+import ua.corvus.dock.core.VibratorCompat
 import ua.corvus.dock.core.VisibilityReason
 import ua.corvus.dock.core.VisibilityState
 import ua.corvus.dock.gesture.GestureEvent
@@ -173,10 +174,11 @@ class ImprovementsServiceHook : ServiceHook {
         if (receiverRegistered) return
         val filter = IntentFilter(TimerAlarmScheduler.ACTION_REMINDER)
         try {
-            context.registerReceiver(
+            ContextCompat.registerReceiver(
+                context,
                 reminderReceiver,
                 filter,
-                Context.RECEIVER_NOT_EXPORTED,
+                ContextCompat.RECEIVER_NOT_EXPORTED,
             )
             receiverRegistered = true
         } catch (throwable: Throwable) {
@@ -219,8 +221,7 @@ class ImprovementsServiceHook : ServiceHook {
     }
 
     private fun vibrate(context: Context) {
-        val vibrator = context.getSystemService(VibratorManager::class.java)?.defaultVibrator
-            ?: return
+        val vibrator = VibratorCompat.systemVibrator(context) ?: return
         val effect = VibrationEffect.createOneShot(
             REMINDER_VIBRATION_MS,
             VibrationEffect.DEFAULT_AMPLITUDE,

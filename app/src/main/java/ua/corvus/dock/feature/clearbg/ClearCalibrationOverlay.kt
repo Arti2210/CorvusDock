@@ -16,6 +16,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import ua.corvus.dock.R
 import ua.corvus.dock.core.LocalLog
+import ua.corvus.dock.overlay.WindowCompat
 
 class ClearCalibrationOverlay(
     private val context: Context,
@@ -40,9 +41,7 @@ class ClearCalibrationOverlay(
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            layoutInDisplayCutoutMode =
-                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
-            fitInsetsTypes = 0
+            WindowCompat.applyCutoutAndFit(this)
         }
         return try {
             manager.addView(root, params)
