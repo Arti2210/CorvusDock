@@ -1,63 +1,257 @@
-# CorvusDock
+**English** | [Українська](README.uk.md)
 
-Плаваюча кнопка навігації для Android у стилі Huawei Navigation Dock: тап — «Назад», утримання й відпустити — «Домів», утримання й потягнути вбік — «Недавні», перетягування — перемістити кнопку. Кружечок малює сам `AccessibilityService` у вікні `TYPE_ACCESSIBILITY_OVERLAY`, тому окремий дозвіл «Поверх інших вікон» і постійне сповіщення не потрібні.
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="CorvusDock — floating navigation button for Android" width="100%">
+</p>
 
-Застосунок особистий, без реклами, аналітики, сторонніх SDK і без дозволу `INTERNET`. Інтерфейс українською; рядки лежать у ресурсах, тож нові мови можна додати через `res/values-xx` і `localeConfig` (вибір мови в застосунку — на Android 13+).
+<p align="center">
+  <img alt="Android 10+" src="https://img.shields.io/badge/Android-10%2B-3DDC84?logo=android&logoColor=white">
+  <img alt="Kotlin 2.4.21" src="https://img.shields.io/badge/Kotlin-2.4.21-7F52FF?logo=kotlin&logoColor=white">
+  <img alt="Jetpack Compose" src="https://img.shields.io/badge/Jetpack-Compose-4285F4?logo=jetpackcompose&logoColor=white">
+  <img alt="Version 0.3.0" src="https://img.shields.io/badge/version-0.3.0-F59E0B">
+  <img alt="No INTERNET permission" src="https://img.shields.io/badge/INTERNET-not%20requested-2EA44F">
+</p>
 
-Поточна версія в коді: `0.3.0` (`versionCode 3`). Цільовий пристрій — Xiaomi 14T Pro на HyperOS; застосунок розрахований на Android 10+ (API 29+), на Android 13+ поведінка без змін (див. `docs/modules/MH.md`). У 0.3.0 виправлено знахідки `docs/REVIEW_0_3.md`, чеклист перевірки на телефоні — у `docs/OWNER_CHECKLIST.md`.
+CorvusDock is a personal Android app in the spirit of the Huawei Navigation Dock: a floating navigation button — tap for **Back**, hold and release for **Home**, hold and drag sideways for **Recents**, drag to move the button. The circle is drawn by the `AccessibilityService` itself in a `TYPE_ACCESSIBILITY_OVERLAY` window, so no "display over other apps" permission and no permanent notification are needed.
 
-Плаваюче вікно (перетворення відкритої програми в маленьке плаваюче вікно HyperOS) немає: перевірка публічних API Android і HyperOS, див. `docs/modules/N03.md`.
+There are no ads, no analytics, no third-party SDKs and no `INTERNET` permission. The interface is Ukrainian; strings live in resources, so more languages can be added through `res/values-xx` and `localeConfig` (the in-app language picker is available on Android 13+).
 
-## Можливості
+Current version in the code: `0.3.0` (`versionCode 3`), `applicationId ua.corvus.dock`, `minSdk 29` (Android 10+). Turning an open app into a small floating window (HyperOS style) is not implemented — the check of public Android and HyperOS APIs is written down in [`docs/modules/N03.md`](docs/modules/N03.md).
 
-### Що вже є в коді
+## Contents
 
-- **Служба доступності й кружечок**: вікно `TYPE_ACCESSIBILITY_OVERLAY`, позиція в межах екрана з урахуванням системних відступів, перетягування, збереження позиції під час зміни конфігурації, приховування на вимкненому/заблокованому екрані (виправлення вади 0.1, M00).
-- **Розмір (M01)**: діаметр `20..88 dp`, дефолт `34 dp`, повзунок із числом і кнопкою «За замовчуванням», зміна застосовується миттєво; поле під тінь масштабується разом із кружечком.
-- **Жести й дії (M02)**: таблиця «жест → дія» з редагуванням у розділі «Жести», подвійний тап із вікном 250 мс (якщо призначено «Нічого», одинарний тап спрацьовує без затримки), утримання + 4 напрямки, ліхтарик, медіа-клавіші, гучність, скриншот із тимчасовим приховуванням кружечка, «сховати на 10 секунд», скидання жестів до стандартних.
-  Дефолти: тап — «Назад», подвійний тап — «Нічого», утримання й відпустити — «Домів», утримання + вліво/вправо — «Недавні», утримання + вгору/вниз — «Нічого». Перетягування не призначається.
-- **Жести (M03)**: спільні моделі жестів у пакеті `gesture` (`GestureMode` — режими «Huawei»/«Жести», `GestureTimings` — дефолти й діапазони: поріг руху 8 dp, утримання 350 ms, вікно подвійного тапу 250 ms, свайп 1×, довгий свайп 4×); модуль `ua.corvus.dock.feature.gestures` (розпізнавач, режими, таймінги, тренажер жестів); пресет «Huawei» і «Повернути стандартні жести» за таблицею власника.
-- **Позиція й поведінка (M04)**: геометрія позиції (`PositionGeometry`, прилипання до лівого/правого краю або чотирьох країв, режими «Вільно»/прилипання, збереження краю й відсотка висоти окремо для портрета й ландшафту), прозорість спокою/активна й затримка, ховання наполовину, підйом над клавіатурою, замок позиції, «Повернути на середину», захист від вигорання, нуль анімацій на вимкненому екрані.
-- **Вигляд (M05)**: усі 10 скінів із `docs/design.py` (Перо, Зіниця, Огранка, Huawei Classic, Скло, Титан, Янтар, Тактичний, Затемнення, Ворон) на Canvas/AGSL, кольори HSV+HEX, прозорість, форми (коло, squircle, шестикутник, капсула), фаска, об'єм, тінь, відблиск, емблеми (крапка, кільце, ворон, без, своя картинка через системний Photo Picker), Material You; дотики лише в межах поточної форми.
-- **Теми й мова (M06)**: 7 тем застосунку — «Крило ворона» (темна, дефолт), «Світла», «Чорна», «Янтарна», «Тактична», «Зі шпалер» (Material You), «Як у телефоні». Вибір застосовується одразу й зберігається. Мова: `LocaleManager` і `localeConfig` на Android 13+ (на 10–12 пункт вибору приховано), поки лише українська.
-- **Майстер дозволів і діагностика (M07)**: список кроків для служби доступності, обмежених налаштувань, батареї, автозапуску HyperOS, вікон у фоні, замка в «Недавніх», сповіщень, `VIBRATE`, `WRITE_SETTINGS`, `WRITE_SECURE_SETTINGS`; OEM-підказки й переходи для Xiaomi, Samsung, Pixel, ColorOS/Realme/OnePlus, vivo/iQOO, Honor, Huawei, Motorola; банер Advanced Protection лише на Android 16+; статуси оновлюються після повернення в застосунок, є окремий екран «Діагностика» з кнопками «Виправити»/«Відкрити» і поширенням текстового звіту без файлів і мережі. Кожен перехід має `resolveActivity`, `try/catch` і запасний шлях.
-- **Увімкнення/вимкнення (M08)**: тумблер у застосунку (ховає кружечок, служба живе), плитка швидких налаштувань «CorvusDock» зі станами «Увімкено/Вимкнено/Потрібне налаштування», кнопка «Додати в шторку» (на Android 10–12 — ручна інструкція), довгий тап по плитці відкриває окремий екран налаштувань плитки, повне вимкнення через `disableSelf()` або через `Settings.Secure` зі збереженням чужих служб доступності.
-- **«Очистити фон» (M09)**: перехід у «Недавні», очікування вікна лаунчера подією з таймаутом 2 с, пошук кнопки «×» за view id (зокрема `clearAnimView`), за `contentDescription` і за відкаліброваними координатами; пріоритет описів `uk -> en -> ru -> наявні`, один найкращий кандидат, не більше одного повторного скану й одного натискання, калібрування окремо для портрета й ландшафту не повторюється; вміст вікон читається лише під час цієї дії й нікуди не зберігається.
-- **Решта дій і меню кружечка (M10)**: дії `LAUNCH_APP` (спільні `<queries>` MAIN/LAUNCHER), `SHORTCUT`, `BRIGHTNESS`, `ROTATION`, `SPLIT_SCREEN`, `DOCK_MENU`; меню кружечка на 4–8 слотів (дефолт 6); розділений екран лише за наявності в `getSystemActions()` (на Android 11+; на Android 10 дія прихована також у макросах і профілях автоховання); без `WRITE_SETTINGS` яскравість і поворот відкривають системні налаштування замість тоста.
-- **Автоховання й профілі (M11)**: повноекранні відео/гра, ландшафт, екран блокування (за замовчуванням сховано), профілі вибраних програм з режимами «Ховати», «Напівховати», «Прозорість»; видимість лише через арбітр M00; у профілях приховані недоступні дії.
-- **Відгук і система (M12)**: хаптика окремо для тапу й утримання (увімкнення, сила, тривалість), звук (вимкнений за замовчуванням), швидкість анімацій `0.50×..2.00×`, повага до системного «Прибрати анімації», експорт/імпорт JSON через SAF, скидання з підтвердженням, локальний лог подій без вмісту екрана, показ версії, пошук по налаштуваннях.
-- **Покращення (M13)**: підказки при утриманні (типово увімкнено), збільшена невидима зона дотику (типово вимкнено), запобіжник від крашів (типово увімкнено), таймери на кружечку (вимкнено), нічний режим (вимкнено); на вимкненому екрані жодних UI-таймерів.
-- **Додатково (M14)**: режим «рукавички/дощ» (діаметр ×1.25, відповідні таймінги), кільце заряду, макроси (ланцюжок 2–5 дій на жест), свої скіни (редактор шарів), розумне положення для вибраних програм; усі вимкнені за замовчуванням.
-- **0.3.0 — універсальність оболонок (MA–MH)**: OEM-картки швидкого старту топ-8 оболонок і OEM-підказки в майстрі дозволів; сповіщення про вимкнену службу доступності (одне на перехід ON→OFF, без FGS); виключення системних жестів біля краю кружечка; текстова діагностика через `ACTION_SEND`; надійніше «Очистити все» (uk/en/ru, один найкращий кандидат); підтримка Android 10+ (`minSdk 29`) з прихованням недоступних функцій.
-- **Арбітр видимості (M00)**: єдиний набір причин → `VISIBLE`/`HALF_HIDDEN`/`HIDDEN`; приховання скасовує відкладений тап, таймери й анімації.
-- **Навігація налаштувань (N02)**: бокове меню (шапка з прев'ю, пошук, пункти з актуальними станами), окремі екрани розділів, зміна швидкості анімацій.
-- **N01 — Прилипання до краю**: зсув вікна за край (з урахуванням поля тіні/свічення й перекриття 8% діаметра), прилипання лише при `x == bounds.minX/maxX` і відступі 0 dp.
-- **N04 — Затемнення без дій**: спокій 0.2 (20% непрозорості), активна 1.0, затримка 15 с (мінімум 0.5 с, максимум 60 с).
-- **Налаштування**: DataStore Preferences зі схемою, міграцією та відновленням дефолтів після битого файлу; живий прев'ю кружечка на головному екрані; зміни застосовуються без кнопки «Зберегти».
+- [Overview](#overview)
+- [Features](#features)
+- [Default gestures](#default-gestures)
+- [Design mockup](#design-mockup)
+- [Requirements](#requirements)
+- [Permissions](#permissions)
+- [Privacy](#privacy)
+- [Installation and enabling](#installation-and-enabling)
+- [Shell compatibility](#shell-compatibility)
+- [Building](#building)
+- [Project structure](#project-structure)
+- [Documentation](#documentation)
+- [Verification and limitations](#verification-and-limitations)
 
-## Макет дизайну
+## Overview
 
-![Макет дизайну CorvusDock](docs/corvusdock-design.png)
+The circle lives in an accessibility overlay window: its position stays inside the screen with system insets taken into account, it can be dragged, the position survives configuration changes, and it is hidden on a switched-off or locked screen. Settings are stored in DataStore Preferences with a schema, migration and default restoration after a corrupted file; changes apply immediately, without a "Save" button, and the home screen shows a live preview of the circle.
 
-*Макет дизайну, не знімок з телефона.* Зображення згенероване `docs/design.py` як план вигляду кружечка (10 варіантів) і не є скриншотом застосунку на пристрої.
+Settings are grouped in a side menu with search and live statuses; each section opens on its own screen.
 
-## Вимоги
+## Features
+
+### Service and circle
+
+| Feature | Details |
+|---|---|
+| Accessibility service and circle (M00) | Drawn by the service in a `TYPE_ACCESSIBILITY_OVERLAY` window — no overlay permission and no permanent notification. Position is clamped to the screen with system insets, dragging is supported, the position is kept across configuration changes, the circle is hidden on an off or locked screen. |
+| Size (M01) | Diameter 20–88 dp, default 34 dp; slider with a number field and a "Default" button; changes apply instantly; the shadow field scales together with the circle. |
+| Edge snapping (N01) | The window shifts over the edge (shadow/glow padding and an 8% diameter overlap are taken into account); snapping happens only at `x == bounds.minX/maxX` with a 0 dp inset. Modes: free, left/right, four edges; the edge and the height percentage are stored separately for portrait and landscape. |
+| Dimming without touch (N04) | Idle opacity 0.2 (20%), active 1.0, delay 15 s (range 0.5–60 s). |
+| Settings and navigation (N02) | DataStore Preferences with a schema, migration and restoration of defaults after a broken file; side menu with a header preview, search and current statuses, separate screens per section, live circle preview on the home screen. |
+
+### Gestures and actions
+
+| Feature | Details |
+|---|---|
+| Gesture → action table (M02) | Editable mapping in the "Жести" (Gestures) section; double tap with a 250 ms window (if it is mapped to "Nothing", a single tap fires without delay), hold + four directions, torch, media keys, volume, screenshot with the circle temporarily hidden, "hide for 10 seconds", reset to defaults. Dragging is never assigned — it always moves the circle. |
+| Recognition (M03) | Shared gesture models in the `gesture` package: modes "Huawei" and "Жести" (Gestures), timings with defaults and ranges (see below); the `feature/gestures` module holds the recognizer, modes, timings and a gesture training pad; presets "Huawei" and "Reset to standard gestures". |
+| Action catalog | 26 actions in four groups — see the table below. |
+| Circle menu (M10) | 4–8 slots (default 6): Back, Home, Recents, Notifications, Quick settings, Lock screen. |
+| App, shortcut, brightness, rotation, split screen | `LAUNCH_APP` (shared `<queries>` MAIN/LAUNCHER), `SHORTCUT`, `BRIGHTNESS`, `ROTATION`, `SPLIT_SCREEN`, `DOCK_MENU`. Split screen only when present in `getSystemActions()` (Android 11+; on Android 10 the action is hidden everywhere, including macros and auto-hide profiles). Without `WRITE_SETTINGS`, brightness and rotation open the system settings instead of a toast. |
+
+### Look and themes
+
+| Feature | Details |
+|---|---|
+| Skins (M05) | All 10 skins generated by `docs/design.py` (Перо, Зіниця, Огранка, Huawei Classic, Скло, Титан, Янтар, Тактичний, Затемнення, Ворон — the in-app names are Ukrainian), drawn on Canvas/AGSL. HSV + HEX colours, opacity, shapes (circle, squircle, hexagon, capsule), bevel, volume, shadow, glare, emblems (dot, ring, raven, none, your own image via the system Photo Picker), Material You; touches are accepted only inside the current shape. |
+| Themes and language (M06) | 7 app themes: "Крило ворона" (dark, default), "Світла", "Чорна", "Янтарна", "Тактична", "Зі шпалер" (Material You), "Як у телефоні" — applied instantly and saved. Language: `LocaleManager` and `localeConfig` on Android 13+ (the picker is hidden on 10–12); currently Ukrainian only. |
+
+### Position, hiding and cleanup
+
+| Feature | Details |
+|---|---|
+| Position and behaviour (M04) | Position geometry (`PositionGeometry`), free/snapping modes, edge and height percentage kept separately for portrait and landscape, idle/active opacity and delay, half-hiding, lifting over the keyboard, position lock, "Re-centre", burn-in protection, zero animations on a switched-off screen. |
+| Auto-hide and profiles (M11) | Fullscreen video/game, landscape, lock screen (hidden by default), profiles of selected apps with "Hide", "Half-hide" and "Transparency" modes; visibility goes only through the M00 arbiter; unavailable actions are hidden inside profiles. |
+| Clear background (M09) | Opens Recents, waits for the launcher window with a 2 s timeout, looks for the "×" button by view id (including `clearAnimView`), by `contentDescription` and by calibrated coordinates; description priority `uk -> en -> ru -> existing`, one best candidate, at most one re-scan and one tap, calibration is kept separately for portrait and landscape and is not repeated. Window content is read only during this action and is never stored anywhere. |
+| Visibility arbiter (M00) | One set of reasons → `VISIBLE` / `HALF_HIDDEN` / `HIDDEN`; hiding cancels a deferred tap, timers and animations. |
+
+### Service control and system
+
+| Feature | Details |
+|---|---|
+| Permissions wizard and diagnostics (M07) | A list of steps: accessibility service, restricted settings, battery, HyperOS autostart, background windows, lock in Recents, notifications, `VIBRATE`, `WRITE_SETTINGS`, `WRITE_SECURE_SETTINGS`; OEM hints and jumps for Xiaomi, Samsung, Pixel, ColorOS/Realme/OnePlus, vivo/iQOO, Honor, Huawei and Motorola; the Advanced Protection banner is shown only on Android 16+; statuses refresh after returning to the app; a separate "Діагностика" (Diagnostics) screen has "Fix"/"Open" buttons and shares a plain-text report — no files, no network. Every jump has `resolveActivity`, `try/catch` and a fallback. |
+| Enable / disable (M08) | A toggle in the app (hides the circle, the service keeps running), a "CorvusDock" quick-settings tile with "On / Off / Setup needed" states, an "Add to tile" button (a manual instruction on Android 10–12), a long press on the tile opens its own preferences screen, full shutdown through `disableSelf()` or `Settings.Secure` while preserving other accessibility services. When the service is switched off, a one-off notification offers to open the accessibility settings (no foreground service). |
+| Feedback and system (M12) | Haptics separately for tap and hold (on/off, strength, duration), sound (off by default), animation speed `0.50×..2.00×`, respect for the system "Remove animations", JSON export/import through SAF, reset with confirmation, a local event log without screen content, version display, settings search. |
+
+### Extra (all disabled by default)
+
+| Feature | Details |
+|---|---|
+| Improvements (M13) | Hold hints (on by default), enlarged invisible touch zone (off), crash guard (on), timers on the circle (off), night mode (off); no UI timers on a switched-off screen. |
+| Advanced (M14) | Glove/rain mode (diameter ×1.25 with matching timings), charge ring, macros (a chain of 2–5 actions per gesture), custom skins (layer editor), smart position for selected apps. |
+
+### 0.3.0 — shell universality (MA–MH)
+
+| Feature | Details |
+|---|---|
+| Quick-start cards (MB) | Cards for the top 8 shells — Xiaomi (HyperOS/MIUI), Samsung (One UI), Google Pixel, OPPO (ColorOS), vivo (OriginOS/Funtouch OS), Honor (MagicOS), Huawei (EMUI/HarmonyOS), Motorola (My UX) — plus a generic card; OEM hints inside the permissions wizard. |
+| Service-off notification (MC) | One notification per ON→OFF transition, no foreground service. |
+| System gesture exclusion (MD) | System gestures are excluded near the edge of the circle. |
+| Text diagnostics (MF) | A report shared via `ACTION_SEND` as text. |
+| Reliable "Clear all" (MG) | `uk -> en -> ru` priority, one best candidate, one re-scan. |
+| Android 10+ (MH) | `minSdk 29`, version predicates in `core/PlatformCompat.kt`, legacy window metrics on API 29, unavailable features hidden (see the table below). |
+
+Feature availability by platform version (from [`docs/modules/MH.md`](docs/modules/MH.md)):
+
+| Feature | Android 10 (29) | Android 11–12 (30–32) | Android 13+ (33+) |
+|---|---|---|---|
+| Circle, gestures, position, size, themes, settings | Yes | Yes | Unchanged |
+| In-app language picker | Hidden | Hidden | `LocaleManager` |
+| "Add to tile" button | Manual instruction | Manual instruction | `requestAddTileService` |
+| Split screen action | Hidden | Yes | Yes |
+| `POST_NOTIFICATIONS` step in the wizard | Hidden, treated as granted | Hidden, treated as granted | Runtime request |
+| Wallpaper theme colours | Fallback colours | Real palette (API 31+) | Unchanged |
+
+### Action catalog
+
+| Navigation | System | Media | Other |
+|---|---|---|---|
+| Back | Notifications shade | Play / pause | Nothing |
+| Back twice | Quick settings | Next track | Torch |
+| Home | Power menu | Previous track | Launch app |
+| Recents | Lock screen | Volume panel | Shortcut |
+| Previous app | Screenshot | | Circle menu |
+| Split screen | Clear background | | Hide for 10 seconds |
+| | Brightness | | Disable CorvusDock |
+| | Rotation | | Open CorvusDock settings |
+
+## Default gestures
+
+| Gesture | Default action |
+|---|---|
+| Tap | Back |
+| Double tap | Nothing |
+| Triple tap | Nothing |
+| Hold and release | Home |
+| Hold + left | Recents |
+| Hold + right | Recents |
+| Hold + up | Nothing |
+| Hold + down | Nothing |
+| Swipe up / down / left / right | Nothing |
+| Long swipe up / down / left / right | Nothing |
+
+Recognition timings (defaults, with the adjustable range in brackets): motion threshold 8 dp (4–24), hold 350 ms (200–800), double-tap window 250 ms (150–400), flick sensitivity 1× (0.5–2), long-swipe factor 4× (2–8).
+
+## Design mockup
+
+<p align="center">
+  <img src="docs/corvusdock-design.png" alt="CorvusDock design mockup" width="420">
+</p>
+
+*Design mockup, not a screenshot.* The image is generated by `docs/design.py` as a plan for the look of the circle (10 variants) and is not a picture of the app running on a device.
+
+## Requirements
 
 - JDK 21 (Gradle wrapper 9.7.1, AGP 9.5.3, Kotlin 2.4.21, Compose BOM 2026.09.00).
-- Android SDK: `compileSdk 37`, `targetSdk 36`, `minSdk 29`; змінна `ANDROID_HOME` має вказувати на встановлений SDK.
-- Для встановлення: пристрій Android 10+ і `adb` (або ручне встановлення APK). Живої перевірки на Android 10–12 не було; перевірено збіркою/тестами/lint, див. `docs/modules/MH.md`.
-- Цільові пристрої: Xiaomi/HyperOS (перевірка на телефоні не виконувалася, див. нижче).
+- Android SDK: `compileSdk 37`, `targetSdk 36`, `minSdk 29`; the `ANDROID_HOME` variable must point at the installed SDK.
+- To install: an Android 10+ device and `adb` (or a manual APK install). There has been no live check on Android 10–12; only build/tests/lint — see [Verification and limitations](#verification-and-limitations).
+- Development target device: Xiaomi 14T Pro (HyperOS). On-device verification was not performed.
 
-## Збирання
+## Permissions
 
-Gradle не потрібно запускати для читання документації. Приклади команд:
+The manifest declares six permissions; there is no `INTERNET`, no `CAMERA` and nothing else:
+
+| Permission | Why | How it is granted |
+|---|---|---|
+| `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | so the system does not kill the service in the background | system dialog or the HyperOS page |
+| `POST_NOTIFICATIONS` | optional warning if the service was switched off | runtime request (API 33+) |
+| `VIBRATE` | haptics and vibration reminders | normal install-time permission |
+| `WRITE_SETTINGS` | brightness and screen rotation (M10 actions) | system "Modify system settings" screen |
+| `WRITE_SECURE_SETTINGS` | full shutdown/restore of the service without opening settings | ADB `pm grant` only, never requested from the UI |
+| `QUERY_ADVANCED_PROTECTION_MODE` | the Advanced Protection banner on Android 16+ | normal (non-runtime) permission, checked on API 36+ only |
+
+Other manifest facts:
+
+- `android:allowBackup="false"`;
+- exported components: only the accessibility service (`BIND_ACCESSIBILITY_SERVICE`), the quick-settings tile and its preferences screen (`BIND_QUICK_SETTINGS_TILE`), and the launcher activity;
+- `<queries>` covers only `MAIN`/`LAUNCHER` and known OEM packages (Xiaomi, Samsung, ColorOS/oplus, vivo/iQOO, Honor, Huawei) — no `QUERY_ALL_PACKAGES`;
+- `android:localeConfig="@xml/locales_config"` (Ukrainian).
+
+Rights and limits:
+
+- The accessibility service is the core of the app; without it the circle does not work.
+- `isAccessibilityTool` is deliberately not set. On Android 17 with Advanced Protection enabled the service will be blocked; there is no workaround.
+- Full shutdown (`disableSelf()`) exists for banks and apps that dislike accessibility services. Turning it back on from the app/tile is possible only with `WRITE_SECURE_SETTINGS`; otherwise the system accessibility settings are opened.
+- "Clear background" does not kill other processes (impossible without root) — it imitates pressing "×" in Recents; if the launcher does not expose the node, calibration is needed.
+- The circle does not track the hardware screenshot or screen-record buttons — it can appear in the frame.
+
+## Privacy
+
+- No `INTERNET` permission in the manifest — the app cannot reach the network and works fully offline.
+- No ads, no analytics, no third-party SDKs; the only dependencies are AndroidX (Compose, Activity, DataStore) and JUnit for tests.
+- `android:allowBackup="false"` — no cloud backup of settings.
+- Window content is read only during the "Clear background" action and is never stored or sent anywhere.
+- The diagnostics report is shared as plain text through the system share sheet — without files and without a network.
+- The local event log keeps events without screen content.
+- Settings export/import is a JSON file chosen by the user through the system file picker (SAF).
+- `<queries>` is limited to launcher intents and known OEM packages; `QUERY_ALL_PACKAGES` is not used.
+
+## Installation and enabling
 
 ```bash
-export ANDROID_HOME="$HOME/Android/Sdk"  # шлях до вашого Android SDK
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+If the APK was installed outside a store and the accessibility entry is greyed out, open the app page and enable **Allow restricted settings** (⋮ → "Allow restricted settings"). If the item is grey until the first launch, open CorvusDock from the launcher, wait a few seconds and come back to the app page. The in-app wizard shows the same steps, plus a hint for a Play Protect blocked install.
+
+Enabling the service:
+
+1. Open CorvusDock.
+2. Tap "Увімкнути службу доступності" ("Enable accessibility service").
+3. In the accessibility list choose **CorvusDock — кнопка навігації** and switch it on (the in-app interface is Ukrainian).
+4. Return to the app — the status should become "Служба доступності: увімкнена". The circle appears on the right side of the screen.
+
+Then you can walk through the "Майстер дозволів" (permissions wizard: battery, HyperOS autostart, background windows and so on) and add the tile with "Додати в шторку" ("Add to tile").
+
+Optionally, to restore the service with a single tap after a full shutdown:
+
+```bash
+adb shell pm grant ua.corvus.dock android.permission.WRITE_SECURE_SETTINGS
+```
+
+On Xiaomi, `pm grant` may require "USB debugging (Security settings)" in the developer options.
+
+## Shell compatibility
+
+CorvusDock does not depend on a specific launcher: the circle is an accessibility overlay, so it works over any home screen. What differs per shell is getting the required OEM permissions — for that the app ships quick-start cards and wizard hints for:
+
+| Shell | Card |
+|---|---|
+| Xiaomi (HyperOS / MIUI) | yes |
+| Samsung (One UI) | yes |
+| Google Pixel (Android) | yes |
+| OPPO (ColorOS) | yes (Realme UI / OxygenOS share the ColorOS family hints) |
+| vivo (OriginOS / Funtouch OS) | yes (iQOO uses the same card) |
+| Honor (MagicOS) | yes |
+| Huawei (EMUI / HarmonyOS) | yes |
+| Motorola (My UX) | yes |
+| Any other shell | generic card with battery request / app details fallback |
+
+Every jump has `resolveActivity`, `try/catch` and a fallback screen, so an unknown shell does not crash the app. Which exact screens were verified only on paper (and which were not checked on a live device at all) is listed in `docs/modules/*`.
+
+## Building
+
+Gradle does not need to be run to read the documentation. Example commands:
+
+```bash
+export ANDROID_HOME="$HOME/Android/Sdk"  # path to your Android SDK
 ./gradlew :app:testDebugUnitTest :app:assembleDebug
 ```
 
-Для повної перевірки, як у брифі:
+For a full check, as in the module checklists:
 
 ```bash
 ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
@@ -65,62 +259,13 @@ export ANDROID_HOME="$HOME/Android/Sdk"  # шлях до вашого Android SD
 
 Debug APK: `app/build/outputs/apk/debug/app-debug.apk`.
 
-Release збирається з власним підписом. Потрібна змінна середовища `CORVUSDOCK_KEYSTORE_PROPERTIES`, що вказує на файл із полями `storeFile`, `storePassword`, `keyAlias`, `keyPassword`. Без неї завдання `packageRelease` завершується помилкою. Файли ключів і паролі не комітяться (`.gitignore` виключає `*.jks`, `keystore.properties`, `*.apk`, `local.properties`).
-
-## Встановлення APK
-
 ```bash
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Якщо APK встановлено не з магазину і служба доступності сіра, відкрийте сторінку застосунку й увімкніть «Дозволити обмежені налаштування» (⋮ → «Дозволити обмежені налаштування»).
+Release is built with your own signing key. It requires the `CORVUSDOCK_KEYSTORE_PROPERTIES` environment variable pointing at a file with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`; without it the `packageRelease` task fails with an error. Key files and passwords are not committed (`.gitignore` excludes `*.jks`, `keystore.properties`, `*.apk`, `local.properties`).
 
-Опційно, для відновлення служби одним тапом після повного вимкнення:
-
-```bash
-adb shell pm grant ua.corvus.dock android.permission.WRITE_SECURE_SETTINGS
-```
-
-На Xiaomi для `pm grant` може знадобитися «Налагодження USB (налаштування безпеки)» в параметрах розробника.
-
-### Увімкнення
-
-1. Відкрийте CorvusDock.
-2. Натисніть «Увімкнути службу доступності».
-3. У списку служб доступності виберіть «CorvusDock — кнопка навігації» й увімкніть її.
-4. Поверніться в застосунок — статус має стати «Служба доступності: увімкнена». Праворуч на екрані з'явиться кружечок.
-
-Далі можна пройти «Майстер дозволів» (батарея, автозапуск HyperOS, вікна у фоні тощо) і додати плитку в шторку кнопкою «Додати в шторку».
-
-## Дозволи
-
-У власному manifest шість дозволів; `INTERNET`, `CAMERA` та інших немає:
-
-| Дозвіл | Навіщо | Як надається |
-|---|---|---|
-| `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | щоб система не вбивала службу у фоні | системний діалог або сторінка HyperOS |
-| `POST_NOTIFICATIONS` | необов’язкове попередження, якщо служба злетіла | runtime-запит (API 33+) |
-| `VIBRATE` | хаптика й вібронагадування | звичайний дозвіл під час встановлення |
-| `WRITE_SETTINGS` | яскравість і поворот екрана (дії M10) | системний екран «Зміна системних налаштувань» |
-| `WRITE_SECURE_SETTINGS` | повне вимкнення/відновлення служби без відкриття налаштувань | лише через ADB `pm grant`, з UI не запитується |
-| `QUERY_ADVANCED_PROTECTION_MODE` | банер Advanced Protection на Android 16+ | системний дозвіл, не runtime (перевірка лише на API 36+) |
-
-Інші особливості manifest:
-
-- `android:allowBackup="false"`;
-- exported лише: служба доступності (`BIND_ACCESSIBILITY_SERVICE`), плитка й окремий екран налаштувань плитки (`BIND_QUICK_SETTINGS_TILE`), головна activity (launcher);
-- `<queries>` лише для `MAIN`/`LAUNCHER` і відомих OEM-пакетів (Xiaomi, Samsung, ColorOS/oplus, vivo/iQOO, Honor, Huawei), без `QUERY_ALL_PACKAGES`;
-- `android:localeConfig="@xml/locales_config"` (українська).
-
-Права й обмеження:
-
-- Служба доступності — ядро застосунку; без неї кружечок не працює.
-- `isAccessibilityTool` навмисно не виставлено. На Android 17 з увімкненим Advanced Protection служба буде заблокована; обходу немає.
-- Повне вимкнення (`disableSelf()`) потрібне для банків і застосунків, які не люблять служби доступності. Увімкнути назад з застосунку/плитки можна лише за наявності `WRITE_SECURE_SETTINGS`; інакше відкриваються системні налаштування доступності.
-- «Очистити фон» не вбиває чужі процеси (без root це неможливо), а імітує натискання «×» у «Недавніх»; якщо лаунчер не віддає вузол, потрібне калібрування.
-- Апаратні кнопки скриншота й запису екрана кружечок не відстежує — він може потрапити в кадр.
-
-## Структура
+## Project structure
 
 ```
 app/
@@ -128,57 +273,56 @@ app/
   src/main/
     AndroidManifest.xml
     java/ua/corvus/dock/
-      Features.kt                 # composition root, список модулів
-      actions/ActionId.kt         # id дій, групи, реєстр
-      core/                       # DockFeature, гачки, арбітр видимості, теми, лог, пошук
-      gesture/                    # GestureId, класифікатор жестів, дефолти
+      Features.kt                 # composition root, list of modules
+      actions/ActionId.kt         # action ids, groups, registry
+      core/                       # DockFeature, hooks, visibility arbiter, themes, log, search
+      gesture/                    # GestureId, classifier, defaults and timings
       overlay/                    # DockView, DockPosition, CircleTouchRegion
-      service/DockService.kt      # AccessibilityService, вікно, жести, дії
-      settings/                   # DataStore-репозиторій, схема, кодеки, екран налаштувань, скіни
-      onboarding/MainActivity.kt  # Compose-екран налаштувань
+      service/DockService.kt      # AccessibilityService, window, gestures, actions
+      settings/                   # DataStore repository, schema, codecs, settings screen, skins
+      onboarding/MainActivity.kt  # Compose settings screen
       feature/
-        actions/                  # M02: жести → дії, вибір дій, подвійний тап, ліхтарик
-        advanced/                 # M14: рукавички, кільце заряду, макроси, свої скіни, розумне положення
-        appearance/               # M05: скіни, кольори, форми
-        autohide/                 # M11: автоховання й профілі
-        clearbg/                  # M09: «Очистити фон» і калібрування
-        enable/                   # M08: тумблер, плитка, повне вимкнення
-        feedback/                 # M12: хаптика, звук, анімації, JSON, лог, система
-        gestures/                 # M03: жести, режими, таймінги, тренажер
-        improvements/             # M13: підказки, запобіжник, таймери, нічний режим
-        menu/                     # M10: меню кружечка
-        permissions/              # M07: майстер дозволів і діагностика
-        position/                 # M04, N01, N04: позиція, прилипання, затемнення
-        size/                     # M01: розмір кружечка
-        theme/                    # M06: теми застосунку й мова
+        actions/                  # M02: gestures → actions, double tap, torch
+        advanced/                 # M14: glove mode, charge ring, macros, custom skins, smart position
+        appearance/               # M05: skins, colours, shapes
+        autohide/                 # M11: auto-hide and profiles
+        clearbg/                  # M09: "Clear background" and calibration
+        enable/                   # M08: toggle, tile, full shutdown
+        feedback/                 # M12: haptics, sound, animations, JSON, log, system
+        gestures/                 # M03: recognizer, modes, timings, training pad
+        improvements/             # M13: hints, crash guard, timers, night mode
+        menu/                     # M10: circle menu
+        onboarding/               # OEM quick-start cards
+        permissions/              # M07: permissions wizard and diagnostics
+        position/                 # M04, N01, N04: position, snapping, dimming
+        size/                     # M01: circle size
+        theme/                    # M06: app themes and language
     res/
-      values/                     # українські рядки (strings*.xml), кольори, теми
+      values/                     # Ukrainian strings (strings*.xml), colours, themes
       xml/                        # accessibility_service.xml, locales_config.xml
-      drawable/, mipmap-anydpi-v26/ # іконки застосунку й плитки
-  src/test/java/ua/corvus/dock/   # JUnit-тести (жести, позиція, схема, межі модулів тощо)
-docs/                             # ТЗ, бриф, план, звіти, опис модулів, макет дизайну
-gradle/                           # libs.versions.toml і wrapper
+      drawable/, mipmap-anydpi-v26/  # app and tile icons
+  src/test/java/ua/corvus/dock/   # JUnit tests (gestures, position, schema, module boundaries …)
+docs/                             # behaviour rules, per-module notes, design mockup
+gradle/                           # libs.versions.toml and wrapper
 ```
 
-Модулі в `feature/*` ізольовані: жоден не імпортує інший, `core` не імпортує `feature.*`; composition root `Features.kt` підключає модулі. Гачки підключаються через `Features.all`; прибрати рядок модуля — вимкнути його гачки. Це перевіряє JUnit-тест `BoundaryTest`.
+Modules under `feature/*` are isolated: none imports another, `core` never imports `feature.*`, and the `Features.kt` composition root wires them together. Hooks are attached through `Features.all`; removing a module line disables its hooks. This is enforced by the `BoundaryTest` JUnit test.
 
-Документація в `docs/`:
+## Documentation
 
-- `TZ.md` — технічне завдання;
-- `BRIEF_FULL.md` — бриф 0.2 із поділом на модулі M00–M14;
-- `BEHAVIOR.md` — правила видимості, позиції та крайні випадки;
-- `modules/M00.md` … `modules/M14.md` — що зроблено, файли, як вимкнути, чеклісти для телефона (M00–M14);
-- `modules/N01.md` … `modules/N04.md` — N01 (прилипання до краю), N02 (навігація налаштувань), N03 (плаваюче вікно — немає), N04 (затемнення без дій);
-- `modules/MH.md` — підтримка Android 10 (API 29+), таблиця функцій за версіями й обмеження;
-- `modules/MA.md` … `modules/MG.md` — що зроблено в модулях 0.3.0 (дозволи, OEM-картки, сповіщення, жести, яскравість/поворот, діагностика, «Очистити все»);
-- `REVIEW_0_3.md` — рецензія 0.3.0 і список виправлень;
-- `PLAN.md`, `REPORT_PHASE1.md`, рецензії та критики — історія фаз і рішень;
-- `design.py`, `corvusdock-design.png` — макет дизайну кружечка;
-- `GITHUB.md` — опис репозиторію й topics.
+Everything lives in [`docs/`](docs/):
 
-## Перевірка й обмеження
+- [`docs/BEHAVIOR.md`](docs/BEHAVIOR.md) — visibility, position rules and edge cases;
+- [`docs/modules/`](docs/modules/) — `M00.md` … `M14.md` (what is done, files, how to disable it, phone checklists), `N01.md` … `N04.md` (edge snapping, settings navigation, floating window — not implemented, dimming), `MA.md` … `MH.md` (0.3.0 modules and Android 10+ support with a version table), `W0.md`;
+- [`docs/design.py`](docs/design.py) and [`docs/corvusdock-design.png`](docs/corvusdock-design.png) — generator and image of the circle design mockup;
+- [`docs/GITHUB.md`](docs/GITHUB.md) — repository description and topics.
 
-- У 0.3.0 збірка `testDebugUnitTest assembleDebug lintDebug` перевірена (див. `docs/REVIEW_0_3.md` і звіти модулів); живої перевірки на Android 10–12 і на телефоні не було.
-- Перевірки на реальному телефоні Xiaomi/HyperOS не виконувалися: немає пристрою. У `docs/modules/*` чесно перелічено, що саме не перевірено (MIUI-інтенти, плитка, калібрування «×», SAF, теми, `LocaleManager`, вібрація, поведінка на локскрині тощо).
-- На Android 17 з Advanced Protection служба доступності буде заблокована.
-- HyperOS може сам вимикати службу доступності; майстер дозволів допомагає це виявляти й налаштовувати автозапуск/батарею, але повністю усунути поведінку системи з боку застосунку неможливо.
+Other files in `docs/` record the development history of the project.
+
+## Verification and limitations
+
+- The 0.3.0 build (`testDebugUnitTest`, `assembleDebug`, `lintDebug`) finished with `BUILD SUCCESSFUL`, 513 unit tests, 0 failures and no lint errors; the record lives in `docs/`.
+- **Not verified on live devices:** version `0.3.0` has not been checked on a real device, and Android 10, 11 and 12 have never been tested live — there was no device or emulator of those versions. What exactly was not checked on a phone is listed honestly in `docs/modules/*` (MIUI intents, tile, "×" calibration, SAF, themes, `LocaleManager`, vibration, lock-screen behaviour and so on).
+- On Android 17 with Advanced Protection enabled the accessibility service will be blocked; `isAccessibilityTool` is deliberately not set and there is no bypass.
+- HyperOS may switch the accessibility service off by itself; the wizard helps to detect that and to configure autostart/battery, but the system behaviour cannot be fully prevented from the app side.
+- There is no LICENSE file in the repository, so no license is claimed here.
