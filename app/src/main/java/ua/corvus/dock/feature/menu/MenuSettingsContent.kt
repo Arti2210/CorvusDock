@@ -1,8 +1,6 @@
 package ua.corvus.dock.feature.menu
 
 import android.content.Context
-import android.content.Intent
-import android.provider.Settings
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -555,32 +553,10 @@ private fun gestureLabelRes(gesture: GestureId): Int = when (gesture) {
 
 private fun requestWriteSettings(context: Context) {
     if (MenuTargets.canWriteSettings(context)) return
-    try {
-        val intent = MenuTargets.writeSettingsIntent(context)
-        if (context !is android.app.Activity) {
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        context.startActivity(intent)
-        Toast.makeText(
-            context,
-            context.getString(R.string.menu_permission_write_settings_toast),
-            Toast.LENGTH_LONG,
-        ).show()
-    } catch (throwable: Throwable) {
-        LocalLog.error(MENU_FEATURE_ID, "openWriteSettings", throwable)
-        try {
-            val fallback = Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS)
-            if (context !is android.app.Activity) {
-                fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-            context.startActivity(fallback)
-        } catch (fallbackError: Throwable) {
-            LocalLog.error(MENU_FEATURE_ID, "openWriteSettingsFallback", fallbackError)
-            Toast.makeText(
-                context,
-                context.getString(R.string.menu_toast_write_settings_needed),
-                Toast.LENGTH_SHORT,
-            ).show()
-        }
-    }
+    if (MenuTargets.openWriteSettings(context)) return
+    Toast.makeText(
+        context,
+        context.getString(R.string.menu_toast_write_settings_needed),
+        Toast.LENGTH_LONG,
+    ).show()
 }
