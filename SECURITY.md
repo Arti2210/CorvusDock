@@ -2,9 +2,9 @@
 
 ## Reporting a vulnerability
 
-This repository is private, so report security issues directly to the repository owner. If the repository becomes public, use **Security** -> **Advisories** -> **Report a vulnerability** instead of a public issue. This is a personal project, so no response time or fix deadline is guaranteed.
+Please report security issues privately: **Security** -> **Advisories** -> **Report a vulnerability**. Include the affected version, device/Android details and reproduction steps. Do not open a public issue for a vulnerability. This is a personal project, so no response time or fix deadline is guaranteed.
 
-**Українською:** репозиторій приватний, тож про вразливості повідомляйте напряму власнику репозиторію. Якщо репозиторій стане публічним, використовуйте **Security** -> **Advisories**, а не публічний issue. Час відповіді не гарантується.
+**Українською:** про вразливості повідомляйте приватно через **Security** -> **Advisories** -> **Report a vulnerability**, а не публічним issue. Час відповіді не гарантується.
 
 ## Network access
 
