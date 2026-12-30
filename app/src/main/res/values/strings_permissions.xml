@@ -18,6 +18,9 @@
     <string name="permissions_open_diagnostics">Відкрити діагностику</string>
     <string name="permissions_diagnostics_title">Діагностика</string>
     <string name="permissions_diagnostics_subtitle">Зелений — усе гаразд, червоний — потрібна дія. Статус оновлюється після повернення.</string>
+    <string name="permissions_diagnostics_share">Поділитися</string>
+    <string name="permissions_diagnostics_share_title">Поділитися діагностикою</string>
+    <string name="permissions_diagnostics_share_subject">Діагностика CorvusDock</string>
     <string name="permissions_status_granted">Надано</string>
     <string name="permissions_status_missing">Немає</string>
     <string name="permissions_status_done">Зроблено</string>

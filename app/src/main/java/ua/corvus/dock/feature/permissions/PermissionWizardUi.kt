@@ -1,10 +1,16 @@
 package ua.corvus.dock.feature.permissions
 
 import android.Manifest
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.Activity
+import android.app.NotificationManager
 import android.content.Context
 import android.content.ContextWrapper
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
+import android.view.accessibility.AccessibilityManager
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -60,7 +66,13 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
+import ua.corvus.dock.Features
 import ua.corvus.dock.R
+import ua.corvus.dock.core.DiagnosticsFacts
+import ua.corvus.dock.core.DiagnosticsPermission
+import ua.corvus.dock.core.DiagnosticsReport
+import ua.corvus.dock.core.LocalLog
+import ua.corvus.dock.service.DockService
 
 private val GrantedColor = Color(0xFF6FCF97)
 private val MissingColor = Color(0xFFE57373)
@@ -438,6 +450,7 @@ private fun DiagnosticsDialog(
 ) {
     BackHandler(onBack = onDismiss)
     val facts = controller.facts
+    val context = LocalContext.current
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
@@ -476,6 +489,18 @@ private fun DiagnosticsDialog(
                     ) {
                         Text(stringResource(R.string.permissions_action_close))
                     }
+                }
+                OutlinedButton(
+                    onClick = {
+                        val reportFacts = buildDiagnosticsFacts(context, facts)
+                        val report = DiagnosticsReport.build(reportFacts, LocalLog.snapshot())
+                        shareDiagnostics(context, report)
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp),
+                ) {
+                    Text(stringResource(R.string.permissions_diagnostics_share))
                 }
                 Column(
                     modifier = Modifier
@@ -1003,4 +1028,82 @@ private tailrec fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this
     is ContextWrapper -> baseContext.findActivity()
     else -> null
+}
+
+private fun buildDiagnosticsFacts(context: Context, facts: PermissionFacts): DiagnosticsFacts {
+    val appContext = context.applicationContext ?: context
+    val packageInfo = runCatching {
+        appContext.packageManager.getPackageInfo(
+            appContext.packageName,
+            PackageManager.PackageInfoFlags.of(0),
+        )
+    }.getOrNull()
+    val notificationsEnabled = runCatching {
+        appContext.getSystemService(NotificationManager::class.java)
+            ?.areNotificationsEnabled() ?: false
+    }.getOrDefault(false)
+    val accessibilityEnabled = runCatching {
+        isAccessibilityServiceEnabled(appContext)
+    }.getOrDefault(false)
+    val serviceToggleEnabled = runCatching {
+        Features.isDockEnabled(appContext)
+    }.getOrDefault(false)
+    val permissions = PermissionWizardPolicy.wizardOrder.map { key ->
+        DiagnosticsPermission(
+            title = context.getString(key.titleRes()),
+            granted = PermissionWizardPolicy.isComplete(key, facts),
+        )
+    }
+    return DiagnosticsFacts(
+        manufacturer = Build.MANUFACTURER.orEmpty(),
+        model = Build.MODEL.orEmpty(),
+        sdkInt = Build.VERSION.SDK_INT,
+        versionName = packageInfo?.versionName.orEmpty(),
+        packageName = appContext.packageName,
+        accessibilityEnabled = accessibilityEnabled,
+        serviceToggleEnabled = serviceToggleEnabled,
+        notificationsEnabled = notificationsEnabled,
+        permissions = permissions,
+    )
+}
+
+private fun isAccessibilityServiceEnabled(context: Context): Boolean {
+    val manager = context.getSystemService(AccessibilityManager::class.java) ?: return false
+    return manager.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
+        .any { info ->
+            val serviceInfo = info.resolveInfo?.serviceInfo
+            serviceInfo != null &&
+                serviceInfo.packageName == context.packageName &&
+                serviceInfo.name == DockService::class.java.name
+        }
+}
+
+private fun shareDiagnostics(context: Context, report: String) {
+    try {
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(
+                Intent.EXTRA_SUBJECT,
+                context.getString(R.string.permissions_diagnostics_share_subject),
+            )
+            putExtra(Intent.EXTRA_TEXT, report)
+        }
+        val chooser = Intent.createChooser(
+            send,
+            context.getString(R.string.permissions_diagnostics_share_title),
+        )
+        if (context !is Activity) {
+            chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(chooser)
+    } catch (throwable: Throwable) {
+        LocalLog.error("diagnostics", "share", throwable)
+        runCatching {
+            Toast.makeText(
+                context,
+                R.string.permissions_intent_failed,
+                Toast.LENGTH_SHORT,
+            ).show()
+        }
+    }
 }
