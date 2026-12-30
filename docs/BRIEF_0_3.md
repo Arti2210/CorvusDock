@@ -27,3 +27,16 @@
 ## Правила роботи
 - Gradle лише так: flock /tmp/corvusdock-gradle.lock ./gradlew ... (пам'яті мало, чекай черги); ANDROID_HOME=/opt/android-sdk.
 - Готово = зелені testDebugUnitTest assembleDebug lintDebug, файл docs/modules/<МОДУЛЬ>.md (що зроблено, чеклист перевірки на телефоні, що не перевірено), коміт із префіксом [МОДУЛЬ], чисте дерево.
+
+## Правки після критика (мають ПРІОРИТЕТ над планом)
+1. W0: прогнати всі наявні тести і додати лише характеризаційні тести наявних API (негативні кейси ClearBackgroundLogic, PermissionWizardPolicy, M08Models, MenuLogic). Тести нових класів пише модуль, що їх створює.
+2. Ідентифікатори: W0, MA..MG (у плані M-A = MA); докладно: docs/modules/MA.md, коміт [MA]. Нові файли в теці свого модуля; у наявних файлах лише зміни, перелічені в PLAN §2 для цього модуля.
+3. Порядок: MA раніше за MB і MF. res/values/strings_oem_guides.xml створює лише MB; MA пише в strings_permissions.xml.
+4. MA: Advanced Protection НЕ додавати в PermissionKey/wizardOrder. Окремий банер лише при SDK_INT>=36 з PermissionFacts.advancedProtection: Boolean?; null не впливає на прогрес.
+5. MC: зберігати lastAccessibilityEnabled (unknown/true/false) у SharedPreferences; одна функція syncAlert(context), виклики з MainActivity.onResume, DockTileService.onStartListening, M08Controller.onServiceConnected/onServiceDestroyed. unknown->OFF мовчить, ON->OFF одне сповіщення, OFF->ON прибрати. PendingIntent FLAG_IMMUTABLE|FLAG_UPDATE_CURRENT. Дивитися лише на системну accessibility, не на тумблер M08.
+6. MC: M08TileStatus і NEEDS_SETUP не змінювати, нового статусу плитки не додавати. DiagnosticsReport належить MF: MC його не редагує.
+7. MF: DiagnosticsDialog це private всередині PermissionWizardUi.kt. Стан служби й сповіщень MF читає сам. Останні 50 рядків LocalLog, формат без залежності від локалі й часового поясу, тест на порожній лог.
+8. ME: виправляти гілки !canWriteSettings і putInt=false/виняток у cycleBrightness/toggleRotation (не reject): відкрити writeSettingsIntent, запасний ACTION_DISPLAY_SETTINGS, FLAG_ACTIVITY_NEW_TASK + resolveActivity; тост лише якщо нічого не відкрилось. Успішний шлях не змінювати.
+9. MG: match повертає кандидата з пріоритетом uk->en->ru->наявні (zh лишити); обирається один найкращий; повторне сканування можливе, але не більше ОДНОГО натискання; калібрування не повторювати. Негативні тести: «очистить кэш», «закрыть», кілька кандидатів.
+10. Застосунок лише українською: тексти в res/values/, values-en не створювати.
+11. M-D: insets у DockService не змінювати.
