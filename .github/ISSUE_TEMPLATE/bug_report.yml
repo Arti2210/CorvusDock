@@ -1,0 +1,59 @@
+name: Bug report / Звіт про помилку
+description: Report a problem with CorvusDock / Повідомити про проблему в CorvusDock
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please describe the problem using the facts from the app and your device.
+        Будь ласка, опишіть проблему за фактами із застосунку й пристрою.
+
+  - type: input
+    id: phone_model
+    attributes:
+      label: Phone model / Модель телефону
+      placeholder: "Xiaomi 14T Pro"
+    validations:
+      required: true
+
+  - type: input
+    id: android_version
+    attributes:
+      label: Android version / Версія Android
+      description: Include the API level if known / Вкажіть рівень API, якщо відомий
+      placeholder: "Android 15 (API 35)"
+    validations:
+      required: true
+
+  - type: input
+    id: oem_shell
+    attributes:
+      label: OEM shell / Оболонка
+      placeholder: "HyperOS 2, One UI 7, ColorOS 15, ..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Кроки для відтворення
+      description: What you did, what happened and what you expected / Що робили, що сталося і що очікували
+      placeholder: |
+        1. Open CorvusDock
+        2. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics text from the app / Текст діагностики із застосунку
+      description: |
+        Open CorvusDock -> Permissions wizard -> Diagnostics -> Share and paste the text here.
+        Відкрийте CorvusDock -> Майстер дозволів -> Діагностика -> Поділитися і вставте текст сюди.
+      render: text
+      placeholder: |
+        Діагностика CorvusDock
+        ...
+    validations:
+      required: true
