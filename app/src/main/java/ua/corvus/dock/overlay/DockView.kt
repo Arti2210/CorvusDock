@@ -60,6 +60,7 @@ class DockView(
     private var recognizer: DockGestureRecognizer = defaultRecognizer
     private var shadowMarginPx = shadowMarginDp * resources.displayMetrics.density
     private var activePointerId = INVALID_POINTER_ID
+    private var gestureTouchableBounds: Rect? = null
 
     private var centerX = 0f
     private var centerY = 0f
@@ -446,6 +447,7 @@ class DockView(
     }
 
     override fun onDetachedFromWindow() {
+        clearGestureExclusion()
         super.onDetachedFromWindow()
         cancelAllPending()
     }
@@ -456,7 +458,11 @@ class DockView(
 
     private fun updateTouchableRegion() {
         if (!applyTouchableRegion) return
-        if (width <= 0 || height <= 0) return
+        if (width <= 0 || height <= 0) {
+            gestureTouchableBounds = null
+            clearGestureExclusion()
+            return
+        }
         val radius = min(width.toFloat(), height.toFloat()) / 2f - shadowMarginPx
         val active = renderer
         val customRegion = try {
@@ -471,11 +477,47 @@ class DockView(
             }
         }
         rootSurfaceControl?.setTouchableRegion(region)
+        gestureTouchableBounds = if (region.isEmpty) null else Rect(region.bounds)
+        applyGestureExclusion()
     }
 
     fun clearTouchableRegion() {
         if (!applyTouchableRegion) return
         rootSurfaceControl?.setTouchableRegion(Region())
+        gestureTouchableBounds = null
+        clearGestureExclusion()
+    }
+
+    private fun applyGestureExclusion() {
+        if (!applyTouchableRegion) return
+        if (!isAttachedToWindow) return
+        val visible = windowVisibility == VISIBLE && isShown
+        val bounds = if (visible) gestureTouchableBounds else null
+        val rects = GestureExclusionMath.rects(
+            viewWidth = width,
+            viewHeight = height,
+            density = resources.displayMetrics.density,
+            touchable = bounds?.let {
+                ExclusionRect(it.left, it.top, it.right, it.bottom)
+            },
+            visible = visible,
+        )
+        try {
+            setSystemGestureExclusionRects(
+                rects.map { Rect(it.left, it.top, it.right, it.bottom) },
+            )
+        } catch (throwable: Throwable) {
+            LocalLog.error("dock", "setSystemGestureExclusionRects", throwable)
+        }
+    }
+
+    private fun clearGestureExclusion() {
+        if (!applyTouchableRegion) return
+        try {
+            setSystemGestureExclusionRects(emptyList())
+        } catch (throwable: Throwable) {
+            LocalLog.error("dock", "setSystemGestureExclusionRects", throwable)
+        }
     }
 
     private fun isInsideDockShape(x: Float, y: Float): Boolean {
@@ -505,6 +547,7 @@ class DockView(
         if (visibility != VISIBLE) {
             cancelAllPending()
         }
+        applyGestureExclusion()
     }
 
     private fun processEvents(events: List<GestureEvent>, hapticOnHold: Boolean) {
