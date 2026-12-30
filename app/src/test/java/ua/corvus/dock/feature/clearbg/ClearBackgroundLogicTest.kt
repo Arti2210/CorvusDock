@@ -89,4 +89,86 @@ class ClearBackgroundLogicTest {
         assertEquals(landscape, calibration.forOrientation(true))
         assertNull(ClearCalibration(portrait = portrait).forOrientation(true))
     }
+
+    @Test
+    fun maxScannedNodesIsEightHundred() {
+        assertEquals(800, ClearBackgroundLogic.MAX_SCANNED_NODES)
+    }
+
+    @Test
+    fun sanitizePointAcceptsBoundsAndRejectsNonFiniteValues() {
+        assertEquals(CalPoint(0f, 0f), ClearBackgroundLogic.sanitizePoint(0f, 0f))
+        assertEquals(CalPoint(1f, 1f), ClearBackgroundLogic.sanitizePoint(1f, 1f))
+        assertNull(ClearBackgroundLogic.sanitizePoint(Float.NaN, 0.5f))
+        assertNull(ClearBackgroundLogic.sanitizePoint(0.5f, Float.NaN))
+        assertNull(ClearBackgroundLogic.sanitizePoint(Float.NEGATIVE_INFINITY, 0.5f))
+    }
+
+    @Test
+    fun normalizePointRejectsNonPositiveSizeAndClampsNegativeRaw() {
+        assertNull(ClearBackgroundLogic.normalizePoint(10f, 10f, 100, 0))
+        assertNull(ClearBackgroundLogic.normalizePoint(10f, 10f, -100, 100))
+        assertNull(ClearBackgroundLogic.normalizePoint(10f, Float.NaN, 100, 100))
+
+        val clamped = ClearBackgroundLogic.normalizePoint(-50f, -50f, 100, 200)
+        assertNotNull(clamped)
+        assertEquals(0f, clamped!!.fx, 0.0001f)
+        assertEquals(0f, clamped.fy, 0.0001f)
+    }
+
+    @Test
+    fun toPixelsRejectsInvalidPointsAndTinyScreen() {
+        assertNull(ClearBackgroundLogic.toPixels(CalPoint(-0.1f, 0.5f), 100, 100))
+        assertNull(ClearBackgroundLogic.toPixels(CalPoint(0.5f, 1.1f), 100, 100))
+        assertNull(ClearBackgroundLogic.toPixels(CalPoint(Float.NaN, 0.5f), 100, 100))
+        assertNull(ClearBackgroundLogic.toPixels(CalPoint(0.5f, 0.5f), 100, 0))
+
+        val tiny = ClearBackgroundLogic.toPixels(CalPoint(1f, 1f), 1, 1)
+        assertNotNull(tiny)
+        assertEquals(0f, tiny!!.first, 0.0001f)
+        assertEquals(0f, tiny.second, 0.0001f)
+    }
+
+    @Test
+    fun viewIdCandidatesAreUniqueAndPrefixedByPackage() {
+        val candidates = ClearBackgroundLogic.viewIdCandidates("com.example.launcher")
+        assertTrue(candidates.isNotEmpty())
+        assertEquals(candidates.size, candidates.distinct().size)
+        assertTrue(candidates.all { it.startsWith("com.example.launcher:id/") })
+        assertTrue(candidates.any { it.endsWith("/clear_all_button") })
+        assertTrue(ClearBackgroundLogic.viewIdCandidates("\t\n").isEmpty())
+    }
+
+    @Test
+    fun clearButtonDescriptionIsCaseInsensitiveAndTrimmed() {
+        assertTrue(ClearBackgroundLogic.isClearButtonDescription("  CLEAR ALL \t"))
+        assertTrue(ClearBackgroundLogic.isClearButtonDescription("  X  "))
+        assertTrue(ClearBackgroundLogic.isClearButtonDescription("ОЧИСТИТИ ВСЕ"))
+        assertTrue(ClearBackgroundLogic.isClearButtonDescription("Clear memory"))
+        assertTrue(ClearBackgroundLogic.isClearButtonDescription("free up memory"))
+        assertTrue(ClearBackgroundLogic.isClearButtonDescription("закрити все"))
+        assertTrue(ClearBackgroundLogic.isClearButtonDescription("очистити пам'ять"))
+        assertTrue(ClearBackgroundLogic.isClearButtonDescription("清理全部"))
+    }
+
+    @Test
+    fun clearButtonDescriptionRejectsSimilarButUnrelatedLabels() {
+        assertFalse(ClearBackgroundLogic.isClearButtonDescription("   "))
+        assertFalse(ClearBackgroundLogic.isClearButtonDescription("clear cache"))
+        assertFalse(ClearBackgroundLogic.isClearButtonDescription("close"))
+        assertFalse(ClearBackgroundLogic.isClearButtonDescription("clean cache"))
+        assertFalse(ClearBackgroundLogic.isClearButtonDescription("all clear"))
+        assertFalse(ClearBackgroundLogic.isClearButtonDescription("відкрити все"))
+        assertFalse(ClearBackgroundLogic.isClearButtonDescription("全部"))
+    }
+
+    @Test
+    fun calibrationWithoutBothOrientationsFallsBackToNull() {
+        val empty = ClearCalibration()
+        assertNull(empty.forOrientation(false))
+        assertNull(empty.forOrientation(true))
+        val onlyLandscape = ClearCalibration(landscape = CalPoint(0.4f, 0.6f))
+        assertNull(onlyLandscape.forOrientation(false))
+        assertEquals(CalPoint(0.4f, 0.6f), onlyLandscape.forOrientation(true))
+    }
 }
